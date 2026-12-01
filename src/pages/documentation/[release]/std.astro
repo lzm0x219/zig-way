@@ -1,0 +1,31 @@
+---
+import UpstreamViewer from "../../../components/UpstreamViewer.astro";
+import { officialStandardLibraries } from "../../../lib/official-content";
+
+export function getStaticPaths() {
+  return officialStandardLibraries.map((library) => ({
+    params: { release: library.version },
+    props: { library },
+  }));
+}
+
+interface Props {
+  library: (typeof officialStandardLibraries)[number];
+}
+
+const { library } = Astro.props;
+const versions = officialStandardLibraries.map((item) => ({
+  version: item.version,
+  href: item.path,
+  current: item.version === library.version,
+}));
+---
+
+<UpstreamViewer
+  path={library.path.slice(1, -1)}
+  title={`Zig ${library.version} standard library`}
+  url={`/upstream/std/${library.version}/`}
+  sourceUrl={library.url}
+  version={library.version}
+  {versions}
+/>

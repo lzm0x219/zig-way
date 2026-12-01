@@ -1,0 +1,261 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { defaultLocale, type Locale } from "../lib/locales";
+import {
+  officialPages,
+  officialRepository,
+  officialRevision,
+  officialSourceLabels,
+  officialVersions,
+  localizeOfficialArticle,
+} from "../lib/official-content";
+import { lastModified } from "../lib/last-modified";
+import { getCurrentReleases } from "../lib/zig-release";
+import { translatedOfficialMarkup } from "../lib/official-translations";
+import { officialReferenceCopy } from "../lib/official-reference-copy";
+import { articleOutlineCopy, referenceUiCopy } from "../lib/article-outline-copy";
+import { buildArticleOutline, buildReferenceArticle } from "../lib/article-outline";
+
+export function getStaticPaths() {
+  return officialPages.map((page) => ({
+    params: { official: page.path.slice(1, -1) },
+    props: { page },
+  }));
+}
+
+interface Props {
+  page: (typeof officialPages)[number];
+}
+
+const { page } = Astro.props;
+const { locale } = page;
+const variants = officialVersions(page.group);
+const english = variants.find((variant) => variant.locale === defaultLocale);
+const alternates = Object.fromEntries(
+  variants.map((variant) => [variant.locale, variant.path]),
+) as Partial<Record<Locale, string>>;
+const files = import.meta.glob<string>("../content/official/pages/*.html", {
+  query: "?raw",
+  import: "default",
+});
+const load = files[`../content/official/pages/${page.file}`];
+if (!load) throw new Error(`Missing article body for ${page.path}`);
+const sourceHtml = await load();
+const html = localizeOfficialArticle(
+  page.englishReference ? sourceHtml : translatedOfficialMarkup(sourceHtml, locale),
+  locale,
+);
+const { stable } = await getCurrentReleases();
+const prefix = locale === defaultLocale ? "/" : `/${locale}/`;
+const path = page.path.slice(prefix.length, -1);
+const referenceVersion = page.path.match(/\/documentation\/([^/]+)\/$/)?.[1];
+const referenceVersions = referenceVersion
+  ? officialPages
+      .filter((variant) => variant.locale === locale)
+      .flatMap((variant) => {
+        const version = variant.path.slice(prefix.length).match(/^documentation\/([^/]+)\/$/)?.[1];
+        return version ? [{ version, path: variant.path }] : [];
+      })
+      .sort((a, b) => {
+        if (a.version === "master") return -1;
+        if (b.version === "master") return 1;
+        return b.version.localeCompare(a.version, "en", { numeric: true });
+      })
+  : [];
+const referenceTitle = referenceVersion
+  ? "Zig Language Reference"
+  : page.title.replace(/\s*§\s*$/u, "");
+const article = referenceVersion ? buildReferenceArticle(html) : buildArticleOutline(html);
+const updated = lastModified(
+  `src/content/official/pages/${page.file}`,
+  ...(locale === defaultLocale ? [] : [`src/content/official-locales/${locale}.json`]),
+);
+---
+
+<SiteLayout
+  {locale}
+  {path}
+  {alternates}
+  title={`${referenceTitle} | Zig Web`}
+  description={page.description}
+  referenceUrl={stable.docs}
+  englishRevision={english?.revision ?? page.revision}
+  lastModified={updated}
+>
+  <article
+    class:list={[
+      "official-article prose dark:prose-invert shell section-space max-w-none",
+      referenceVersion && "reference-page",
+    ]}
+  >
+    {referenceVersion ? (
+      <header class="reference-header">
+        <div class="reference-heading-row">
+          <h1>{referenceTitle}</h1>
+          {referenceVersions.length > 1 && (
+            <details class="reference-version-picker" data-reference-version-picker>
+              <summary aria-label={`${referenceUiCopy[locale].versions}: ${referenceVersion}`}>
+                <span>{referenceUiCopy[locale].versions}</span>
+                <code>{referenceVersion}</code>
+                <svg
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  aria-hidden="true"
+                >
+                  <path d="m4 6 4 4 4-4"></path>
+                </svg>
+              </summary>
+              <nav class="reference-version-menu" aria-label={referenceUiCopy[locale].versions}>
+                {referenceVersions.map((variant) => (
+                  <a
+                    href={variant.path}
+                    aria-current={variant.path === page.path ? "page" : undefined}
+                  >
+                    {variant.version}
+                  </a>
+                ))}
+              </nav>
+            </details>
+          )}
+        </div>
+        {page.englishReference && (
+          <p class="reference-source-note">{officialReferenceCopy[locale]}</p>
+        )}
+      </header>
+    ) : (
+      <>
+        {!page.hasHeading && <h1>{page.title}</h1>}
+        {page.englishReference && (
+          <p class="mb-8 max-w-3xl rounded-xl bg-surface px-5 py-4 text-sm leading-7 text-ink-muted">
+            {officialReferenceCopy[locale]}
+          </p>
+        )}
+      </>
+    )}
+    <div class:list={["article-layout", article.headings.length > 0 && "has-outline"]}>
+      {article.headings.length > 0 && (
+        <details class="article-outline" data-article-outline open>
+          <summary class="article-outline-trigger">
+            <span>{articleOutlineCopy[locale]}</span>
+            <span class="article-outline-count" aria-hidden="true">
+              {article.headings.length}
+            </span>
+            <svg
+              class="article-outline-chevron"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              aria-hidden="true"
+            >
+              <path d="m4 6 4 4 4-4"></path>
+            </svg>
+          </summary>
+          <nav aria-label={articleOutlineCopy[locale]}>
+            <p class="article-outline-label">{articleOutlineCopy[locale]}</p>
+            <ol>
+              {article.headings.map((heading) => (
+                <li>
+                  <a href={`#${encodeURIComponent(heading.id)}`}>{heading.label}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        </details>
+      )}
+      <div class="article-content" data-article-body>
+        <div set:html={article.html} />
+        <div class="section-links mt-10">
+          <a href={page.url}>{officialSourceLabels[locale]}</a>
+          <a href={`${officialRepository}/src/commit/${officialRevision}`}>Codeberg</a>
+          <a href="/licenses/ziglang-org.txt" hreflang="en">
+            MIT
+          </a>
+        </div>
+      </div>
+    </div>
+  </article>
+</SiteLayout>
+
+<script>
+  const outlines = [...document.querySelectorAll<HTMLDetailsElement>("[data-article-outline]")];
+
+  if (outlines.length > 0) {
+    const compact = matchMedia("(max-width: 63.999rem)");
+    const syncDisclosure = () => {
+      for (const outline of outlines) outline.open = !compact.matches;
+    };
+
+    syncDisclosure();
+    compact.addEventListener("change", syncDisclosure);
+
+    for (const outline of outlines) {
+      const links = [...outline.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')];
+      const headings = links
+        .map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))))
+        .filter((heading): heading is HTMLElement => heading !== null);
+
+      if (headings.length === 0) continue;
+
+      let active: HTMLElement | undefined;
+      let frame = 0;
+      const update = () => {
+        frame = 0;
+        const marker = scrollY + Math.min(innerHeight * 0.22, 180);
+        let current = headings[0];
+        for (const heading of headings) {
+          if (heading.getBoundingClientRect().top + scrollY <= marker) current = heading;
+        }
+        if (current === active) return;
+        active = current;
+        for (const link of links) {
+          if (link.hash.slice(1) === current.id) link.setAttribute("aria-current", "location");
+          else link.removeAttribute("aria-current");
+        }
+      };
+      const schedule = () => {
+        if (!frame) frame = requestAnimationFrame(update);
+      };
+
+      outline.addEventListener("click", (event) => {
+        if (compact.matches && event.target instanceof Element && event.target.closest("a")) {
+          outline.open = false;
+        }
+      });
+      addEventListener("scroll", schedule, { passive: true });
+      addEventListener("resize", schedule);
+      addEventListener("hashchange", schedule);
+      update();
+    }
+  }
+
+  const versionPicker = document.querySelector<HTMLDetailsElement>(
+    "[data-reference-version-picker]",
+  );
+  const versionSummary = versionPicker?.querySelector("summary");
+
+  if (versionPicker && versionSummary) {
+    const closeVersionPicker = () => {
+      versionPicker.open = false;
+    };
+
+    versionPicker.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && versionPicker.open) {
+        closeVersionPicker();
+        versionSummary.focus();
+      }
+    });
+    versionPicker.addEventListener("focusout", (event) => {
+      if (event.relatedTarget instanceof Node && !versionPicker.contains(event.relatedTarget)) {
+        closeVersionPicker();
+      }
+    });
+    document.addEventListener("click", (event) => {
+      if (event.target instanceof Node && !versionPicker.contains(event.target)) {
+        closeVersionPicker();
+      }
+    });
+  }
+</script>

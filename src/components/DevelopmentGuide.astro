@@ -1,0 +1,132 @@
+---
+import type { HomeCopy } from "../content/en";
+import CopyControl from "./CopyControl.astro";
+
+interface Props {
+  copy: HomeCopy;
+  startUrl: string;
+  modeReferenceUrl: string;
+}
+
+const { copy, startUrl, modeReferenceUrl } = Astro.props;
+const { projectFlow, buildModes } = copy;
+const steps = [
+  { title: projectFlow.init, command: "mkdir hello && cd hello && " + "\\" + "\n  zig init" },
+  { title: projectFlow.run, command: "zig build run" },
+  { title: projectFlow.test, command: "zig build test" },
+];
+const projectCommands = steps.map(({ command }) => command).join(" && " + "\\" + "\n");
+const generatedFiles = [
+  { name: "build.zig", description: projectFlow.buildScript },
+  { name: "build.zig.zon", description: projectFlow.manifest },
+  { name: "src/main.zig", description: projectFlow.programFile },
+  { name: "src/root.zig", description: projectFlow.libraryFile },
+];
+const modes = [
+  { name: "debug", priority: buildModes.debug, safetyChecks: true },
+  { name: "safe", priority: buildModes.safe, safetyChecks: true },
+  { name: "fast", priority: buildModes.fast, safetyChecks: false },
+  { name: "small", priority: buildModes.small, safetyChecks: false },
+];
+---
+
+<section id="first-project" class="scroll-mt-8 bg-section" aria-labelledby="first-project-title">
+  <div class="shell section-space example-grid">
+    <div>
+      <h2 id="first-project-title" class="section-heading">
+        {projectFlow.title}
+      </h2>
+      <p class="section-copy mt-3">{projectFlow.description}</p>
+      <div class="section-links">
+        <a href="#zig-versions">{copy.releases.title}</a>
+        <a href={startUrl}>{projectFlow.officialGuide}</a>
+      </div>
+    </div>
+    <div class="min-w-0">
+      <ol class="m-0 grid list-none gap-4 p-0" role="list">
+        {steps.map(({ title, command }) => (
+          <li class="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] items-baseline gap-x-4 gap-y-1 narrow:grid-cols-1">
+            <span class="text-sm font-semibold">{title}</span>
+            <pre
+              class="m-0 overflow-auto font-mono text-[0.825rem]/[1.65] text-accent-ink"
+              lang="en"
+            ><code>{command}</code></pre>
+          </li>
+        ))}
+      </ol>
+      <div class="mt-2">
+        <CopyControl {copy} label={projectFlow.copyCommands} text={projectCommands} />
+      </div>
+      <details class="mt-5">
+        <summary class="disclosure">{projectFlow.filesTitle}</summary>
+        <dl class="m-0 mt-3 grid gap-3">
+          {generatedFiles.map(({ name, description }) => (
+            <div class="grid grid-cols-[minmax(8.5rem,0.8fr)_minmax(0,1.2fr)] items-baseline gap-x-4 gap-y-1 narrow:grid-cols-1">
+              <dt class="font-mono text-[0.825rem] font-semibold" lang="en">
+                {name}
+              </dt>
+              <dd class="m-0 text-sm leading-[1.6] text-secondary">{description}</dd>
+            </div>
+          ))}
+        </dl>
+        <pre
+          class="m-0 mt-4 overflow-auto font-mono text-[0.825rem]/[1.65] text-accent-ink"
+          lang="en"
+        ><code>zig build --list-steps</code></pre>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section
+  id="build-modes"
+  class="shell section-space example-grid scroll-mt-8"
+  aria-labelledby="build-modes-title"
+>
+  <div>
+    <h2 id="build-modes-title" class="section-heading">
+      {buildModes.title}
+    </h2>
+    <p class="section-copy mt-3">{buildModes.description}</p>
+    <pre
+      class="m-0 mt-5 overflow-auto font-mono text-[0.825rem]/[1.65] text-accent-ink"
+      lang="en"
+    ><code>zig build -Doptimize=safe</code></pre>
+    <div class="section-links">
+      <a href={modeReferenceUrl} hreflang="en">
+        {buildModes.reference}
+      </a>
+    </div>
+  </div>
+  <table
+    class="w-full table-fixed border-collapse text-left text-sm [overflow-wrap:anywhere]"
+    aria-labelledby="build-modes-title"
+  >
+    <thead class="bg-section text-secondary">
+      <tr>
+        <th class="w-[23%] px-2 py-2.5 font-semibold" scope="col">
+          {buildModes.mode}
+        </th>
+        <th class="w-[40%] px-2 py-2.5 font-semibold" scope="col">
+          {buildModes.priority}
+        </th>
+        <th class="px-2 py-2.5 font-semibold" scope="col">
+          {buildModes.safetyChecks}
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      {modes.map(({ name, priority, safetyChecks }) => (
+        <tr>
+          <th class="px-2 py-2.5 font-mono font-semibold" scope="row" lang="en">
+            {name}
+          </th>
+          <td class="px-2 py-2.5">{priority}</td>
+          <td class:list={["px-2 py-2.5", safetyChecks ? "text-success" : "text-secondary"]}>
+            {safetyChecks ? buildModes.enabled : buildModes.disabled}
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</section>

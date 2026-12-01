@@ -1,0 +1,81 @@
+---
+import { Code } from "astro:components";
+import hello from "../../examples/cross-compile/hello.zig?raw";
+import type { HomeCopy } from "../content/en";
+import CopyControl from "./CopyControl.astro";
+
+interface Props {
+  copy: HomeCopy;
+}
+
+const { copy } = Astro.props;
+const themes = { light: "github-light", dark: "github-dark" } as const;
+const targets = [
+  { name: "Linux ARM64", triple: "aarch64-linux-musl" },
+  { name: "Windows x64", triple: "x86_64-windows-gnu" },
+  { name: "macOS ARM64", triple: "aarch64-macos" },
+];
+const command = "zig build-exe hello.zig " + "\\" + "\n  -target ";
+const optimization = " \\" + "\n  -Osmall";
+---
+
+<section
+  id="cross-compile"
+  class="min-w-0 scroll-mt-8"
+  data-cross-compile
+  aria-labelledby="cross-compile-title"
+>
+  <h2 id="cross-compile-title" class="section-heading">
+    {copy.capabilities.crossCompile.title}
+  </h2>
+  <p class="section-copy mt-3">{copy.crossCompile.description}</p>
+  <fieldset class="m-0 mt-5 min-w-0 border-0 p-0" hidden>
+    <legend class="sr-only">{copy.crossCompile.target}</legend>
+    <div class="flex flex-wrap gap-2">
+      {targets.map(({ name, triple }, index) => (
+        <label
+          class="inline-flex min-h-11 cursor-pointer items-center bg-section px-3 text-[0.85rem] font-[560] hover:text-accent-ink has-checked:bg-accent/15 has-checked:text-accent-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent-ink mobile:px-2.5"
+          lang="en"
+        >
+          <input
+            class="sr-only"
+            type="radio"
+            name="zig-target"
+            value={triple}
+            checked={index === 0}
+          />
+          {name}
+        </label>
+      ))}
+    </div>
+  </fieldset>
+  <div class="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-4 tablet:grid-cols-1">
+    <pre
+      class="m-0 overflow-auto font-mono text-[0.8rem]/[1.7]"
+      lang="en"
+    ><code id="cross-compile-command">{command}<span data-zig-target class="font-semibold text-accent-ink">{targets[0].triple}</span>{optimization}</code></pre>
+    <CopyControl {copy} label={copy.copyCommand} sourceId="cross-compile-command" />
+  </div>
+  <details class="mt-3">
+    <summary class="disclosure font-mono text-sm">hello.zig</summary>
+    <div class="editor">
+      <Code code={hello.trimEnd()} lang="zig" themes={themes} wrap={false} />
+    </div>
+  </details>
+</section>
+
+<script>
+  const example = document.querySelector("[data-cross-compile]");
+  const chooser = example?.querySelector("fieldset");
+  const target = example?.querySelector("[data-zig-target]");
+
+  if (chooser && target) {
+    const showTarget = () => {
+      const selected = chooser.querySelector<HTMLInputElement>("input:checked");
+      if (selected) target.textContent = selected.value;
+    };
+    chooser.addEventListener("change", showTarget);
+    showTarget();
+    chooser.hidden = false;
+  }
+</script>

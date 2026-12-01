@@ -1,0 +1,59 @@
+---
+import type { HomeCopy } from "../content/en";
+
+type Props = {
+  label: string;
+  copy: Pick<HomeCopy, "copied" | "copyError">;
+} & ({ text: string; sourceId?: never } | { sourceId: string; text?: never });
+
+const { label, copy, text, sourceId } = Astro.props;
+---
+
+<span
+  class="inline-block min-w-0 max-w-52"
+  data-clipboard-control
+  data-clipboard-text={text}
+  data-clipboard-source={sourceId}
+  data-copy-success={copy.copied}
+  data-copy-error={copy.copyError}
+>
+  <button
+    type="button"
+    hidden
+    class="min-h-11 cursor-pointer border-0 bg-transparent p-0 font-ui text-sm font-semibold text-ink underline underline-offset-4 hover:text-accent-ink"
+  >
+    {label}
+  </button>
+  <span class="block font-ui text-xs font-medium text-secondary" role="status"></span>
+</span>
+
+<script>
+  if (navigator.clipboard) {
+    for (const control of document.querySelectorAll<HTMLElement>("[data-clipboard-control]")) {
+      const button = control.querySelector("button");
+      const status = control.querySelector("[role=status]");
+      const { clipboardSource, clipboardText, copySuccess, copyError } = control.dataset;
+      const source = clipboardSource ? document.getElementById(clipboardSource) : null;
+
+      if (!button || !status || (clipboardText === undefined && !source)) continue;
+
+      button.hidden = false;
+      let copying = false;
+      button.addEventListener("click", async () => {
+        const textToCopy = clipboardText ?? source?.textContent;
+        if (copying || !textToCopy) return;
+
+        copying = true;
+        status.textContent = "";
+        try {
+          await navigator.clipboard.writeText(textToCopy);
+          status.textContent = copySuccess ?? "";
+        } catch {
+          status.textContent = copyError ?? "";
+        } finally {
+          copying = false;
+        }
+      });
+    }
+  }
+</script>

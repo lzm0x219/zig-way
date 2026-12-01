@@ -1,0 +1,16 @@
+---
+import Learn from "../../../components/Learn.astro";
+import { translatedLocales, type Locale } from "../../../lib/locales";
+
+export function getStaticPaths() {
+  return translatedLocales.map((locale) => ({ params: { locale }, props: { locale } }));
+}
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<Learn locale={locale} />

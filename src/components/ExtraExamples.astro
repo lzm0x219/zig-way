@@ -1,0 +1,89 @@
+---
+import { Code } from "astro:components";
+import type { HomeCopy } from "../content/en";
+import parseIds from "../../examples/parse-ids.zig?raw";
+import zigLibrary from "../../examples/c-interop/math.zig?raw";
+import cProgram from "../../examples/c-interop/main.c?raw";
+import CrossCompile from "./CrossCompile.astro";
+
+interface Props {
+  copy: HomeCopy;
+}
+
+const { copy } = Astro.props;
+const themes = { light: "github-light", dark: "github-dark" } as const;
+const memoryPreview = [
+  'const ids = try parseIds(allocator, "12,47,91");',
+  "defer allocator.free(ids);",
+].join("\n");
+const linkCommand = "zig cc main.c libzigmath.a -o hello";
+const cCommands = [
+  "$ zig build-lib math.zig -Ofast -femit-bin=libzigmath.a",
+  `$ ${linkCommand}`,
+  "$ ./hello",
+  "5",
+].join("\n");
+---
+
+<section id="memory-example" class="scroll-mt-8 bg-section" aria-labelledby="memory-example-title">
+  <div class="shell section-space example-grid">
+    <div>
+      <h2 id="memory-example-title" class="section-heading">
+        {copy.memoryExample.title}
+      </h2>
+      <p class="section-copy mt-3">{copy.memoryExample.description}</p>
+    </div>
+    <div class="editor min-w-0">
+      <Code code={memoryPreview} lang="zig" themes={themes} wrap={false} />
+      <details class="mt-3">
+        <summary class="disclosure">{copy.fullExample}</summary>
+        <div class="mt-3 min-w-0">
+          <span class="font-mono text-sm font-semibold">parse-ids.zig</span>
+          <Code code={parseIds.trimEnd()} lang="zig" themes={themes} wrap={false} />
+          <pre
+            class="overflow-auto"
+            lang="en"
+          ><code>$ zig test parse-ids.zig{"\n"}<span class="text-success">All 1 tests passed.</span></code></pre>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<div class="shell section-space grid grid-cols-2 items-start gap-x-[clamp(2.25rem,6vw,6rem)] gap-y-10 mobile:grid-cols-1">
+  <section id="c-interop-example" class="min-w-0 scroll-mt-8" aria-labelledby="c-interop-title">
+    <h2 id="c-interop-title" class="section-heading">
+      {copy.cExample.title}
+    </h2>
+    <p class="section-copy mt-3">{copy.cExample.description}</p>
+    <div
+      class="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1 font-mono text-base font-semibold"
+      lang="en"
+    >
+      <code class="[font:inherit]">main.c</code>
+      <span class="text-accent-ink" aria-hidden="true">
+        →
+      </span>
+      <code class="[font:inherit]">zig_add(2, 3)</code>
+      <span class="text-accent-ink" aria-hidden="true">
+        →
+      </span>
+      <code class="text-success [font:inherit]">5</code>
+    </div>
+    <pre
+      class="m-0 mt-4 overflow-auto font-mono text-[0.8rem]/[1.7]"
+      lang="en"
+    ><code>{linkCommand}</code></pre>
+    <details class="mt-3">
+      <summary class="disclosure">{copy.fullExample}</summary>
+      <div class="editor mt-4 min-w-0">
+        <span class="font-mono text-sm font-semibold">math.zig</span>
+        <Code code={zigLibrary.trimEnd()} lang="zig" themes={themes} wrap={false} />
+        <span class="font-mono text-sm font-semibold">main.c</span>
+        <Code code={cProgram.trimEnd()} lang="c" themes={themes} wrap={false} />
+        <pre class="overflow-auto" lang="en"><code>{cCommands}</code></pre>
+      </div>
+    </details>
+  </section>
+  <CrossCompile copy={copy} />
+</div>

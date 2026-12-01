@@ -1,0 +1,489 @@
+---
+import { Image } from "astro:assets";
+import { Code } from "astro:components";
+import silaresLogo from "../assets/zig-sponsors/silares.png";
+import silaresDarkLogo from "../assets/zig-sponsors/silares-dark.png";
+import tigerBeetleLogo from "../assets/zig-sponsors/tigerbeetle.png";
+import tigerBeetleDarkLogo from "../assets/zig-sponsors/tigerbeetle-dark.png";
+import {
+  englishHomeRevision,
+  homeCopy,
+  homeExampleLinks,
+  translationNeedsReview,
+} from "../lib/home-copy";
+import { defaultLocale, type Locale } from "../lib/locales";
+import { officialCommunityUrl, officialZigHome, pagePath } from "../lib/site-paths";
+import { localOfficialUrl, officialLinkLocale } from "../lib/official-content";
+import { getCurrentReleases } from "../lib/zig-release";
+import packetCode from "../../examples/packet.zig?raw";
+import ExtraExamples from "./ExtraExamples.astro";
+import SiteLayout from "../layouts/SiteLayout.astro";
+import ReleaseChannels from "./ReleaseChannels.astro";
+import CopyControl from "./CopyControl.astro";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = homeCopy[locale];
+const releases = await getCurrentReleases();
+const release = releases.stable;
+const isCjk = locale === "zh-CN";
+const englishHome = pagePath(defaultLocale);
+const startUrl = pagePath(locale, "learn/getting-started");
+const officialHome = officialZigHome(locale);
+const downloadUrl = localOfficialUrl(new URL("download/", officialHome).href, locale);
+const overviewUrl = localOfficialUrl(new URL("intro/overview/", officialHome).href, locale);
+const examplesUrl = localOfficialUrl(new URL("intro/samples/", officialHome).href, locale);
+const foundationUrl = localOfficialUrl(new URL("zsf/", officialHome).href, locale);
+const sponsorsUrl = localOfficialUrl(new URL("#corporate-sponsors", officialHome).href);
+const communityUrl = localOfficialUrl(officialCommunityUrl, locale);
+const sourceUrl = "https://codeberg.org/ziglang/zig";
+const newsUrl = localOfficialUrl("https://ziglang.org/news/", locale);
+const devlogUrl = localOfficialUrl("https://ziglang.org/devlog/", locale);
+const conductUrl = localOfficialUrl("https://ziglang.org/code-of-conduct/", locale);
+const capabilityLinks = homeExampleLinks(copy);
+const pageLinks = [
+  { href: "#zig-versions", name: copy.releases.title },
+  { href: "#first-project", name: copy.projectFlow.title },
+  { href: "#zig-projects", name: copy.ecosystem.title },
+];
+const projects = [
+  {
+    name: "Ghostty",
+    href: "https://github.com/ghostty-org/ghostty",
+    description: copy.ecosystem.ghostty,
+  },
+  {
+    name: "TigerBeetle",
+    href: "https://github.com/tigerbeetle/tigerbeetle",
+    description: copy.ecosystem.tigerBeetle,
+  },
+  { name: "ZLS", href: "https://github.com/zigtools/zls", description: copy.ecosystem.zls },
+];
+const codeThemes = { light: "github-light", dark: "github-dark" } as const;
+const sponsors = [
+  {
+    name: "TigerBeetle",
+    href: "https://tigerbeetle.com/",
+    logo: tigerBeetleLogo,
+    darkLogo: tigerBeetleDarkLogo,
+  },
+  {
+    name: "Blacksmith",
+    href: "https://blacksmith.sh/",
+    logo: "/zig-media/blacksmith.svg",
+    width: 1154,
+    height: 96,
+    invertOn: "dark",
+  },
+  {
+    name: "ZML",
+    href: "https://zml.ai/",
+    logo: "/zig-media/zml.svg",
+    width: 720,
+    height: 720,
+    invertOn: "light",
+  },
+  {
+    name: "Silares",
+    href: "https://silares.com/",
+    logo: silaresLogo,
+    darkLogo: silaresDarkLogo,
+  },
+  {
+    name: "Synadia",
+    href: "https://synadia.com/",
+    logo: "/zig-media/synadia.svg",
+    width: 418,
+    height: 87,
+    invertOn: "dark",
+  },
+];
+const sponsorLogoClass = "block h-12 w-full object-contain object-left";
+const exampleBytes = Array.from("ZIG!", (glyph) => ({
+  glyph,
+  hex: glyph.charCodeAt(0).toString(16).toUpperCase(),
+}));
+---
+
+<SiteLayout
+  {locale}
+  title={copy.pageTitle}
+  description={copy.summary}
+  referenceUrl={release.docs}
+  englishRevision={englishHomeRevision}
+>
+  <section
+    class:list={[
+      "hero shell grid grid-cols-[minmax(0,1.19fr)_minmax(0,0.81fr)] items-center gap-[clamp(2rem,4.4vw,4.4rem)]",
+      "pt-[clamp(3.1rem,5.4vw,5rem)] pb-[clamp(3.25rem,6vw,5.5rem)]",
+      "tablet:gap-8 mobile:grid-cols-1 mobile:pt-[2.35rem] mobile:pb-[2.55rem]",
+    ]}
+    aria-labelledby="home-title"
+  >
+    <div>
+      <h1
+        id="home-title"
+        class:list={[
+          "m-0 font-display text-[length:clamp(3rem,5.25vw,4.85rem)] font-[720] tracking-[-0.05em] [overflow-wrap:anywhere]",
+          "tablet:text-[length:clamp(2.75rem,5.6vw,4rem)] mobile:text-[length:clamp(2.5rem,8.1vw,3.6rem)]",
+          isCjk ? "leading-[1.12]" : "leading-[1.02]",
+        ]}
+      >
+        {copy.headline.map((line) => (
+          <span class="block">{line} </span>
+        ))}
+      </h1>
+      <p
+        class="m-0 mt-6 max-w-[36ch] text-[length:clamp(1rem,1.7vw,1.16rem)] leading-[1.7] text-secondary mobile:mt-4"
+        id="introduction"
+      >
+        {copy.summary}
+      </p>
+      {translationNeedsReview(locale) && (
+        <p class="m-0 mt-[0.85rem] text-[0.875rem] text-accent-ink">
+          {copy.translation.stale}{" "}
+          <a href={englishHome} hreflang="en">
+            {copy.translation.source}
+          </a>
+        </p>
+      )}
+      <div class="mt-[1.6rem] flex flex-wrap items-center gap-x-[1.35rem] gap-y-[0.4rem] mobile:mt-[1.2rem]">
+        <a
+          class="hero-button justify-center gap-[0.6rem] bg-accent px-4 py-[0.45rem] text-on-accent no-underline hover:bg-[#ffbd4f]"
+          href={startUrl}
+        >
+          {copy.gettingStarted}
+          <span aria-hidden="true">→</span>
+        </a>
+        <a class="hero-button text-ink underline hover:text-accent-ink" href={downloadUrl}>
+          {copy.download}
+        </a>
+      </div>
+      <a
+        class="mt-[1.1rem] inline-flex items-center gap-[0.6rem] font-mono text-[0.81rem]/[1.45] font-[650] text-ink no-underline hover:underline"
+        href={release.notes ? localOfficialUrl(release.notes, locale) : downloadUrl}
+        aria-label={`Zig ${release.version} ${release.notes ? copy.releaseNotes : copy.download}`}
+      >
+        <span class="size-[0.46rem] rotate-45 bg-[#b76308]" aria-hidden="true"></span>
+        <span>Zig {release.version}</span>
+        <span class="font-ui font-medium text-secondary">{copy.stable}</span>
+      </a>
+    </div>
+    <img
+      class="hero-art ms-[clamp(0.5rem,2vw,1.8rem)] mt-[clamp(0.5rem,1.6vw,1.5rem)] h-auto w-[min(85%,19rem)] self-start justify-self-start mobile:hidden"
+      src="/zig-symbol.svg"
+      alt=""
+      width="153"
+      height="140"
+      fetchpriority="high"
+    />
+  </section>
+
+  <section class="bg-section" aria-labelledby="capabilities-title">
+    <div class="shell section-space">
+      <div class="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-3">
+        <h2 id="capabilities-title" class="section-heading">
+          {copy.capabilities.title}
+        </h2>
+        <a class="text-sm font-semibold hover:text-accent-ink" href={overviewUrl}>
+          {copy.languageOverview}
+        </a>
+      </div>
+      <ul
+        class="m-0 mt-[1.6rem] grid list-none grid-cols-4 gap-x-[clamp(1.25rem,3vw,3.25rem)] gap-y-6 p-0 tablet:grid-cols-2"
+        role="list"
+      >
+        {capabilityLinks.map(({ href, title, description }) => (
+          <li class="min-w-0 [overflow-wrap:anywhere]">
+            <a class="text-[1.025rem] leading-[1.35] font-[670] hover:text-accent-ink" href={href}>
+              {title}
+            </a>
+            <p class="m-0 mt-2 text-sm leading-[1.65] text-secondary">{description}</p>
+          </li>
+        ))}
+      </ul>
+      <nav
+        class="mt-5 flex flex-wrap gap-x-6 text-sm font-semibold text-secondary"
+        aria-label={copy.pageNavigation}
+      >
+        {pageLinks.map(({ href, name }) => (
+          <a class="inline-flex min-h-11 items-center hover:text-accent-ink" href={href}>
+            {name}
+          </a>
+        ))}
+      </nav>
+    </div>
+  </section>
+
+  <section class="section-space scroll-mt-8" id="example" aria-labelledby="example-title">
+    <div class="shell example-grid">
+      <div>
+        <h2
+          class="m-0 max-w-[15ch] font-display text-[length:clamp(2.15rem,4vw,3.5rem)] leading-[1.04] font-[715] tracking-[-0.048em] mobile:max-w-none"
+          id="example-title"
+        >
+          {copy.exampleHeading}
+        </h2>
+        <p class="section-copy mt-[0.8rem]">{copy.exampleDescription}</p>
+        <figure class="m-0 mt-[clamp(1.5rem,3vw,2.4rem)]" aria-labelledby="type-plate-title">
+          <figcaption
+            class="flex items-baseline gap-[0.6rem] text-[0.86rem] font-[650] text-secondary"
+            id="type-plate-title"
+          >
+            {copy.compileTime}
+            <code class="font-mono text-[0.85rem] font-[650] text-accent-ink" lang="en">
+              comptime
+            </code>
+          </figcaption>
+          <div class="mt-[1.2rem] flex flex-wrap items-center gap-[clamp(0.6rem,2vw,1.6rem)]">
+            <div>
+              <span class="mb-1 block text-[0.78rem] font-[640] text-secondary">
+                {copy.typeExpression}
+              </span>
+              <code class="block font-mono text-[length:clamp(1.15rem,3vw,2rem)] leading-[1.2] font-[650] tracking-[-0.055em]">
+                Packet(<b class="text-accent-ink">4</b>)
+              </code>
+            </div>
+            <span
+              class="self-end text-[length:clamp(1.2rem,3vw,1.7rem)] text-accent-ink"
+              aria-hidden="true"
+            >
+              →
+            </span>
+            <div>
+              <span class="mb-1 block text-[0.78rem] font-[640] text-secondary">
+                {copy.resultType}
+              </span>
+              <code class="block font-mono text-[length:clamp(1.15rem,3vw,2rem)] leading-[1.2] font-[650] tracking-[-0.055em]">
+                [<b class="text-accent-ink">4</b>]u8
+              </code>
+            </div>
+          </div>
+          <div class="mt-[1.6rem]">
+            <div class="flex items-baseline gap-[0.65rem] text-[0.8rem] font-[640] text-secondary">
+              <span>{copy.exampleValue}</span>
+              <span class="font-mono text-[0.77rem] font-[540]">{copy.byteCount}</span>
+            </div>
+            <ol
+              class="m-0 mt-[0.65rem] flex list-none flex-wrap gap-[clamp(1.15rem,3vw,2.3rem)] p-0"
+              role="list"
+              aria-label={copy.exampleValue}
+            >
+              {exampleBytes.map(({ glyph, hex }) => (
+                <li class="grid gap-[0.32rem]">
+                  <code class="font-mono text-[1.45rem]/none font-bold">{glyph}</code>
+                  <code class="font-mono text-[0.74rem]/none font-[570] text-secondary">
+                    0x{hex}
+                  </code>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </figure>
+      </div>
+      <figure class="m-0 min-w-0" aria-label={copy.exampleLabel}>
+        <div class="editor">
+          <div class="flex min-h-11 items-center justify-between gap-[0.55rem] font-mono text-[0.8rem] font-[640] text-ink">
+            <span>packet.zig</span>
+            <CopyControl {copy} label={copy.copy} text={packetCode} />
+          </div>
+          <Code code={packetCode.trimEnd()} lang="zig" themes={codeThemes} wrap={false} />
+          <div class="mt-[0.55rem] overflow-auto" lang="en">
+            <pre><code><span aria-hidden="true" class="text-accent-ink">$ </span>zig test packet.zig{"\n"}<span class="text-success">All 1 tests passed.</span></code></pre>
+          </div>
+        </div>
+        <div class="section-links">
+          <a href={examplesUrl}>{copy.moreExamples}</a>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <ExtraExamples copy={copy} />
+
+  <ReleaseChannels {locale} {copy} {releases} {downloadUrl} />
+  <section id="first-project" class="scroll-mt-8 bg-section" aria-labelledby="first-project-title">
+    <div class="shell section-space example-grid items-center">
+      <div>
+        <h2 id="first-project-title" class="section-heading">
+          {copy.projectFlow.title}
+        </h2>
+        <p class="section-copy mt-3">{copy.projectFlow.description}</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
+        <a
+          class="hero-button bg-accent px-4 text-on-accent no-underline hover:bg-[#ffbd4f]"
+          href={startUrl}
+        >
+          {copy.gettingStarted}
+        </a>
+        <a
+          id="build-modes"
+          class="scroll-mt-8 text-sm font-semibold hover:text-accent-ink"
+          href={`${startUrl}#build-modes`}
+        >
+          {copy.buildModes.title}
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section id="zig-projects" class="scroll-mt-8 bg-section" aria-labelledby="ecosystem-title">
+    <div class="shell section-space">
+      <h2 id="ecosystem-title" class="section-heading">
+        {copy.ecosystem.title}
+      </h2>
+      <ul
+        class="m-0 mt-6 grid list-none grid-cols-3 gap-x-[clamp(1.75rem,4.5vw,5rem)] gap-y-5 p-0 mobile:grid-cols-1"
+        role="list"
+      >
+        {projects.map(({ name, href, description }) => (
+          <li>
+            <a
+              class="font-display text-[1.2rem] font-[675] tracking-[-0.025em] hover:text-accent-ink"
+              href={href}
+              lang="en"
+              hreflang="en"
+            >
+              {name}
+            </a>
+            <p class="section-copy mt-2">{description}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <div>
+    <div class="shell section-space">
+      <div class="project-layout grid grid-cols-2 gap-[clamp(1.75rem,4.5vw,5rem)] mobile:grid-cols-1">
+        <section
+          class="grid grid-cols-[minmax(0,1fr)_10rem] items-center gap-x-4 tablet:grid-cols-[minmax(0,1fr)_7rem] mobile:grid-cols-[minmax(0,1fr)_5.5rem]"
+          aria-labelledby="community-title"
+        >
+          <div>
+            <h2 class="section-heading" id="community-title">
+              {copy.communitySection.title}
+            </h2>
+            <p class="section-copy mt-[0.8rem]">{copy.communitySection.description}</p>
+          </div>
+          <img
+            class="block h-auto w-full"
+            src="/zig-media/ziggy.svg"
+            alt="Ziggy"
+            width="379"
+            height="316"
+            loading="lazy"
+            decoding="async"
+          />
+          <div class="section-links col-span-full">
+            <a href={communityUrl}>{copy.communitySection.directory}</a>
+            <a href={sourceUrl}>{copy.communitySection.source}</a>
+            <a href={devlogUrl} hreflang={officialLinkLocale(devlogUrl)}>
+              {copy.communitySection.devlog}
+            </a>
+            <a href={newsUrl} hreflang={officialLinkLocale(newsUrl)}>
+              {copy.communitySection.news}
+            </a>
+            <a href={conductUrl} hreflang={officialLinkLocale(conductUrl)}>
+              {copy.communitySection.conduct}
+            </a>
+          </div>
+        </section>
+        <section
+          class="grid grid-cols-[minmax(0,1fr)_10rem] items-center gap-x-4 tablet:grid-cols-[minmax(0,1fr)_7rem] mobile:grid-cols-[minmax(0,1fr)_5.5rem]"
+          aria-labelledby="foundation-title"
+        >
+          <div>
+            <h2 class="section-heading" id="foundation-title">
+              {copy.foundation.title}
+            </h2>
+            <p class="section-copy mt-[0.8rem]">{copy.foundation.description}</p>
+          </div>
+          <img
+            class="block h-auto w-full"
+            src="/zig-media/zero.svg"
+            alt="Zero"
+            width="288"
+            height="288"
+            loading="lazy"
+            decoding="async"
+          />
+          <div class="section-links col-span-full">
+            <a href={foundationUrl}>{copy.foundation.support}</a>
+          </div>
+        </section>
+      </div>
+
+      <section class="mt-[clamp(2.75rem,6vw,5rem)]" aria-labelledby="sponsors-title">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-2">
+          <h2 class="section-heading" id="sponsors-title">
+            {copy.foundation.sponsors}
+          </h2>
+          <a class="text-[0.9rem] font-[630]" href={sponsorsUrl}>
+            {copy.foundation.sponsorList}
+          </a>
+        </div>
+        <ul
+          class="m-0 mt-5 grid list-none grid-cols-5 gap-x-[clamp(1rem,3.5vw,3.5rem)] gap-y-3 p-0 mobile:grid-cols-2"
+          role="list"
+        >
+          {sponsors.map((sponsor) => (
+            <li class="min-w-0">
+              <a
+                class="flex min-h-14 items-center hover:opacity-75"
+                href={sponsor.href}
+                aria-label={sponsor.name}
+              >
+                {typeof sponsor.logo === "string" ? (
+                  <img
+                    class:list={[
+                      sponsorLogoClass,
+                      sponsor.invertOn === "light" && "invert dark:invert-0",
+                      sponsor.invertOn === "dark" && "dark:invert",
+                    ]}
+                    src={sponsor.logo}
+                    alt=""
+                    width={sponsor.width}
+                    height={sponsor.height}
+                    loading="lazy"
+                    decoding="async"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <span class="block w-full">
+                    <Image
+                      class={`${sponsorLogoClass} dark:hidden`}
+                      src={sponsor.logo}
+                      alt=""
+                      width={400}
+                      format="webp"
+                      loading="lazy"
+                      decoding="async"
+                      aria-hidden="true"
+                    />
+                    {sponsor.darkLogo && (
+                      <Image
+                        class={`${sponsorLogoClass} hidden dark:block`}
+                        src={sponsor.darkLogo}
+                        alt=""
+                        width={400}
+                        format="webp"
+                        loading="lazy"
+                        decoding="async"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </span>
+                )}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  </div>
+</SiteLayout>

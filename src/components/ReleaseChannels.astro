@@ -1,0 +1,74 @@
+---
+import type { HomeCopy } from "../content/en";
+import type { Locale } from "../lib/locales";
+import { localOfficialUrl, officialLinkLocale } from "../lib/official-content";
+import type { getCurrentReleases } from "../lib/zig-release";
+
+interface Props {
+  locale: Locale;
+  copy: HomeCopy;
+  releases: Awaited<ReturnType<typeof getCurrentReleases>>;
+  downloadUrl: string;
+}
+
+const { locale, copy, releases, downloadUrl } = Astro.props;
+const channels = [
+  {
+    name: copy.stable,
+    description: copy.releases.stableDescription,
+    release: releases.stable,
+    download: `${downloadUrl}#release-${releases.stable.version}`,
+  },
+  {
+    name: copy.releases.development,
+    description: copy.releases.developmentDescription,
+    release: releases.development,
+    download: `${downloadUrl}#release-master`,
+  },
+];
+---
+
+<section id="zig-versions" class="scroll-mt-8 bg-section" aria-labelledby="zig-versions-title">
+  <div class="shell pt-[clamp(2.75rem,6vw,5rem)]">
+    <h2 id="zig-versions-title" class="section-heading">
+      {copy.releases.title}
+    </h2>
+    <div class="mt-6 grid grid-cols-2 gap-x-[clamp(2rem,7vw,6rem)] gap-y-7 mobile:grid-cols-1">
+      {channels.map(
+        ({ name, description, release, download }) =>
+          release && (
+            <section class="min-w-0">
+              <h3 class="m-0 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-base font-[675]">
+                <span>{name}</span>
+                <code
+                  class="font-mono text-sm font-semibold text-accent-ink [overflow-wrap:anywhere]"
+                  lang="en"
+                >
+                  {release.version}
+                </code>
+              </h3>
+              <p class="section-copy mt-2">{description}</p>
+              <div class="section-links mt-3">
+                <a href={download}>{copy.download}</a>
+                <a
+                  href={localOfficialUrl(release.docs, locale)}
+                  hreflang={officialLinkLocale(localOfficialUrl(release.docs, locale))}
+                >
+                  {copy.reference}
+                </a>
+                {release.stdDocs && (
+                  <a
+                    href={localOfficialUrl(release.stdDocs, locale)}
+                    hreflang={officialLinkLocale(localOfficialUrl(release.stdDocs, locale))}
+                  >
+                    {copy.releases.standardLibrary}
+                  </a>
+                )}
+              </div>
+            </section>
+          ),
+      )}
+    </div>
+    <slot />
+  </div>
+</section>

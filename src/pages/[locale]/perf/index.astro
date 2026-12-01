@@ -1,0 +1,25 @@
+---
+import UpstreamViewer from "../../../components/UpstreamViewer.astro";
+import { translatedLocales, type Locale } from "../../../lib/locales";
+
+export function getStaticPaths() {
+  return translatedLocales.map((locale) => ({ params: { locale }, props: { locale } }));
+}
+
+interface Props {
+  locale: Exclude<Locale, "en">;
+}
+
+const { locale } = Astro.props;
+const titles: Record<typeof locale, string> = {
+  "zh-CN": "Zig 性能跟踪",
+};
+---
+
+<UpstreamViewer
+  {locale}
+  path="perf"
+  title={titles[locale]}
+  url="/upstream/perf/"
+  sourceUrl="https://ziglang.org/perf/"
+/>

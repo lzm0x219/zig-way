@@ -1,0 +1,160 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { homeCopy } from "../lib/home-copy";
+import { learnCopy } from "../lib/learn-copy";
+import {
+  englishLearnIndexRevision,
+  learnIndexCopy,
+  learnIndexTranslationNeedsReview,
+} from "../lib/learn-index-copy";
+import { defaultLocale, localeNames, type Locale } from "../lib/locales";
+import { lastModified } from "../lib/last-modified";
+import { localOfficialUrl, officialLinkLocale } from "../lib/official-content";
+import { officialZigHome, pagePath } from "../lib/site-paths";
+import { getCurrentReleases } from "../lib/zig-release";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = homeCopy[locale];
+const index = learnIndexCopy[locale];
+const title = learnCopy[locale].title;
+const { stable } = await getCurrentReleases();
+const officialHome = officialZigHome(locale);
+const chapters: { href: string; title: string; description: string }[] = [
+  {
+    href: pagePath(locale, "learn/getting-started"),
+    title: copy.gettingStarted,
+    description: index.gettingStarted,
+  },
+  {
+    href: new URL("intro/overview/", officialHome).href,
+    title: copy.languageOverview,
+    description: index.overview,
+  },
+  {
+    href: new URL("intro/platform-support/", officialZigHome(defaultLocale)).href,
+    ...index.platforms,
+  },
+  { href: new URL("intro/build-system/", officialHome).href, ...index.buildSystem },
+  { href: new URL("intro/samples/", officialHome).href, ...index.examples },
+  { href: new URL("intro/why_zig_rust_d_cpp/", officialHome).href, ...index.comparison },
+];
+const chapterLinks = chapters.map((chapter) => {
+  const href = localOfficialUrl(chapter.href, locale);
+  return { ...chapter, href, language: officialLinkLocale(href) };
+});
+const resources = [
+  { href: new URL("intro/tools/", officialHome).href, ...index.tools },
+  { href: "https://github.com/pedropark99/zig-book", ...index.book },
+  { href: "https://zig.guide", title: "zig.guide", description: index.zigGuide },
+  { href: "https://ziglings.org", title: "Ziglings", description: index.ziglings },
+  { href: "https://exercism.org/tracks/zig", title: "Exercism", description: index.exercism },
+];
+const updated = lastModified("src/lib/learn-index-copy.ts", "src/components/Learn.astro");
+---
+
+<SiteLayout
+  {locale}
+  path="learn"
+  title={`${title} | Zig Web`}
+  description={index.summary}
+  referenceUrl={stable.docs}
+  englishRevision={englishLearnIndexRevision}
+  lastModified={updated}
+>
+  <section class="shell section-space" aria-labelledby="learn-title">
+    <h1
+      id="learn-title"
+      class="m-0 font-display text-[length:clamp(2.6rem,5.8vw,4.7rem)] leading-[1.1] font-[720] tracking-[-0.045em] [overflow-wrap:anywhere]"
+    >
+      {title}
+    </h1>
+    <p class="m-0 mt-4 max-w-[50ch] text-[length:clamp(1rem,1.8vw,1.15rem)] leading-[1.65] text-secondary">
+      {index.summary}
+    </p>
+    {learnIndexTranslationNeedsReview(locale) && (
+      <p class="m-0 mt-3 text-sm text-accent-ink">
+        {copy.translation.stale}{" "}
+        <a href={pagePath(defaultLocale, "learn")} hreflang="en">
+          {copy.translation.source}
+        </a>
+      </p>
+    )}
+  </section>
+
+  <section class="bg-section" aria-labelledby="chapters-title" id="chapters">
+    <div class="shell section-space">
+      <h2 id="chapters-title" class="section-heading">
+        {index.chaptersTitle}
+      </h2>
+      <ul
+        class="m-0 mt-6 grid list-none grid-cols-3 gap-x-[clamp(1.75rem,4.5vw,4.5rem)] gap-y-6 p-0 tablet:grid-cols-2 narrow:grid-cols-1"
+        role="list"
+      >
+        {chapterLinks.map(({ href, title: label, description, language }, i) => (
+          <li class="min-w-0 [overflow-wrap:anywhere]">
+            <a
+              class:list={[
+                "text-base font-[675] hover:text-accent-ink",
+                i === 0 && "text-accent-ink",
+              ]}
+              {href}
+              hreflang={language}
+              data-quick-start={i === 0 ? "" : undefined}
+            >
+              {label}
+            </a>
+            {language && language !== locale && (
+              <span class="ml-2 text-xs text-secondary" lang={language}>
+                {localeNames[language]}
+              </span>
+            )}
+            <p class="section-copy mt-2">{description}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="shell section-space" aria-labelledby="resources-title" id="resources">
+    <h2 id="resources-title" class="section-heading">
+      {index.resourcesTitle}
+    </h2>
+    <ul
+      class="m-0 mt-6 grid list-none grid-cols-3 gap-x-[clamp(1.75rem,4.5vw,4.5rem)] gap-y-6 p-0 tablet:grid-cols-2 narrow:grid-cols-1"
+      role="list"
+    >
+      {resources.map(({ href, title: label, description }) => (
+        <li class="min-w-0 [overflow-wrap:anywhere]">
+          <a
+            class="text-base font-[675] hover:text-accent-ink"
+            href={localOfficialUrl(href, locale)}
+          >
+            {label}
+          </a>
+          <p class="section-copy mt-2">{description}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+</SiteLayout>
+
+<script>
+  const guide = document.querySelector<HTMLAnchorElement>("a[data-quick-start]");
+  const guideSections = new Set(["#zig-versions", "#first-project", "#build-modes"]);
+
+  if (guide) {
+    const openGuideSection = () => {
+      if (guideSections.has(location.hash)) {
+        const target = new URL(guide.href);
+        target.hash = location.hash;
+        location.replace(target);
+      }
+    };
+    openGuideSection();
+    window.addEventListener("hashchange", openGuideSection);
+  }
+</script>

@@ -1,0 +1,167 @@
+---
+import { Code } from "astro:components";
+import hello from "../../examples/cross-compile/hello.zig?raw";
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { homeCopy, homeExampleLinks } from "../lib/home-copy";
+import { englishLearnRevision, learnCopy, learnTranslationNeedsReview } from "../lib/learn-copy";
+import { defaultLocale, type Locale } from "../lib/locales";
+import { lastModified } from "../lib/last-modified";
+import { localOfficialUrl, officialLinkLocale } from "../lib/official-content";
+import { officialZigHome, pagePath } from "../lib/site-paths";
+import { getCurrentReleases } from "../lib/zig-release";
+import DevelopmentGuide from "./DevelopmentGuide.astro";
+import ReleaseChannels from "./ReleaseChannels.astro";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = homeCopy[locale];
+const learn = learnCopy[locale];
+const releases = await getCurrentReleases();
+const referenceUrl = releases.stable.docs;
+const officialHome = officialZigHome(locale);
+const downloadUrl = localOfficialUrl(new URL("download/", officialHome).href, locale);
+const startUrl = localOfficialUrl(new URL("intro/getting-started/", officialHome).href, locale);
+const toolsUrl = localOfficialUrl(new URL("intro/tools/", officialHome).href, locale);
+const modeReferenceUrl = localOfficialUrl(new URL("#Optimization-Mode", referenceUrl).href, locale);
+const examples = homeExampleLinks(copy, pagePath(locale));
+const themes = { light: "github-light", dark: "github-dark" } as const;
+const path = "learn/getting-started";
+const updated = lastModified("src/lib/learn-copy.ts", "src/components/GettingStarted.astro");
+const guideSections = [
+  { href: "#zig-versions", label: copy.releases.title },
+  { href: "#hello-world", label: learn.helloTitle },
+  { href: "#first-project", label: copy.projectFlow.title },
+  { href: "#build-modes", label: copy.buildModes.title },
+];
+---
+
+<SiteLayout
+  {locale}
+  {path}
+  title={`${copy.gettingStarted} | Zig Web`}
+  description={learn.summary}
+  {referenceUrl}
+  englishRevision={englishLearnRevision}
+  lastModified={updated}
+>
+  <section class="shell section-space" aria-labelledby="learn-title">
+    <a
+      class="mb-4 inline-flex min-h-11 items-center text-sm font-semibold text-secondary hover:text-accent-ink"
+      href={pagePath(locale, "learn")}
+    >
+      <span class="mr-2" aria-hidden="true">
+        ←
+      </span>
+      {learn.title}
+    </a>
+    <h1
+      id="learn-title"
+      class="m-0 font-display text-[length:clamp(2.6rem,5.8vw,4.7rem)] leading-[1.1] font-[720] tracking-[-0.045em] [overflow-wrap:anywhere]"
+    >
+      {copy.gettingStarted}
+    </h1>
+    <p class="m-0 mt-4 max-w-[48ch] text-[length:clamp(1rem,1.8vw,1.15rem)] leading-[1.65] text-secondary">
+      {learn.summary}
+    </p>
+    {learnTranslationNeedsReview(locale) && (
+      <p class="m-0 mt-3 text-sm text-accent-ink">
+        {copy.translation.stale}{" "}
+        <a href={pagePath(defaultLocale, path)} hreflang="en">
+          {copy.translation.source}
+        </a>
+      </p>
+    )}
+    <nav class="mt-4 flex flex-wrap gap-x-6 text-sm font-semibold" aria-label={copy.pageNavigation}>
+      {guideSections.map(({ href, label }) => (
+        <a class="inline-flex min-h-11 items-center hover:text-accent-ink" href={href}>
+          {label}
+        </a>
+      ))}
+    </nav>
+  </section>
+
+  <ReleaseChannels {locale} {copy} {releases} {downloadUrl}>
+    <section
+      class="mt-8 grid grid-cols-2 items-baseline gap-x-[clamp(2rem,7vw,6rem)] gap-y-3 pb-[clamp(2.75rem,6vw,5rem)] mobile:grid-cols-1"
+      aria-labelledby="verify-zig-title"
+    >
+      <div>
+        <h3 id="verify-zig-title" class="m-0 text-base font-[675]">
+          {learn.verifyTitle}
+        </h3>
+        <p class="section-copy mt-2">{learn.verifyDescription}</p>
+        <div class="section-links mt-3">
+          <a href={startUrl}>{copy.projectFlow.officialGuide}</a>
+        </div>
+      </div>
+      <pre
+        class="m-0 overflow-auto font-mono text-sm text-accent-ink"
+        lang="en"
+      ><code>zig version</code></pre>
+    </section>
+  </ReleaseChannels>
+
+  <section class="shell section-space" aria-labelledby="recommended-tools-title">
+    <h2 id="recommended-tools-title" class="section-heading">
+      {learn.toolsTitle}
+    </h2>
+    <p class="section-copy mt-3">{learn.toolsDescription}</p>
+    <div class="section-links">
+      <a href={toolsUrl}>{learn.toolsLink}</a>
+      <a href="https://github.com/zigtools/zls">ZLS</a>
+    </div>
+  </section>
+
+  <section id="hello-world" class="scroll-mt-8 bg-section" aria-labelledby="hello-world-title">
+    <div class="shell example-grid pt-[clamp(2.75rem,6vw,5rem)]">
+      <div>
+        <h2 id="hello-world-title" class="section-heading">
+          {learn.helloTitle}
+        </h2>
+        <p class="section-copy mt-3">{learn.helloDescription}</p>
+      </div>
+      <div class="editor min-w-0">
+        <Code code={hello.trimEnd()} lang="zig" {themes} wrap={false} />
+        <pre
+          class="overflow-auto"
+          lang="en"
+        ><code><span class="text-accent-ink" aria-hidden="true">$ </span>zig run hello.zig{"\n"}<span class="text-success">Hello from Zig!</span></code></pre>
+      </div>
+    </div>
+  </section>
+
+  <DevelopmentGuide {copy} {startUrl} {modeReferenceUrl} />
+
+  <section class="bg-section" aria-labelledby="learn-next-title">
+    <div class="shell section-space">
+      <div class="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-3">
+        <h2 id="learn-next-title" class="section-heading">
+          {learn.examplesTitle}
+        </h2>
+        <a
+          class="text-sm font-semibold hover:text-accent-ink"
+          href={localOfficialUrl(referenceUrl, locale)}
+          hreflang={officialLinkLocale(localOfficialUrl(referenceUrl, locale))}
+        >
+          {copy.reference}
+        </a>
+      </div>
+      <ul
+        class="m-0 mt-5 grid list-none grid-cols-4 gap-x-[clamp(1.25rem,3vw,3.25rem)] gap-y-6 p-0 tablet:grid-cols-2"
+        role="list"
+      >
+        {examples.map(({ href, title, description }) => (
+          <li class="min-w-0 [overflow-wrap:anywhere]">
+            <a class="text-[1.025rem] leading-[1.35] font-[670] hover:text-accent-ink" href={href}>
+              {title}
+            </a>
+            <p class="m-0 mt-2 text-sm leading-[1.65] text-secondary">{description}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</SiteLayout>

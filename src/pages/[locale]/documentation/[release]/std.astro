@@ -1,0 +1,39 @@
+---
+import UpstreamViewer from "../../../../components/UpstreamViewer.astro";
+import { homeCopy } from "../../../../lib/home-copy";
+import { translatedLocales, type Locale } from "../../../../lib/locales";
+import { officialStandardLibraries } from "../../../../lib/official-content";
+import { pagePath } from "../../../../lib/site-paths";
+
+export function getStaticPaths() {
+  return translatedLocales.flatMap((locale) =>
+    officialStandardLibraries.map((library) => ({
+      params: { locale, release: library.version },
+      props: { locale, library },
+    })),
+  );
+}
+
+interface Props {
+  locale: Locale;
+  library: (typeof officialStandardLibraries)[number];
+}
+
+const { locale, library } = Astro.props;
+const title = `Zig ${library.version} · ${homeCopy[locale].releases.standardLibrary}`;
+const versions = officialStandardLibraries.map((item) => ({
+  version: item.version,
+  href: pagePath(locale, item.path.slice(1, -1)),
+  current: item.version === library.version,
+}));
+---
+
+<UpstreamViewer
+  {locale}
+  path={library.path.slice(1, -1)}
+  {title}
+  url={`/upstream/std/${library.version}/`}
+  sourceUrl={library.url}
+  version={library.version}
+  {versions}
+/>

@@ -1,0 +1,616 @@
+---
+import "@fontsource-variable/archivo";
+import "../styles/global.css";
+
+import { homeCopy } from "../lib/home-copy";
+import { formatLastModified, lastUpdatedLabels } from "../lib/last-modified";
+import { editorialFeedPath, editorialSections } from "../lib/official-feed-paths";
+import { localOfficialUrl, officialLinkLocale } from "../lib/official-content";
+import { defaultLocale, localeNames, locales, type Locale } from "../lib/locales";
+import { officialCommunityUrl as communityUrl, officialZigHome, pagePath } from "../lib/site-paths";
+import { themeCopy } from "../lib/theme-copy";
+
+interface Props {
+  locale: Locale;
+  path?: string;
+  title: string;
+  description: string;
+  referenceUrl: string;
+  englishRevision: string;
+  alternates?: Partial<Record<Locale, string>>;
+  lastModified?: Date;
+}
+
+const {
+  locale,
+  path,
+  title,
+  description,
+  referenceUrl,
+  englishRevision,
+  alternates,
+  lastModified,
+} = Astro.props;
+const copy = homeCopy[locale];
+const theme = themeCopy[locale];
+const themeOptionClass =
+  "flex min-h-11 cursor-pointer items-center gap-2.5 px-3 py-1.5 text-[0.875rem] font-medium text-ink has-checked:bg-accent/15 has-checked:font-semibold has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent-ink";
+const themeIconClass = "size-4 shrink-0 text-secondary peer-checked:text-accent-ink";
+const isTranslated = locale !== defaultLocale;
+const siteHome = pagePath(locale);
+const currentPath = pagePath(locale, path);
+const englishPage = alternates ? alternates.en : pagePath(defaultLocale, path);
+const learnUrl = pagePath(locale, "learn");
+const feedSection = editorialSections.find(
+  (section) => path === section || path?.startsWith(section + "/"),
+);
+const rssUrl = feedSection
+  ? siteHome.slice(0, -1) + editorialFeedPath(feedSection)
+  : `${siteHome}rss.xml`;
+const localeLinks = locales.flatMap((language) => {
+  const href = alternates ? alternates[language] : pagePath(language, path);
+  return href ? [{ language, name: localeNames[language], href }] : [];
+});
+const officialHome = officialZigHome(locale);
+const downloadUrl = localOfficialUrl(new URL("download/", officialHome).href, locale);
+const localReferenceUrl = localOfficialUrl(referenceUrl, locale);
+const localCommunityUrl = localOfficialUrl(communityUrl, locale);
+const activeLearn =
+  path === "learn" ? "page" : /^(learn|intro)(\/|$)/.test(path ?? "") ? "location" : undefined;
+const configuredFeedbackUrl = URL.parse(process.env.TRANSLATION_FEEDBACK_URL ?? "");
+const feedbackUrl =
+  configuredFeedbackUrl?.protocol === "https:" || configuredFeedbackUrl?.protocol === "http:"
+    ? configuredFeedbackUrl.href
+    : undefined;
+const feedbackFilename = path
+  ? `zig-web-translation-${locale}-${path.replaceAll("/", "-")}.txt`
+  : `zig-web-translation-${locale}.txt`;
+const feedbackDraft = [
+  "Zig Web translation feedback",
+  `Language: ${locale}`,
+  `Page: ${new URL(currentPath, Astro.site ?? Astro.url).href}`,
+  `English source revision: ${englishRevision}`,
+  "",
+  "Text to correct:",
+  "",
+  "Suggested wording:",
+  "",
+].join("\n");
+const mascotCredits = "https://github.com/ziglang/logo";
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#faf9f4" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <link rel="icon" type="image/svg+xml" href="/zig-symbol.svg" />
+    {Astro.site && <link rel="canonical" href={new URL(currentPath, Astro.site).href} />}
+    {localeLinks.map(({ language, href }) => (
+      <link
+        rel="alternate"
+        hreflang={language}
+        href={Astro.site ? new URL(href, Astro.site).href : href}
+      />
+    ))}
+    {englishPage && (
+      <link
+        rel="alternate"
+        hreflang="x-default"
+        href={Astro.site ? new URL(englishPage, Astro.site).href : englishPage}
+      />
+    )}
+    <link rel="alternate" type="application/rss+xml" title="RSS" href={rssUrl} />
+    {Astro.site && <link rel="sitemap" href={new URL("/sitemap-index.xml", Astro.site).href} />}
+    <script is:inline>
+      (() => {
+        const storageKey = "zig-web-theme";
+        let storedTheme;
+        try {
+          storedTheme = localStorage.getItem(storageKey);
+        } catch {}
+        const preference =
+          storedTheme === "system" || storedTheme === "light" || storedTheme === "dark"
+            ? storedTheme
+            : "system";
+        const theme =
+          preference === "system"
+            ? matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light"
+            : preference;
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.dataset.themePreference = preference;
+        document.documentElement.dataset.js = "true";
+        document
+          .querySelector('meta[name="theme-color"]')
+          ?.setAttribute("content", theme === "dark" ? "#1a1a1e" : "#faf9f4");
+      })();
+    </script>
+  </head>
+  <body class="m-0 flex min-h-svh flex-col">
+    <a
+      class="fixed top-3 left-3 z-1 translate-y-[calc(-100%_-_1rem)] bg-ink px-4 py-[0.65rem] text-paper focus:translate-y-0"
+      href="#main"
+    >
+      {copy.skipToContent}
+    </a>
+    <header>
+      <div
+        class:list={[
+          "shell grid min-h-[5.7rem] grid-cols-[1fr_auto_1fr] items-center gap-x-[clamp(1.25rem,2.5vw,2.45rem)]",
+          "max-md:min-h-0 max-md:grid-cols-[1fr_auto] max-md:gap-x-4 max-md:gap-y-1 max-md:pt-2.5",
+        ]}
+      >
+        <a
+          class="wordmark inline-flex min-h-11 items-center justify-self-start"
+          href={siteHome}
+          aria-label="Zig"
+        >
+          <img
+            class="block h-auto w-[5.9rem] dark:hidden narrow:w-[5.1rem]"
+            src="/zig-wordmark.svg"
+            alt=""
+            width="100"
+            height="35"
+            aria-hidden="true"
+          />
+          <img
+            class="hidden h-auto w-[5.9rem] dark:block narrow:w-[5.1rem]"
+            src="/zig-wordmark-dark.svg"
+            alt=""
+            width="100"
+            height="35"
+            aria-hidden="true"
+          />
+        </a>
+        <nav
+          class="flex flex-wrap items-center gap-x-[clamp(1.45rem,3.25vw,3.3rem)] max-md:col-span-full max-md:row-start-2"
+          aria-label={copy.primaryNav}
+        >
+          <a
+            class="nav-link text-secondary aria-[current=location]:text-ink aria-[current=page]:text-ink"
+            href={learnUrl}
+            aria-current={activeLearn}
+          >
+            {copy.learn}
+          </a>
+          <a
+            class="nav-link text-secondary"
+            href={localReferenceUrl}
+            hreflang={officialLinkLocale(localReferenceUrl)}
+          >
+            {copy.reference}
+          </a>
+          <a
+            class="nav-link text-secondary"
+            href={localCommunityUrl}
+            hreflang={officialLinkLocale(localCommunityUrl)}
+          >
+            {copy.community}
+          </a>
+          <a class="nav-link text-secondary max-md:hidden" href={downloadUrl}>
+            {copy.download}
+          </a>
+        </nav>
+        <div class="flex items-center justify-self-end">
+          {localeLinks.length > 1 && (
+            <details class="group relative" data-language-picker>
+              <summary
+                class="flex min-h-11 cursor-pointer list-none items-center gap-2.5 px-3 text-[0.9rem] font-semibold whitespace-nowrap hover:bg-section group-open:bg-section [&::-webkit-details-marker]:hidden"
+                aria-label={`${copy.languages} (${localeNames[locale]})`}
+              >
+                <span class="language-globe text-secondary" aria-hidden="true"></span>
+                <span lang={locale}>{localeNames[locale]}</span>
+                <span
+                  class="size-1.5 -translate-y-0.5 rotate-45 border-r border-b text-secondary group-open:translate-y-0.5 group-open:rotate-[225deg]"
+                  aria-hidden="true"
+                ></span>
+              </summary>
+              <ul
+                class="absolute top-full right-0 z-10 m-0 mt-2 grid max-h-[calc(100svh-5.5rem)] w-[min(19rem,calc(100vw-2rem))] grid-cols-2 gap-1 overflow-y-auto bg-section p-2 shadow-[0_12px_32px_rgb(25_27_22_/_0.14)] dark:shadow-[0_16px_40px_rgb(0_0_0_/_0.48)]"
+                role="list"
+              >
+                {localeLinks.map(({ language, name, href }) => (
+                  <li class="list-none">
+                    <a
+                      class="flex min-h-11 items-center justify-between gap-2 px-3 py-1.5 text-[0.875rem] font-medium text-ink no-underline hover:bg-paper aria-[current=page]:bg-accent/15 aria-[current=page]:font-semibold"
+                      href={href}
+                      lang={language}
+                      hreflang={language}
+                      aria-current={language === locale ? "page" : undefined}
+                    >
+                      {name}
+                      {language === locale && (
+                        <span class="text-accent-ink" aria-hidden="true">
+                          ✓
+                        </span>
+                      )}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+          <details class="group relative" data-theme-picker>
+            <summary
+              class="flex size-11 cursor-pointer list-none items-center justify-center text-secondary hover:bg-section hover:text-ink group-open:bg-section [&::-webkit-details-marker]:hidden"
+              data-theme-label={theme.label}
+              aria-label={theme.label}
+              title={theme.label}
+            >
+              <svg
+                class="theme-icon-sun size-[1.15rem] dark:hidden"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="4"></circle>
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"></path>
+              </svg>
+              <svg
+                class="theme-icon-moon hidden size-[1.15rem] dark:block"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M20.2 14.4A8 8 0 0 1 9.6 3.8 8 8 0 1 0 20.2 14.4Z"></path>
+              </svg>
+            </summary>
+            <fieldset class="absolute top-full right-0 z-10 m-0 mt-2 grid w-[min(15rem,calc(100vw-2rem))] gap-0.5 border-0 bg-section p-1.5 shadow-[0_12px_32px_rgb(25_27_22_/_0.14)] dark:shadow-[0_16px_40px_rgb(0_0_0_/_0.48)]">
+              <legend class="sr-only">{theme.label}</legend>
+              <label class={themeOptionClass}>
+                <input
+                  class="peer sr-only"
+                  type="radio"
+                  name="theme"
+                  value="system"
+                  data-theme-option
+                  data-theme-label={theme.system}
+                  checked
+                />
+                <svg
+                  class={themeIconClass}
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="3" y="4" width="18" height="12" rx="1.5"></rect>
+                  <path d="M8 20h8M12 16v4"></path>
+                </svg>
+                <span class="min-w-0 flex-1">{theme.system}</span>
+                <span class="invisible text-accent-ink peer-checked:visible" aria-hidden="true">
+                  ✓
+                </span>
+              </label>
+              <label class={themeOptionClass}>
+                <input
+                  class="peer sr-only"
+                  type="radio"
+                  name="theme"
+                  value="light"
+                  data-theme-option
+                  data-theme-label={theme.light}
+                />
+                <svg
+                  class={themeIconClass}
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="4"></circle>
+                  <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"></path>
+                </svg>
+                <span class="min-w-0 flex-1">{theme.light}</span>
+                <span class="invisible text-accent-ink peer-checked:visible" aria-hidden="true">
+                  ✓
+                </span>
+              </label>
+              <label class={themeOptionClass}>
+                <input
+                  class="peer sr-only"
+                  type="radio"
+                  name="theme"
+                  value="dark"
+                  data-theme-option
+                  data-theme-label={theme.dark}
+                />
+                <svg
+                  class={themeIconClass}
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M20.2 14.4A8 8 0 0 1 9.6 3.8 8 8 0 1 0 20.2 14.4Z"></path>
+                </svg>
+                <span class="min-w-0 flex-1">{theme.dark}</span>
+                <span class="invisible text-accent-ink peer-checked:visible" aria-hidden="true">
+                  ✓
+                </span>
+              </label>
+            </fieldset>
+          </details>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="mt-auto bg-section">
+      <div class="shell pt-[clamp(3.4rem,5.5vw,4.75rem)] pb-8 tablet:pt-12 mobile:pt-10">
+        <div class="grid grid-cols-[minmax(0,1fr)_minmax(16rem,20rem)] items-end gap-x-[clamp(3rem,7vw,6rem)] gap-y-10 tablet:grid-cols-1 tablet:items-start mobile:gap-y-8">
+          <div>
+            <a class="inline-flex min-h-11 items-center" href={siteHome} aria-label="Zig">
+              <img
+                class="block h-10 w-auto dark:hidden"
+                src="/zig-wordmark.svg"
+                alt=""
+                width="100"
+                height="35"
+                aria-hidden="true"
+              />
+              <img
+                class="hidden h-10 w-auto dark:block"
+                src="/zig-wordmark-dark.svg"
+                alt=""
+                width="100"
+                height="35"
+                aria-hidden="true"
+              />
+            </a>
+            <p class="m-0 mt-[clamp(1.6rem,3vw,2.35rem)] max-w-[20ch] text-balance font-display text-[length:clamp(2.2rem,4.6vw,4.15rem)] leading-[1.02] font-[700] tracking-[-0.05em] text-ink [word-break:auto-phrase]">
+              {copy.footer}
+            </p>
+          </div>
+          <nav
+            class="grid w-full max-w-[22rem] grid-cols-2 gap-x-6 gap-y-1 self-end pb-1 text-[1.05rem] font-[650] text-ink tablet:max-w-[27rem] tablet:self-start tablet:pb-0 mobile:max-w-none"
+            aria-label={copy.primaryNav}
+          >
+            <a
+              class="inline-flex min-h-11 items-center whitespace-nowrap no-underline hover:text-accent-ink hover:underline"
+              href={learnUrl}
+            >
+              {copy.learn}
+            </a>
+            <a
+              class="inline-flex min-h-11 items-center whitespace-nowrap no-underline hover:text-accent-ink hover:underline"
+              href={localReferenceUrl}
+              hreflang={officialLinkLocale(localReferenceUrl)}
+            >
+              {copy.reference}
+            </a>
+            <a
+              class="inline-flex min-h-11 items-center whitespace-nowrap no-underline hover:text-accent-ink hover:underline"
+              href={localCommunityUrl}
+              hreflang={officialLinkLocale(localCommunityUrl)}
+            >
+              {copy.community}
+            </a>
+            <a
+              class="inline-flex min-h-11 items-center whitespace-nowrap no-underline hover:text-accent-ink hover:underline"
+              href={downloadUrl}
+            >
+              {copy.download}
+            </a>
+          </nav>
+        </div>
+        <div class="mt-[clamp(2.5rem,4.5vw,3.75rem)] flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3 text-[0.82rem] text-secondary">
+          <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <a class="inline-flex min-h-8 items-center hover:text-accent-ink" href={rssUrl}>
+              RSS
+            </a>
+            <a class="inline-flex min-h-8 items-center hover:text-accent-ink" href={mascotCredits}>
+              {copy.artworkLicenses}
+            </a>
+            {isTranslated && (
+              <>
+                {englishPage && (
+                  <a
+                    class="inline-flex min-h-8 items-center hover:text-accent-ink"
+                    href={englishPage}
+                    hreflang="en"
+                  >
+                    {copy.translation.source}
+                  </a>
+                )}
+                <a
+                  class="inline-flex min-h-8 items-center hover:text-accent-ink"
+                  href={
+                    feedbackUrl ??
+                    `data:text/plain;charset=utf-8,${encodeURIComponent(feedbackDraft)}`
+                  }
+                  download={feedbackUrl ? undefined : feedbackFilename}
+                >
+                  {feedbackUrl ? copy.translation.report : copy.translation.download}
+                </a>
+              </>
+            )}
+            {lastModified && (
+              <span class="inline-flex min-h-8 items-center gap-1.5">
+                <span>{lastUpdatedLabels[locale]}</span>
+                <time datetime={lastModified.toISOString()}>
+                  {formatLastModified(lastModified, locale)}
+                </time>
+              </span>
+            )}
+          </div>
+          <a
+            class="inline-flex min-h-8 items-center gap-1 hover:text-accent-ink"
+            href={officialHome.href}
+            data-official-site
+          >
+            {copy.officialSite} <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<script>
+  type ThemePreference = "system" | "light" | "dark";
+  type ThemeValue = "light" | "dark";
+
+  const themePicker = document.querySelector<HTMLDetailsElement>("[data-theme-picker]");
+  const themeSummary = themePicker?.querySelector("summary");
+  const themeOptions = [...document.querySelectorAll<HTMLInputElement>("[data-theme-option]")];
+  const systemTheme = matchMedia("(prefers-color-scheme: dark)");
+  const themeStorageKey = "zig-web-theme";
+  const themeColors = { light: "#faf9f4", dark: "#1a1a1e" } as const;
+  const themeColorMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+
+  const readThemePreference = (): ThemePreference => {
+    try {
+      const value = localStorage.getItem(themeStorageKey);
+      return value === "system" || value === "light" || value === "dark" ? value : "system";
+    } catch {
+      return "system";
+    }
+  };
+
+  const effectiveTheme = (preference: ThemePreference): ThemeValue =>
+    preference === "system" ? (systemTheme.matches ? "dark" : "light") : preference;
+
+  const updateThemeControls = (preference: ThemePreference, theme: ThemeValue) => {
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.dataset.themePreference = preference;
+    themeColorMeta?.setAttribute("content", themeColors[theme]);
+
+    for (const option of themeOptions) {
+      option.checked = option.value === preference;
+    }
+
+    if (themeSummary) {
+      const optionLabel = themeOptions.find((option) => option.value === preference)?.dataset
+        .themeLabel;
+      const summaryLabel = optionLabel
+        ? `${themeSummary.dataset.themeLabel}: ${optionLabel}`
+        : themeSummary.dataset.themeLabel;
+      if (summaryLabel) {
+        themeSummary.setAttribute("aria-label", summaryLabel);
+        themeSummary.title = summaryLabel;
+      }
+    }
+  };
+
+  let currentPreference = readThemePreference();
+
+  const applyThemePreference = (preference: ThemePreference, persist = false) => {
+    currentPreference = preference;
+    if (persist) {
+      try {
+        localStorage.setItem(themeStorageKey, preference);
+      } catch {}
+    }
+    updateThemeControls(preference, effectiveTheme(preference));
+  };
+
+  if (themePicker && themeSummary) {
+    applyThemePreference(currentPreference);
+
+    themePicker.addEventListener("change", (event) => {
+      if (
+        !(event.target instanceof HTMLInputElement) ||
+        !event.target.matches("[data-theme-option]")
+      ) {
+        return;
+      }
+      applyThemePreference(event.target.value as ThemePreference, true);
+    });
+
+    themePicker.addEventListener("click", (event) => {
+      if (
+        event.detail === 0 ||
+        !(event.target instanceof Element) ||
+        !event.target.closest("label")
+      ) {
+        return;
+      }
+      themePicker.open = false;
+      themeSummary.focus();
+    });
+
+    themePicker.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && themePicker.open) {
+        themePicker.open = false;
+        themeSummary.focus();
+      }
+    });
+    themePicker.addEventListener("focusout", (event) => {
+      if (event.relatedTarget instanceof Node && !themePicker.contains(event.relatedTarget)) {
+        themePicker.open = false;
+      }
+    });
+    document.addEventListener("click", (event) => {
+      if (event.target instanceof Node && !themePicker.contains(event.target)) {
+        themePicker.open = false;
+      }
+    });
+  }
+
+  systemTheme.addEventListener("change", () => {
+    if (currentPreference === "system") {
+      updateThemeControls("system", effectiveTheme("system"));
+    }
+  });
+
+  window.addEventListener("storage", (event) => {
+    if (event.key === themeStorageKey || event.key === null) {
+      applyThemePreference(readThemePreference());
+    }
+  });
+
+  const languagePicker = document.querySelector<HTMLDetailsElement>("[data-language-picker]");
+  const languageTrigger = languagePicker?.querySelector("summary");
+
+  if (languagePicker && languageTrigger) {
+    languagePicker.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && languagePicker.open) {
+        languagePicker.open = false;
+        languageTrigger.focus();
+      }
+    });
+    languagePicker.addEventListener("focusout", (event) => {
+      if (event.relatedTarget instanceof Node && !languagePicker.contains(event.relatedTarget)) {
+        languagePicker.open = false;
+      }
+    });
+    document.addEventListener("click", (event) => {
+      if (event.target instanceof Node && !languagePicker.contains(event.target)) {
+        languagePicker.open = false;
+      }
+    });
+    const updateLanguageLinks = () => {
+      for (const link of languagePicker.querySelectorAll<HTMLAnchorElement>("a[hreflang]")) {
+        link.hash = location.hash;
+      }
+    };
+    updateLanguageLinks();
+    window.addEventListener("hashchange", updateLanguageLinks);
+  }
+</script>
