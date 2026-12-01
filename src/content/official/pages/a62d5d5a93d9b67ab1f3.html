@@ -1,0 +1,2404 @@
+<div id="contents">
+    <a href="/official/"><span id="logo"></span></a>
+    <h1>0.15.1 Release Notes</h1>
+    <img alt="Carmen the Allocgator" src="https://ziglang.org/img/Carmen_3.svg">
+    <p>
+    <a href="/download/#release-0.15.1">Download &amp; Documentation</a>
+    </p>
+    <p>
+    Zig is a general-purpose programming language and toolchain for maintaining
+    <strong>robust</strong>, <strong>optimal</strong>, and <strong>reusable</strong> software.
+    </p>
+    <p>Zig development is funded via <a href="/zsf/">Zig Software Foundation</a>,
+    a 501(c)(3) non-profit organization. Please consider a recurring donation
+    so that we can offer more billable hours to our core team members. This is
+    the most straightforward way to accelerate the project along the
+    <a href="#Roadmap">Roadmap</a> to 1.0.</p>
+    <p>
+     If you need receipts for your donations or are looking to migrate away from GitHub Sponsors, we recommend
+    <a href="https://www.every.org/zig-software-foundation-inc">donating to us via Every.org</a>.
+    </p>
+
+    <p>
+    This release features <strong>5 months of work</strong>:
+    changes from <strong>162 different contributors</strong>, spread among
+    <strong>647 commits</strong>.</p>
+
+    <p>Debug compilation is 5 times faster with Zig's <a href="#x86-Backend">x86 Backend</a>
+    selected by default; the work-in-progress <a href="#aarch64-Backend">aarch64 Backend</a> hot on
+    its heels. Meanwhile, the <a href="#Writergate">Writergate</a> scandal, along with a slew of
+    <a href="#Language-Changes">Language Changes</a> and <a href="#Standard-Library">Standard Library</a> cuts, rocks the
+    boat with tidal waves of breaking API changes; the harbinger of
+    <a href="https://kristoff.it/blog/zig-new-async-io/">async/await resurrection</a>;
+    the last bastion defending language stabilization.</p>
+
+    <h2 id="Table-of-Contents"><a href="#toc-Table-of-Contents">Table of Contents</a> <a href="#Table-of-Contents">§</a></h2>
+
+    
+
+    <ul>
+        <li><a id="toc-Table-of-Contents" href="#Table-of-Contents">Table of Contents</a></li>
+        <li><a id="toc-Target-Support" href="#Target-Support">Target Support</a>
+        <ul>
+            <li><a id="toc-Tier-System" href="#Tier-System">Tier System</a>
+            <ul>
+                <li><a id="toc-Tier-1" href="#Tier-1">Tier 1</a></li>
+                <li><a id="toc-Tier-2" href="#Tier-2">Tier 2</a></li>
+                <li><a id="toc-Tier-3" href="#Tier-3">Tier 3</a></li>
+                <li><a id="toc-Tier-4" href="#Tier-4">Tier 4</a></li>
+            </ul></li>
+            <li><a id="toc-Support-Table" href="#Support-Table">Support Table</a></li>
+            <li><a id="toc-OS-Version-Requirements" href="#OS-Version-Requirements">OS Version Requirements</a></li>
+            <li><a id="toc-Additional-Platforms" href="#Additional-Platforms">Additional Platforms</a></li>
+        </ul></li>
+        <li><a id="toc-Language-Changes" href="#Language-Changes">Language Changes</a>
+        <ul>
+            <li><a id="toc-usingnamespace-Removed" href="#usingnamespace-Removed">usingnamespace Removed</a>
+            <ul>
+                <li><a id="toc-Use-Case-Conditional-Inclusion" href="#Use-Case-Conditional-Inclusion">Use Case: Conditional Inclusion</a></li>
+                <li><a id="toc-Use-Case-Implementation-Switching" href="#Use-Case-Implementation-Switching">Use Case: Implementation Switching</a></li>
+                <li><a id="toc-Use-Case-Mixins" href="#Use-Case-Mixins">Use Case: Mixins</a></li>
+            </ul></li>
+            <li><a id="toc-async-and-await-keywords-removed" href="#async-and-await-keywords-removed">async and await keywords removed</a></li>
+            <li><a id="toc-switch-on-non-exhaustive-enums" href="#switch-on-non-exhaustive-enums">switch on non-exhaustive enums</a></li>
+            <li><a id="toc-Allow-more-operators-on-bool-vectors" href="#Allow-more-operators-on-bool-vectors">Allow more operators on bool vectors</a></li>
+            <li><a id="toc-Inline-Assembly-Typed-Clobbers" href="#Inline-Assembly-Typed-Clobbers">Inline Assembly: Typed Clobbers</a></li>
+            <li><a id="toc-Allow-ptrCast-Single-Item-Pointer-to-Slice" href="#Allow-ptrCast-Single-Item-Pointer-to-Slice">Allow @ptrCast Single-Item Pointer to Slice</a></li>
+            <li><a id="toc-New-Rules-for-Arithmetic-on-undefined" href="#New-Rules-for-Arithmetic-on-undefined">New Rules for Arithmetic on undefined</a></li>
+            <li><a id="toc-Error-on-Lossy-Coercion-from-Int-to-Float" href="#Error-on-Lossy-Coercion-from-Int-to-Float">Error on Lossy Coercion from Int to Float</a></li>
+        </ul></li>
+        <li><a id="toc-Standard-Library" href="#Standard-Library">Standard Library</a>
+        <ul>
+            <li><a id="toc-Writergate" href="#Writergate">Writergate</a>
+            <ul>
+                <li><a id="toc-Motivation" href="#Motivation">Motivation</a></li>
+                <li><a id="toc-Adapter-API" href="#Adapter-API">Adapter API</a></li>
+                <li><a id="toc-New-stdIoWriter-and-stdIoReader-API" href="#New-stdIoWriter-and-stdIoReader-API">New std.Io.Writer and std.Io.Reader API</a></li>
+                <li><a id="toc-stdfsFileReader-and-stdfsFileWriter" href="#stdfsFileReader-and-stdfsFileWriter">std.fs.File.Reader and std.fs.File.Writer</a></li>
+                <li><a id="toc-Upgrading-stdiogetStdOutwriterprint" href="#Upgrading-stdiogetStdOutwriterprint">Upgrading std.io.getStdOut().writer().print()</a></li>
+                <li><a id="toc-reworked-stdcompressflate" href="#reworked-stdcompressflate">reworked std.compress.flate</a></li>
+                <li><a id="toc-CountingWriter-Deleted" href="#CountingWriter-Deleted">CountingWriter Deleted</a></li>
+                <li><a id="toc-BufferedWriter-Deleted" href="#BufferedWriter-Deleted">BufferedWriter Deleted</a></li>
+            </ul></li>
+            <li><a id="toc-f-Required-to-Call-format-Methods" href="#f-Required-to-Call-format-Methods">"{f}" Required to Call format Methods</a></li>
+            <li><a id="toc-Format-Methods-No-Longer-Have-Format-Strings-or-Options" href="#Format-Methods-No-Longer-Have-Format-Strings-or-Options">Format Methods No Longer Have Format Strings or Options</a></li>
+            <li><a id="toc-Formatted-Printing-No-Longer-Deals-with-Unicode" href="#Formatted-Printing-No-Longer-Deals-with-Unicode">Formatted Printing No Longer Deals with Unicode</a></li>
+            <li><a id="toc-New-Formatted-Printing-Specifiers" href="#New-Formatted-Printing-Specifiers">New Formatted Printing Specifiers</a></li>
+            <li><a id="toc-De-Genericify-Linked-Lists" href="#De-Genericify-Linked-Lists">De-Genericify Linked Lists</a></li>
+            <li><a id="toc-stdProgress-supports-progress-bar-escape-codes" href="#stdProgress-supports-progress-bar-escape-codes">std.Progress supports progress bar escape codes</a></li>
+            <li><a id="toc-HTTP-Client-and-Server" href="#HTTP-Client-and-Server">HTTP Client and Server</a></li>
+            <li><a id="toc-TLS-Client" href="#TLS-Client">TLS Client</a></li>
+            <li><a id="toc-ArrayList-make-unmanaged-the-default" href="#ArrayList-make-unmanaged-the-default">ArrayList: make unmanaged the default</a></li>
+            <li><a id="toc-Ring-Buffers" href="#Ring-Buffers">Ring Buffers</a></li>
+            <li><a id="toc-Removal-of-BoundedArray" href="#Removal-of-BoundedArray">Removal of BoundedArray</a></li>
+            <li><a id="toc-Deletions-and-Deprecations" href="#Deletions-and-Deprecations">Deletions and Deprecations</a></li>
+        </ul></li>
+        <li><a id="toc-Build-System" href="#Build-System">Build System</a>
+        <ul>
+            <li><a id="toc-Removed-Deprecated-Implicit-Root-Module" href="#Removed-Deprecated-Implicit-Root-Module">Removed Deprecated Implicit Root Module</a></li>
+            <li><a id="toc-macOS-File-System-Watching" href="#macOS-File-System-Watching">macOS File System Watching</a></li>
+            <li><a id="toc-Web-Interface-and-Time-Report" href="#Web-Interface-and-Time-Report">Web Interface and Time Report</a></li>
+        </ul></li>
+        <li><a id="toc-Compiler" href="#Compiler">Compiler</a>
+        <ul>
+            <li><a id="toc-x86-Backend" href="#x86-Backend">x86 Backend</a></li>
+            <li><a id="toc-aarch64-Backend" href="#aarch64-Backend">aarch64 Backend</a></li>
+            <li><a id="toc-Incremental-Compilation" href="#Incremental-Compilation">Incremental Compilation</a></li>
+            <li><a id="toc-Threaded-Codegen" href="#Threaded-Codegen">Threaded Codegen</a></li>
+            <li><a id="toc-Allow-configuring-UBSan-mode-at-the-module-level" href="#Allow-configuring-UBSan-mode-at-the-module-level">Allow configuring UBSan mode at the module level</a></li>
+            <li><a id="toc-Compile-Tests-to-Object-File" href="#Compile-Tests-to-Object-File">Compile Tests to Object File</a></li>
+            <li><a id="toc-Zig-Init" href="#Zig-Init">Zig Init</a></li>
+        </ul></li>
+        <li><a id="toc-Linker" href="#Linker">Linker</a></li>
+        <li><a id="toc-Fuzzer" href="#Fuzzer">Fuzzer</a></li>
+        <li><a id="toc-Bug-Fixes" href="#Bug-Fixes">Bug Fixes</a>
+        <ul>
+            <li><a id="toc-This-Release-Contains-Bugs" href="#This-Release-Contains-Bugs">This Release Contains Bugs</a></li>
+        </ul></li>
+        <li><a id="toc-Toolchain" href="#Toolchain">Toolchain</a>
+        <ul>
+            <li><a id="toc-LLVM-20" href="#LLVM-20">LLVM 20</a></li>
+            <li><a id="toc-Support-dynamically-linked-FreeBSD-libc-when-cross-compiling" href="#Support-dynamically-linked-FreeBSD-libc-when-cross-compiling">Support dynamically-linked FreeBSD libc when cross-compiling</a></li>
+            <li><a id="toc-Support-dynamically-linked-NetBSD-libc-when-cross-compiling" href="#Support-dynamically-linked-NetBSD-libc-when-cross-compiling">Support dynamically-linked NetBSD libc when cross-compiling</a></li>
+            <li><a id="toc-glibc-242" href="#glibc-242">glibc 2.42</a>
+            <ul>
+                <li><a id="toc-Allow-linking-native-glibc-statically" href="#Allow-linking-native-glibc-statically">Allow linking native glibc statically</a></li>
+            </ul></li>
+            <li><a id="toc-MinGW-w64" href="#MinGW-w64">MinGW-w64</a></li>
+            <li><a id="toc-zig-libc" href="#zig-libc">zig libc</a></li>
+            <li><a id="toc-zig-cc" href="#zig-cc">zig cc</a></li>
+            <li><a id="toc-zig-objcopy-regressed" href="#zig-objcopy-regressed">zig objcopy regressed</a></li>
+        </ul></li>
+        <li><a id="toc-Roadmap" href="#Roadmap">Roadmap</a>
+        <ul>
+            <li><a id="toc-IO-as-an-Interface" href="#IO-as-an-Interface">I/O as an Interface</a></li>
+        </ul></li>
+        <li><a id="toc-Thank-You-Contributors" href="#Thank-You-Contributors">Thank You Contributors!</a></li>
+        <li><a id="toc-Thank-You-Sponsors" href="#Thank-You-Sponsors">Thank You Sponsors!</a></li>
+    </ul>
+
+    
+
+    <h2 id="Target-Support"><a href="#toc-Target-Support">Target Support</a> <a href="#Target-Support">§</a></h2>
+
+    <p>
+      Zig supports a wide range of architectures and operating systems. The <a href="#Support-Table">Support Table</a>
+      and <a href="#Additional-Platforms">Additional Platforms</a> sections cover the targets that Zig can build programs for,
+      while the
+      <a href="https://github.com/ziglang/zig-bootstrap/blob/master/README.md#supported-triples">zig-bootstrap README</a>
+      covers the targets that the Zig compiler itself can be easily cross-compiled to run on.
+    </p>
+
+    <h3 id="Tier-System"><a href="#toc-Tier-System">Tier System</a> <a href="#Tier-System">§</a></h3>
+
+    <p>
+      Zig's level of support for various targets is broadly categorized into four tiers with Tier 1
+      being the highest. The goal is for Tier 1 targets to have zero disabled tests - this will
+      become a requirement for post-1.0.0 Zig releases.
+    </p>
+
+    <h4 id="Tier-1"><a href="#toc-Tier-1">Tier 1</a> <a href="#Tier-1">§</a></h4>
+
+    <ul>
+      <li>
+        All non-experimental language features are known to work correctly.
+      </li>
+      <li>
+        The compiler can generate machine code for this target without relying on LLVM, while being
+        comparable to LLVM in terms of feature support.
+      </li>
+      <li>
+        The CI machines automatically run the module tests for this target on every push.
+      </li>
+    </ul>
+    
+
+    <h4 id="Tier-2"><a href="#toc-Tier-2">Tier 2</a> <a href="#Tier-2">§</a></h4>
+
+    <ul>
+      <li>
+        The standard library's cross-platform abstractions have implementations for this target.
+      </li>
+      <li>
+        This target has debug info capabilities and therefore produces stack traces on failed
+        assertions and crashes.
+      </li>
+      <li>
+        libc is available for this target even when cross-compiling.
+      </li>
+      <li>
+        The CI machines automatically build the module tests for this target on every push.
+      </li>
+    </ul>
+    
+
+    <h4 id="Tier-3"><a href="#toc-Tier-3">Tier 3</a> <a href="#Tier-3">§</a></h4>
+
+    <ul>
+      <li>
+        The compiler can generate machine code for this target by relying on an external backend
+        such as LLVM.
+      </li>
+      <li>
+        The linker can produce object files, libraries, and executables for this target.
+      </li>
+    </ul>
+    
+
+    <h4 id="Tier-4"><a href="#toc-Tier-4">Tier 4</a> <a href="#Tier-4">§</a></h4>
+
+    <ul>
+      <li>
+        The compiler can generate assembly source code for this target by relying on an external
+        backend such as LLVM.
+      </li>
+      <li>
+        This target may be considered experimental by LLVM, in which case it is necessary to build
+        LLVM and Zig from source to be able to use it.
+      </li>
+    </ul>
+    
+
+    
+
+    <h3 id="Support-Table"><a href="#toc-Support-Table">Support Table</a> <a href="#Support-Table">§</a></h3>
+
+    <p>
+      In the following table, 🟢 indicates full support, 🔴 indicates no support, and 🟡 indicates
+      that there is partial support, e.g. only for some sub-targets, or with some notable known
+      issues. ❔ indicates that the status is largely unknown, typically because the target is
+      rarely exercised. Hover over other icons for details.
+    </p>
+
+    <div class="official-table"><table>
+      <thead>
+        <tr>
+          <th>Target</th> 
+          <th>Tier</th> 
+          <th>Lang. Feat.</th> 
+          <th>Std. Lib.</th> 
+          <th>Code Gen.</th> 
+          <th>Linker</th> 
+          <th>Debug Info</th> 
+          <th>libc</th> 
+          <th>CI</th> 
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr>
+          <td><code>x86_64-linux</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/23079">1</a></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td><span title="Machine Code">🖥️</span><span title="Self-Hosted">⚡</span></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+        </tr>
+        <tr>
+          <td><code>x86_64-macos</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/4897">1</a></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td><span title="Machine Code">🖥️</span><span title="Self-Hosted">⚡</span></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+        </tr>
+
+        <tr>
+          <td colspan="9">
+            <hr>
+          </td>
+        </tr>
+
+        <tr>
+          <td><code>aarch64-freebsd</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/3939">2</a></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟡</td> 
+        </tr>
+        <tr>
+          <td><code>aarch64(_be)-linux</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/2443">2</a></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+        </tr>
+        <tr>
+          <td><code>aarch64(_be)-netbsd</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/23084">2</a></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟡</td> 
+        </tr>
+        <tr>
+          <td><code>aarch64-macos</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/23078">2</a></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+        </tr>
+        <tr>
+          <td><code>aarch64-windows</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/16665">2</a></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟡</td> 
+        </tr>
+        <tr>
+          <td><code>arm-freebsd</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/23675">2</a></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td><span title="Machine Code">🖥️</span></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟡</td> 
+        </tr>
+        <tr>
+          <td><code>arm(eb)-linux</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/3174">2</a></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td><span title="Machine Code">🖥️</span></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+        </tr>
+        <tr>
+          <td><code>arm(eb)-netbsd</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/23763">2</a></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td><span title="Machine Code">🖥️</span></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟡</td> 
+        </tr>
+        <tr>
+          <td><code>loongarch64-linux</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/21646">2</a></td> 
+          <td>🟡</td> 
+          <td>🟡</td> 
+          <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟡</td> 
+        </tr>
+        <tr>
+          <td><code>powerpc-linux</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/21649">2</a></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td><span title="Machine Code">🖥️</span></td> 
+          <td>🟡</td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+        </tr>
+        <tr>
+          <td><code>powerpc-netbsd</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/23766">2</a></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td><span title="Machine Code">🖥️</span></td> 
+          <td>🟡</td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟡</td> 
+        </tr>
+        <tr>
+          <td><code>powerpc64-freebsd</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/23678">2</a></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td><span title="Machine Code">🖥️</span></td> 
+          <td>🟡</td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟡</td> 
+        </tr>
+        <tr>
+          <td><code>powerpc64-linux</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/21651">2</a></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td><span title="Machine Code">🖥️</span></td> 
+          <td>🟡</td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+        </tr>
+        <tr>
+          <td><code>powerpc64le-freebsd</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/23679">2</a></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td><span title="Machine Code">🖥️</span></td> 
+          <td>🟡</td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟡</td> 
+        </tr>
+        <tr>
+          <td><code>powerpc64le-linux</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/21650">2</a></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td><span title="Machine Code">🖥️</span></td> 
+          <td>🟡</td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+        </tr>
+        <tr>
+          <td><code>riscv32-linux</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/21648">2</a></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td><span title="Machine Code">🖥️</span></td> 
+          <td>🟢</td> 
+          <td>🟡</td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+        </tr>
+        <tr>
+          <td><code>riscv64-freebsd</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/23676">2</a></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+          <td>🟢</td> 
+          <td>🟡</td> 
+          <td>🟢</td> 
+          <td>🟡</td> 
+        </tr>
+        <tr>
+          <td><code>riscv64-linux</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/4456">2</a></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+          <td>🟢</td> 
+          <td>🟡</td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+        </tr>
+        <tr>
+          <td><code>thumb-windows</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/24017">2</a></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td><span title="Machine Code">🖥️</span></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟡</td> 
+        </tr>
+        <tr>
+          <td><code>thumb(eb)-linux</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/23672">2</a></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td><span title="Machine Code">🖥️</span></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+        </tr>
+        <tr>
+          <td><code>wasm32-wasi</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/23091">2</a></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+          <td>🟢</td> 
+          <td>🟡</td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+        </tr>
+        <tr>
+          <td><code>x86-linux</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/1929">2</a></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td><span title="Machine Code">🖥️</span></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+        </tr>
+        <tr>
+          <td><code>x86-windows</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/537">2</a></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td><span title="Machine Code">🖥️</span></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟡</td> 
+        </tr>
+        <tr>
+          <td><code>x86_64-freebsd</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/1759">2</a></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td><span title="Machine Code">🖥️</span><span title="Self-Hosted">⚡</span></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟡</td> 
+        </tr>
+        <tr>
+          <td><code>x86_64-netbsd</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/23082">2</a></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟡</td> 
+        </tr>
+        <tr>
+          <td><code>x86_64-windows</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/23080">2</a></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+        </tr>
+
+        <tr>
+          <td colspan="9">
+            <hr>
+          </td>
+        </tr>
+
+        <tr>
+          <td><code>aarch64-haiku</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/23755">3</a></td> 
+          <td>🟢</td> 
+          <td>🟡</td> 
+          <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🔴</td> 
+          <td>🔴</td> 
+        </tr>
+        <tr>
+          <td><code>aarch64-openbsd</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/23085">3</a></td> 
+          <td>🟢</td> 
+          <td>🟡</td> 
+          <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🔴</td> 
+          <td>🔴</td> 
+        </tr>
+        <tr>
+          <td><code>aarch64-serenity</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/23686">3</a></td> 
+          <td>🟢</td> 
+          <td>🟡</td> 
+          <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🔴</td> 
+          <td>🔴</td> 
+        </tr>
+        <tr>
+          <td><code>arm-haiku</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/23756">3</a></td> 
+          <td>🟢</td> 
+          <td>🟡</td> 
+          <td><span title="Machine Code">🖥️</span></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🔴</td> 
+          <td>🔴</td> 
+        </tr>
+        <tr>
+          <td><code>arm-openbsd</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/23773">3</a></td> 
+          <td>🟢</td> 
+          <td>🟡</td> 
+          <td><span title="Machine Code">🖥️</span></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🔴</td> 
+          <td>🔴</td> 
+        </tr>
+        <tr>
+          <td><code>hexagon-linux</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/21652">3</a></td> 
+          <td>🟡</td> 
+          <td>🟡</td> 
+          <td><span title="Machine Code">🖥️</span></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🟡</td> 
+        </tr>
+        <tr>
+          <td><code>mips(el)-linux</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/3345">3</a></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td><span title="Machine Code">🖥️</span></td> 
+          <td>🟢</td> 
+          <td>🔴</td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+        </tr>
+        <tr>
+          <td><code>mips(el)-netbsd</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/23764">3</a></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td><span title="Machine Code">🖥️</span></td> 
+          <td>🟢</td> 
+          <td>🔴</td> 
+          <td>🟢</td> 
+          <td>🟡</td> 
+        </tr>
+        <tr>
+          <td><code>mips64(el)-linux</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/21647">3</a></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td><span title="Machine Code">🖥️</span></td> 
+          <td>🟢</td> 
+          <td>🔴</td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+        </tr>
+        <tr>
+          <td><code>mips64(el)-netbsd</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/23765">3</a></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td><span title="Machine Code">🖥️</span></td> 
+          <td>🟢</td> 
+          <td>🔴</td> 
+          <td>🟢</td> 
+          <td>🟡</td> 
+        </tr>
+        <tr>
+          <td><code>mips64(el)-openbsd</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/23774">3</a></td> 
+          <td>🟢</td> 
+          <td>🟡</td> 
+          <td><span title="Machine Code">🖥️</span></td> 
+          <td>🟢</td> 
+          <td>🔴</td> 
+          <td>🔴</td> 
+          <td>🔴</td> 
+        </tr>
+        <tr>
+          <td><code>powerpc-openbsd</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/23775">3</a></td> 
+          <td>🟢</td> 
+          <td>🟡</td> 
+          <td><span title="Machine Code">🖥️</span></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🔴</td> 
+          <td>🔴</td> 
+        </tr>
+        <tr>
+          <td><code>powerpc64-openbsd</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/23776">3</a></td> 
+          <td>🟢</td> 
+          <td>🟡</td> 
+          <td><span title="Machine Code">🖥️</span></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🔴</td> 
+          <td>🔴</td> 
+        </tr>
+        <tr>
+          <td><code>riscv64-haiku</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/23759">3</a></td> 
+          <td>🟢</td> 
+          <td>🟡</td> 
+          <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+          <td>🟢</td> 
+          <td>🟡</td> 
+          <td>🔴</td> 
+          <td>🔴</td> 
+        </tr>
+        <tr>
+          <td><code>riscv64-openbsd</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/23777">3</a></td> 
+          <td>🟢</td> 
+          <td>🟡</td> 
+          <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+          <td>🟢</td> 
+          <td>🟡</td> 
+          <td>🔴</td> 
+          <td>🔴</td> 
+        </tr>
+        <tr>
+          <td><code>riscv64-serenity</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/23687">3</a></td> 
+          <td>🟢</td> 
+          <td>🟡</td> 
+          <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+          <td>🟢</td> 
+          <td>🟡</td> 
+          <td>🔴</td> 
+          <td>🔴</td> 
+        </tr>
+        <tr>
+          <td><code>s390x-linux</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/21402">3</a></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td><span title="Machine Code">🖥️</span></td> 
+          <td>🟢</td> 
+          <td>🔴</td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+        </tr>
+        <tr>
+          <td><code>sparc64-linux</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/4931">3</a></td> 
+          <td>❔</td> 
+          <td>🟢</td> 
+          <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+          <td>🟡</td> 
+          <td>❔</td> 
+          <td>🟢</td> 
+          <td>🔴</td> 
+        </tr>
+        <tr>
+          <td><code>sparc64-netbsd</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/23771">3</a></td> 
+          <td>❔</td> 
+          <td>🟢</td> 
+          <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+          <td>🟡</td> 
+          <td>❔</td> 
+          <td>🟢</td> 
+          <td>🔴</td> 
+        </tr>
+        <tr>
+          <td><code>sparc64-openbsd</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/23779">3</a></td> 
+          <td>❔</td> 
+          <td>🟡</td> 
+          <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+          <td>🟡</td> 
+          <td>❔</td> 
+          <td>🔴</td> 
+          <td>🔴</td> 
+        </tr>
+        <tr>
+          <td><code>sparc64-solaris</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/23093">3</a></td> 
+          <td>❔</td> 
+          <td>🟡</td> 
+          <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+          <td>🟡</td> 
+          <td>❔</td> 
+          <td>🔴</td> 
+          <td>🔴</td> 
+        </tr>
+        <tr>
+          <td><code>wasm64-wasi</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/23092">3</a></td> 
+          <td>❔</td> 
+          <td>🔴</td> 
+          <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+          <td>🟢</td> 
+          <td>🟡</td> 
+          <td>🔴</td> 
+          <td>🔴</td> 
+        </tr>
+        <tr>
+          <td><code>x86_64-dragonfly</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/7149">3</a></td> 
+          <td>🟢</td> 
+          <td>🟡</td> 
+          <td><span title="Machine Code">🖥️</span><span title="Self-Hosted">⚡</span></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🔴</td> 
+          <td>🔴</td> 
+        </tr>
+        <tr>
+          <td><code>x86_64-haiku</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/7691">3</a></td> 
+          <td>🟢</td> 
+          <td>🟡</td> 
+          <td><span title="Machine Code">🖥️</span><span title="Self-Hosted">⚡</span></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🔴</td> 
+          <td>🔴</td> 
+        </tr>
+        <tr>
+          <td><code>x86_64-illumos</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/7152">3</a></td> 
+          <td>🟢</td> 
+          <td>🟡</td> 
+          <td><span title="Machine Code">🖥️</span><span title="Self-Hosted">⚡</span></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🔴</td> 
+          <td>🔴</td> 
+        </tr>
+        <tr>
+          <td><code>x86_64-openbsd</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/2016">3</a></td> 
+          <td>🟢</td> 
+          <td>🟡</td> 
+          <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🔴</td> 
+          <td>🔴</td> 
+        </tr>
+        <tr>
+          <td><code>x86_64-serenity</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/23688">3</a></td> 
+          <td>🟢</td> 
+          <td>🟡</td> 
+          <td><span title="Machine Code">🖥️</span><span title="Self-Hosted">⚡</span></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🔴</td> 
+          <td>🔴</td> 
+        </tr>
+        <tr>
+          <td><code>x86_64-solaris</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/7151">3</a></td> 
+          <td>🟢</td> 
+          <td>🟡</td> 
+          <td><span title="Machine Code">🖥️</span><span title="Self-Hosted">⚡</span></td> 
+          <td>🟢</td> 
+          <td>🟢</td> 
+          <td>🔴</td> 
+          <td>🔴</td> 
+        </tr>
+
+        <tr>
+          <td colspan="9">
+            <hr>
+          </td>
+        </tr>
+
+        <tr>
+          <td><code>arc-linux</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/23086">4</a></td> 
+          <td>❔</td> 
+          <td>🟡</td> 
+          <td><span title="Assembly Code">📄</span></td> 
+          <td>🔴</td> 
+          <td>❔</td> 
+          <td>🟢</td> 
+          <td>🔴</td> 
+        </tr>
+        <tr>
+          <td><code>csky-linux</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/23087">4</a></td> 
+          <td>❔</td> 
+          <td>🟡</td> 
+          <td><span title="Assembly Code">📄</span></td> 
+          <td>🔴</td> 
+          <td>❔</td> 
+          <td>🟢</td> 
+          <td>🔴</td> 
+        </tr>
+        <tr>
+          <td><code>m68k-linux</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/23089">4</a></td> 
+          <td>❔</td> 
+          <td>🟡</td> 
+          <td><span title="Machine Code">🖥️</span></td> 
+          <td>🔴</td> 
+          <td>❔</td> 
+          <td>🟢</td> 
+          <td>🔴</td> 
+        </tr>
+        <tr>
+          <td><code>m68k-netbsd</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/23090">4</a></td> 
+          <td>❔</td> 
+          <td>🟡</td> 
+          <td><span title="Machine Code">🖥️</span></td> 
+          <td>🔴</td> 
+          <td>❔</td> 
+          <td>🟢</td> 
+          <td>🔴</td> 
+        </tr>
+        <tr>
+          <td><code>sparc-linux</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/23081">4</a></td> 
+          <td>❔</td> 
+          <td>🟡</td> 
+          <td><span title="Machine Code">🖥️</span></td> 
+          <td>🔴</td> 
+          <td>❔</td> 
+          <td>🟢</td> 
+          <td>🔴</td> 
+        </tr>
+        <tr>
+          <td><code>xtensa-linux</code></td> 
+          <td><a href="https://github.com/ziglang/zig/issues/23081">4</a></td> 
+          <td>❔</td> 
+          <td>🔴</td> 
+          <td><span title="Assembly Code">📄</span></td> 
+          <td>🔴</td> 
+          <td>❔</td> 
+          <td>🔴</td> 
+          <td>🔴</td> 
+        </tr>
+      </tbody>
+    </table></div>
+    
+
+    <h3 id="OS-Version-Requirements"><a href="#toc-OS-Version-Requirements">OS Version Requirements</a> <a href="#OS-Version-Requirements">§</a></h3>
+
+    <p>
+      The Zig standard library has minimum version requirements for some supported operating
+      systems, which in turn affect the Zig compiler itself.
+    </p>
+
+    <div class="official-table"><table>
+      <thead>
+        <tr>
+          <th>Operating System</th>
+          <th>Minimum Version</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr>
+          <td>Dragonfly BSD</td>
+          <td>6.0</td>
+        </tr>
+        <tr>
+          <td>FreeBSD</td>
+          <td>14.0</td>
+        </tr>
+        <tr>
+          <td>Linux</td>
+          <td>5.10</td>
+        </tr>
+        <tr>
+          <td>NetBSD</td>
+          <td>10.1</td>
+        </tr>
+        <tr>
+          <td>OpenBSD</td>
+          <td>7.6</td>
+        </tr>
+        <tr>
+          <td>macOS</td>
+          <td>13.0</td>
+        </tr>
+        <tr>
+          <td>Solaris</td>
+          <td>11</td>
+        </tr>
+        <tr>
+          <td>Windows</td>
+          <td>10</td>
+        </tr>
+      </tbody>
+    </table></div>
+    
+
+    <h3 id="Additional-Platforms"><a href="#toc-Additional-Platforms">Additional Platforms</a> <a href="#Additional-Platforms">§</a></h3>
+
+    <p>
+      Zig also has varying levels of support for these targets, for which the tier system does not
+      quite apply:
+    </p>
+
+    <ul>
+      <li><code>aarch64-driverkit</code></li>
+      <li><code>aarch64(_be)-freestanding</code></li>
+      <li><code>aarch64-ios</code></li>
+      <li><code>aarch64-tvos</code></li>
+      <li><code>aarch64-uefi</code></li>
+      <li><code>aarch64-visionos</code></li>
+      <li><code>aarch64-watchos</code></li>
+      <li><code>amdgcn-amdhsa</code></li>
+      <li><code>amdgcn-amdpal</code></li>
+      <li><code>amdgcn-mesa3d</code></li>
+      <li><code>arc-freestanding</code></li>
+      <li><code>arm(eb)-freestanding</code></li>
+      <li><code>arm-uefi</code></li>
+      <li><code>avr-freestanding</code></li>
+      <li><code>bpf(eb,el)-freestanding</code></li>
+      <li><code>csky-freestanding</code></li>
+      <li><code>hexagon-freestanding</code></li>
+      <li><code>kalimba-freestanding</code></li>
+      <li><code>lanai-freestanding</code></li>
+      <li><code>loongarch(32,64)-freestanding</code></li>
+      <li><code>loongarch(32,64)-uefi</code></li>
+      <li><code>m68k-freestanding</code></li>
+      <li><code>mips(64)(el)-freestanding</code></li>
+      <li><code>msp430-freestanding</code></li>
+      <li><code>nvptx(64)-cuda</code></li>
+      <li><code>nvptx(64)-nvcl</code></li>
+      <li><code>powerpc(64)(le)-freestanding</code></li>
+      <li><code>propeller-freestanding</code></li>
+      <li><code>riscv(32,64)-freestanding</code></li>
+      <li><code>riscv(32,64)-uefi</code></li>
+      <li><code>s390x-freestanding</code></li>
+      <li><code>sparc(64)-freestanding</code></li>
+      <li><code>spirv(32,64)-opencl</code></li>
+      <li><code>spirv(32,64)-opengl</code></li>
+      <li><code>spirv(32,64)-vulkan</code></li>
+      <li><code>thumb(eb)-freestanding</code></li>
+      <li><code>ve-freestanding</code></li>
+      <li><code>wasm(32,64)-emscripten</code></li>
+      <li><code>wasm(32,64)-freestanding</code></li>
+      <li><code>x86(_64)-freestanding</code></li>
+      <li><code>x86(_64)-uefi</code></li>
+      <li><code>x86_64-driverkit</code></li>
+      <li><code>x86_64-ios</code></li>
+      <li><code>x86_64-tvos</code></li>
+      <li><code>x86_64-visionos</code></li>
+      <li><code>x86_64-watchos</code></li>
+      <li><code>xcore-freestanding</code></li>
+      <li><code>xtensa-freestanding</code></li>
+    </ul>
+    
+
+    
+
+    <h2 id="Language-Changes"><a href="#toc-Language-Changes">Language Changes</a> <a href="#Language-Changes">§</a></h2>
+
+    <p>Minor changes:</p>
+    <ul>
+    <li>packed union fields are no longer allowed to specify an align
+    attribute, matching the existing behaviour with packed structs. Providing
+    an override for the alignment previously did not affect the alignment of
+    fields, and migration to these new rules takes the form of deleting
+    the specifier. #22997</li>
+    </ul>
+
+    <h3 id="usingnamespace-Removed"><a href="#toc-usingnamespace-Removed">usingnamespace Removed</a> <a href="#usingnamespace-Removed">§</a></h3>
+
+    <p>This keyword added distance between the "expected" definition of a declaration
+    and its "actual" definition. Without it, discovering a declaration's definition
+    site is incredibly simple: find the definition of the namespace you are
+    looking in, then find the identifier being defined within that type
+    declaration. With <code>usingnamespace</code>, however, the
+    programmer can be led on a wild goose chase through different types and
+    files.</p>
+    <img alt="Carmen the Allocgator" src="https://ziglang.org/img/Carmen_1.svg">
+    <p>Not only does this harm readability for humans, but it is also
+    problematic for tooling; for instance, Autodoc cannot reasonably see
+    through non-trivial uses of <code>usingnamespace</code> (try looking for dl_iterate_phdr
+    under std.c in the 0.14.1 documentation).</p>
+    <p>By eliminating this feature, all identifiers can be trivially traced back to where they are
+    imported - by humans and machines alike.</p>
+
+    <p>Additionally, <code>usingnamespace</code> encourages poor namespacing.
+    When declarations are stored in a separate file, that typically means they
+    share something in common which is not shared with the contents of another
+    file. As such, it is likely a very reasonable choice to actually expose the
+    contents of that file via a separate namespace, rather than including them
+    in a more general parent namespace. To put it shortly: <strong>namespacing
+    is good, actually</strong>.</p>
+
+    <p>Finally, removal of this feature makes <a href="#Incremental-Compilation">Incremental Compilation</a>
+    fundamentally simpler.</p>
+
+    <h4 id="Use-Case-Conditional-Inclusion"><a href="#toc-Use-Case-Conditional-Inclusion">Use Case: Conditional Inclusion</a> <a href="#Use-Case-Conditional-Inclusion">§</a></h4>
+
+<p><code>usingnamespace</code> can be used to conditionally include a declaration as follows:</p>
+<pre><code><span class="tok-kw">pub</span> usingnamespace <span class="tok-kw">if</span> (have_foo) <span class="tok-kw">struct</span> {
+    <span class="tok-kw">pub</span> <span class="tok-kw">const</span> foo = <span class="tok-number">123</span>;
+} <span class="tok-kw">else</span> <span class="tok-kw">struct</span> {};</code></pre>
+<p>The solution here is pretty simple: usually, you can just include the
+declaration unconditionally. Zig's lazy compilation means that it will not be
+analyzed unless referenced, so there are no problems!</p>
+<pre><code><span class="tok-kw">pub</span> <span class="tok-kw">const</span> foo = <span class="tok-number">123</span>;</code></pre>
+<p>Occasionally, this is not a good solution, as it lacks safety. Perhaps
+analyzing <code>foo</code> will always work, but will only give a meaningful
+result if <code>have_foo</code> is true, and it would be a bug to use it in any
+other case. In such cases, the declaration can be conditionally made a compile
+error:</p>
+<pre><code><span class="tok-kw">pub</span> <span class="tok-kw">const</span> foo = <span class="tok-kw">if</span> (have_foo)
+    <span class="tok-number">123</span>
+<span class="tok-kw">else</span>
+    <span class="tok-builtin">@compileError</span>(<span class="tok-str">"foo not supported on this target"</span>);</code></pre>
+<p>This does break feature detection with <code><span class="tok-builtin">@hasDecl</span></code>. If feature detection is needed, a better approach—less prone to typos and bitrotting—is to conditionally initialize the declaration to some "sentinel" value which can be detected. A good choice is often the <code><span class="tok-type">void</span></code> value <code>{}</code>:</p>
+<figure><figcaption><cite>feature-detection.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> something = <span class="tok-kw">struct</span> {
+    <span class="tok-comment">// In this example, `foo` is supported but `bar` is not.</span>
+    <span class="tok-kw">const</span> have_foo = <span class="tok-null">true</span>;
+    <span class="tok-kw">const</span> have_bar = <span class="tok-null">false</span>;
+    <span class="tok-kw">pub</span> <span class="tok-kw">const</span> foo = <span class="tok-kw">if</span> (have_foo) <span class="tok-number">123</span> <span class="tok-kw">else</span> {};
+    <span class="tok-kw">pub</span> <span class="tok-kw">const</span> bar = <span class="tok-kw">if</span> (have_bar) <span class="tok-null">undefined</span> <span class="tok-kw">else</span> {};
+};
+
+<span class="tok-kw">test</span> <span class="tok-str">"use foo if supported"</span> {
+    <span class="tok-kw">if</span> (<span class="tok-builtin">@TypeOf</span>(something.foo) == <span class="tok-type">void</span>) <span class="tok-kw">return</span> <span class="tok-kw">error</span>.SkipZigTest; <span class="tok-comment">// unsupported</span>
+    <span class="tok-kw">try</span> expect(something.foo == <span class="tok-number">123</span>);
+}
+
+<span class="tok-kw">test</span> <span class="tok-str">"use bar if supported"</span> {
+    <span class="tok-kw">if</span> (<span class="tok-builtin">@TypeOf</span>(something.bar) == <span class="tok-type">void</span>) <span class="tok-kw">return</span> <span class="tok-kw">error</span>.SkipZigTest; <span class="tok-comment">// unsupported</span>
+    <span class="tok-kw">try</span> expect(something.bar == <span class="tok-number">456</span>);
+}
+
+<span class="tok-kw">const</span> expect = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>).testing.expect;</code></pre></figure><figure><figcaption>Shell</figcaption><pre><samp>$ <kbd>zig test feature-detection.zig</kbd>
+1/2 feature-detection.test.use foo if supported...OK
+2/2 feature-detection.test.use bar if supported...SKIP
+1 passed; 1 skipped; 0 failed.
+</samp></pre></figure>
+    
+
+    <h4 id="Use-Case-Implementation-Switching"><a href="#toc-Use-Case-Implementation-Switching">Use Case: Implementation Switching</a> <a href="#Use-Case-Implementation-Switching">§</a></h4>
+
+<p>A close cousin of conditional inclusion, <code>usingnamespace</code> can also be used to select from multiple implementations of a declaration at comptime:</p>
+<pre><code><span class="tok-kw">pub</span> usingnamespace <span class="tok-kw">switch</span> (target) {
+    .windows =&gt; <span class="tok-kw">struct</span> {
+        <span class="tok-kw">pub</span> <span class="tok-kw">const</span> target_name = <span class="tok-str">"windows"</span>;
+        <span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">init</span>() T {
+            <span class="tok-comment">// ...</span>
+        }
+    },
+    <span class="tok-kw">else</span> =&gt; <span class="tok-kw">struct</span> {
+        <span class="tok-kw">pub</span> <span class="tok-kw">const</span> target_name = <span class="tok-str">"something good"</span>;
+        <span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">init</span>() T {
+            <span class="tok-comment">// ...</span>
+        }
+    },
+};</code></pre>
+<p>The alternative to this is simpler and results in better code: make the definition itself a conditional.</p>
+<pre><code><span class="tok-kw">pub</span> <span class="tok-kw">const</span> target_name = <span class="tok-kw">switch</span> (target) {
+    .windows =&gt; <span class="tok-str">"windows"</span>,
+    <span class="tok-kw">else</span> =&gt; <span class="tok-str">"something good"</span>,
+};
+<span class="tok-kw">pub</span> <span class="tok-kw">const</span> init = <span class="tok-kw">switch</span> (target) {
+    .windows =&gt; initWindows,
+    <span class="tok-kw">else</span> =&gt; initOther,
+};
+<span class="tok-kw">fn</span> <span class="tok-fn">initWindows</span>() T {
+    <span class="tok-comment">// ...</span>
+}
+<span class="tok-kw">fn</span> <span class="tok-fn">initOther</span>() T {
+    <span class="tok-comment">// ...</span>
+}</code></pre>
+    
+
+    <h4 id="Use-Case-Mixins"><a href="#toc-Use-Case-Mixins">Use Case: Mixins</a> <a href="#Use-Case-Mixins">§</a></h4>
+
+    <p>A very common use case for <code>usingnamespace</code> in the wild was to implement mixins:</p>
+    <pre><code><span class="tok-comment">/// Mixin to provide methods to manipulate the `count` field.</span>
+<span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">CounterMixin</span>(<span class="tok-kw">comptime</span> T: <span class="tok-type">type</span>) <span class="tok-type">type</span> {
+    <span class="tok-kw">return</span> <span class="tok-kw">struct</span> {
+        <span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">incrementCounter</span>(x: *T) <span class="tok-type">void</span> {
+            x.count += <span class="tok-number">1</span>;
+        }
+        <span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">resetCounter</span>(x: *T) <span class="tok-type">void</span> {
+            x.count = <span class="tok-number">0</span>;
+        }
+    };
+}
+
+<span class="tok-kw">pub</span> <span class="tok-kw">const</span> Foo = <span class="tok-kw">struct</span> {
+    count: <span class="tok-type">u32</span> = <span class="tok-number">0</span>,
+    <span class="tok-kw">pub</span> usingnamespace CounterMixin(Foo);
+};</code></pre>
+    <p>The alternative for this is based on the key observation made above:
+    <strong>namespacing is good, actually</strong>. The same logic can be
+    applied to mixins. The word "counter" in
+    <code>incrementCounter</code> and <code>resetCounter</code> already kind of
+    <em>is</em> a namespace in spirit—it's like how we used to have
+    <code>std.ChildProcess</code> but have since renamed it to
+    <code>std.process.Child</code>. The same idea can be applied here: what if
+    instead of <code>foo.incrementCounter()</code>, you called
+    <code>foo.counter.increment()</code>?</p>
+    <p>This can be achieved using a zero-bit field and <code>@fieldParentPtr</code>. Here is the above example ported to use this mechanism:</p>
+<pre><code><span class="tok-comment">/// Mixin to provide methods to manipulate the `count` field.</span>
+<span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">CounterMixin</span>(<span class="tok-kw">comptime</span> T: <span class="tok-type">type</span>) <span class="tok-type">type</span> {
+    <span class="tok-kw">return</span> <span class="tok-kw">struct</span> {
+        <span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">increment</span>(m: *<span class="tok-builtin">@This</span>()) <span class="tok-type">void</span> {
+            <span class="tok-kw">const</span> x: *T = <span class="tok-builtin">@alignCast</span>(<span class="tok-builtin">@fieldParentPtr</span>(<span class="tok-str">"counter"</span>, m));
+            x.count += <span class="tok-number">1</span>;
+        }
+        <span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">reset</span>(m: *<span class="tok-builtin">@This</span>()) <span class="tok-type">void</span> {
+            <span class="tok-kw">const</span> x: *T = <span class="tok-builtin">@alignCast</span>(<span class="tok-builtin">@fieldParentPtr</span>(<span class="tok-str">"counter"</span>, m));
+            x.count = <span class="tok-number">0</span>;
+        }
+    };
+}
+
+<span class="tok-kw">pub</span> <span class="tok-kw">const</span> Foo = <span class="tok-kw">struct</span> {
+    count: <span class="tok-type">u32</span> = <span class="tok-number">0</span>,
+    counter: CounterMixin(Foo) = .{},
+};</code></pre>
+    <p>This code works just like before, except the usage is <code>foo.counter.increment()</code>
+    rather than <code>foo.incrementCounter()</code>. We have applied namespacing to our
+    mixin using zero-bit fields. In fact, this mechanism is <em>more</em> useful, because it allows
+    you to also include fields! For instance, in this case, we could move the <code>count</code>
+    field to <code>CounterMixin</code>. In this case that actually wouldn't be a mixin at all,
+    since that field is the only state <code>CounterMixin</code> uses—in fact, this is a
+    demonstration that the need for mixins is relatively rare. But in cases where a mixin <em>is</em>
+    appropriate, yet requires additional state, this approach allows using the mixin without needing
+    to duplicate fields at each mixin site.</p>
+    
+    
+
+    <h3 id="async-and-await-keywords-removed"><a href="#toc-async-and-await-keywords-removed">async and await keywords removed</a> <a href="#async-and-await-keywords-removed">§</a></h3>
+
+    <p>Also removed <code>@frameSize</code>.</p>
+    <p>While <code><span class="tok-kw">suspend</span></code>, <code><span class="tok-kw">resume</span></code>, and
+    other machinery might remain depending on
+    <a href="https://github.com/ziglang/zig/issues/23446">Proposal: stackless coroutines as low-level primitives</a>,
+    it is settled that there will not be async/await keywords in the language.
+    Instead, they will be in the <a href="#Standard-Library">Standard Library</a> as part of the
+    <a href="#IO-as-an-Interface">Io Interface</a>.</p>
+    
+
+    <h3 id="switch-on-non-exhaustive-enums"><a href="#toc-switch-on-non-exhaustive-enums">switch on non-exhaustive enums</a> <a href="#switch-on-non-exhaustive-enums">§</a></h3>
+
+    <p>Switching on non-exhaustive enums now allows mixing explicit tags with the <code>_</code> prong
+    (which represents all the unnamed values):</p>
+    <pre><code><span class="tok-kw">switch</span> (enum_val) {
+    .special_case_1 =&gt; foo(),
+    .special_case_2 =&gt; bar(),
+    _, .special_case_3 =&gt; baz(),
+}</code></pre>
+    <p>Additionally, it is now allowed to have both <code><span class="tok-kw">else</span></code> and <code>_</code>:</p>
+    <pre><code><span class="tok-kw">const</span> Enum = <span class="tok-kw">enum</span>(<span class="tok-type">u32</span>) {
+    A = <span class="tok-number">1</span>,
+    B = <span class="tok-number">2</span>,
+    C = <span class="tok-number">44</span>,
+    _
+};
+
+<span class="tok-kw">fn</span> <span class="tok-fn">someOtherFunction</span>(value: Enum) <span class="tok-type">void</span> {
+    <span class="tok-comment">// Does not compile giving "error: else and '_' prong in switch expression"</span>
+    <span class="tok-kw">switch</span> (value) {
+        .A   =&gt; {},
+        .C   =&gt; {},
+        <span class="tok-kw">else</span> =&gt; {}, <span class="tok-comment">// Named tags go here (so, .B in this case)</span>
+        _    =&gt; {}, <span class="tok-comment">// Unnamed tags go here</span>
+    }
+}</code></pre>
+    
+
+    <h3 id="Allow-more-operators-on-bool-vectors"><a href="#toc-Allow-more-operators-on-bool-vectors">Allow more operators on bool vectors</a> <a href="#Allow-more-operators-on-bool-vectors">§</a></h3>
+
+    <p>Allow binary not, binary and, binary or, binary xor, and boolean not
+    operators on vectors of <code><span class="tok-type">bool</span></code>.</p>
+    
+
+    <h3 id="Inline-Assembly-Typed-Clobbers"><a href="#toc-Inline-Assembly-Typed-Clobbers">Inline Assembly: Typed Clobbers</a> <a href="#Inline-Assembly-Typed-Clobbers">§</a></h3>
+
+    <p>Until now these were stringly typed. It's kinda obvious when you think about it.</p>
+    <pre><code><span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">syscall1</span>(number: <span class="tok-type">usize</span>, arg1: <span class="tok-type">usize</span>) <span class="tok-type">usize</span> {
+    <span class="tok-kw">return</span> <span class="tok-kw">asm</span> <span class="tok-kw">volatile</span> (<span class="tok-str">"syscall"</span>
+        : [ret] <span class="tok-str">"={rax}"</span> (-&gt; <span class="tok-type">usize</span>),
+        : [number] <span class="tok-str">"{rax}"</span> (number),
+          [arg1] <span class="tok-str">"{rdi}"</span> (arg1),
+        : <span class="tok-str">"rcx"</span>, <span class="tok-str">"r11"</span>
+    );
+}</code></pre>
+    <p>⬇️</p>
+    <pre><code><span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">syscall1</span>(number: <span class="tok-type">usize</span>, arg1: <span class="tok-type">usize</span>) <span class="tok-type">usize</span> {
+    <span class="tok-kw">return</span> <span class="tok-kw">asm</span> <span class="tok-kw">volatile</span> (<span class="tok-str">"syscall"</span>
+        : [ret] <span class="tok-str">"={rax}"</span> (-&gt; <span class="tok-type">usize</span>),
+        : [number] <span class="tok-str">"{rax}"</span> (number),
+          [arg1] <span class="tok-str">"{rdi}"</span> (arg1),
+        : .{ .rcx = <span class="tok-null">true</span>, .r11 = <span class="tok-null">true</span> });
+}</code></pre>
+    <p>To auto-upgrade, run <code>zig fmt</code>.</p>
+    
+
+    <h3 id="Allow-ptrCast-Single-Item-Pointer-to-Slice"><a href="#toc-Allow-ptrCast-Single-Item-Pointer-to-Slice">Allow @ptrCast Single-Item Pointer to Slice</a> <a href="#Allow-ptrCast-Single-Item-Pointer-to-Slice">§</a></h3>
+
+    <p>This is essentially an extension of the 0.14.0 change which allowed <code><span class="tok-builtin">@ptrCast</span></code> to change the length of a slice. It can now also cast from a single-item pointer to any slice, returning a slice which refers to the same number of bytes as the operand.</p>
+    <figure><figcaption><cite>ptrcast-single.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
+
+<span class="tok-kw">test</span> <span class="tok-str">"value to byte slice with @ptrCast"</span> {
+    <span class="tok-kw">const</span> val: <span class="tok-type">u32</span> = <span class="tok-number">1</span>;
+    <span class="tok-kw">const</span> bytes: []<span class="tok-kw">const</span> <span class="tok-type">u8</span> = <span class="tok-builtin">@ptrCast</span>(&amp;val);
+    <span class="tok-kw">switch</span> (<span class="tok-builtin">@import</span>(<span class="tok-str">"builtin"</span>).target.cpu.arch.endian()) {
+        .little =&gt; <span class="tok-kw">try</span> std.testing.expect(std.mem.eql(<span class="tok-type">u8</span>, bytes, <span class="tok-str">"\x01\x00\x00\x00"</span>)),
+        .big =&gt; <span class="tok-kw">try</span> std.testing.expect(std.mem.eql(<span class="tok-type">u8</span>, bytes, <span class="tok-str">"\x00\x00\x00\x01"</span>)),
+    }
+}</code></pre></figure><figure><figcaption>Shell</figcaption><pre><samp>$ <kbd>zig test ptrcast-single.zig</kbd>
+1/1 ptrcast-single.test.value to byte slice with @ptrCast...OK
+All 1 tests passed.
+</samp></pre></figure>
+    <p>Note that in a future release, it is planned to move this functionality from <code><span class="tok-builtin">@ptrCast</span></code> to a new <code><span class="tok-builtin">@memCast</span></code> builtin, with the intention that the latter is a safer builtin which helps avoid unintentional out-of-bounds memory access. For more information, see <a href="https://github.com/ziglang/zig/issues/23935">issue #23935</a>.</p>
+    
+
+    <h3 id="New-Rules-for-Arithmetic-on-undefined"><a href="#toc-New-Rules-for-Arithmetic-on-undefined">New Rules for Arithmetic on undefined</a> <a href="#New-Rules-for-Arithmetic-on-undefined">§</a></h3>
+
+    <p>Zig 0.15.x begins to standardise the rules around how <code><span class="tok-null">undefined</span></code> behaves in different contexts—in particular, how it behaves as an operand to arithmetic operators. In summary, only operators which can never trigger Illegal Behavior permit <code><span class="tok-null">undefined</span></code> as an operand. Any other operator will trigger Illegal Behavior (or a compile error if evaluated at <code><span class="tok-kw">comptime</span></code>) if any operand is <code><span class="tok-null">undefined</span></code>.</p>
+    <p>Generally, it is always best practice to avoid any operation on <code><span class="tok-null">undefined</span></code>. If you do that, this language change, and any that follow, are unlikely to affect you. If you are affected by this language change, you might see a compile error on code which previously worked:</p>
+    <figure><figcaption><cite>arith-on-undefined.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> a: <span class="tok-type">u32</span> = <span class="tok-number">0</span>;
+<span class="tok-kw">const</span> b: <span class="tok-type">u32</span> = <span class="tok-null">undefined</span>;
+
+<span class="tok-kw">test</span> <span class="tok-str">"arithmetic on undefined"</span> {
+    <span class="tok-comment">// This addition now triggers a compile error</span>
+    _ = a + b;
+    <span class="tok-comment">// The solution is to simply avoid this operation!</span>
+}</code></pre></figure><figure><figcaption>Shell</figcaption><pre><samp>$ <kbd>zig test arith-on-undefined.zig</kbd>
+<span>src/download/0.15.1/release-notes/arith-on-undefined.zig:6:13: </span><span>error: </span><span>use of undefined value here causes illegal behavior
+</span>    _ = a + b;
+            <span>^
+</span>
+</samp></pre></figure>
+    
+
+    <h3 id="Error-on-Lossy-Coercion-from-Int-to-Float"><a href="#toc-Error-on-Lossy-Coercion-from-Int-to-Float">Error on Lossy Coercion from Int to Float</a> <a href="#Error-on-Lossy-Coercion-from-Int-to-Float">§</a></h3>
+
+    <p>This compile error has always been intended, but has gone unimplemented until now. The compiler will now emit a compile error if an integer value is coerced to a float at <code><span class="tok-kw">comptime</span></code> but the integer value could not be precisely represented due to floating-point precision limitations. If you encounter this, you will get a compile error like this:</p>
+    <figure><figcaption><cite>lossy_int_to_float_coercion.zig</cite></figcaption><pre><code><span class="tok-kw">test</span> <span class="tok-str">"big float literal"</span> {
+    <span class="tok-kw">const</span> val: <span class="tok-type">f32</span> = <span class="tok-number">123_456_789</span>;
+    _ = val;
+}</code></pre></figure><figure><figcaption>Shell</figcaption><pre><samp>$ <kbd>zig test lossy_int_to_float_coercion.zig</kbd>
+<span>src/download/0.15.1/release-notes/lossy_int_to_float_coercion.zig:2:22: </span><span>error: </span><span>type 'f32' cannot represent integer value '123456789'
+</span>    const val: f32 = 123_456_789;
+                     <span>^~~~~~~~~~~
+</span>
+</samp></pre></figure>
+    <p>The solution is typically just to change an integer literal to a floating-point literal, thereby opting in to floating-point rounding behavior:</p>
+    <figure><figcaption><cite>lossy_int_to_float_coercion_new.zig</cite></figcaption><pre><code><span class="tok-kw">test</span> <span class="tok-str">"big float literal"</span> {
+    <span class="tok-kw">const</span> val: <span class="tok-type">f32</span> = <span class="tok-number">123_456_789.0</span>;
+    _ = val;
+}</code></pre></figure><figure><figcaption>Shell</figcaption><pre><samp>$ <kbd>zig test lossy_int_to_float_coercion_new.zig</kbd>
+1/1 lossy_int_to_float_coercion_new.test.big float literal...OK
+All 1 tests passed.
+</samp></pre></figure>
+    
+
+    
+
+    <h2 id="Standard-Library"><a href="#toc-Standard-Library">Standard Library</a> <a href="#Standard-Library">§</a></h2>
+
+    <p>Uncategorized changes:</p>
+    <ul>
+    <li><code>fs.Dir.copyFile</code> no longer can fail with  <code>error.OutOfMemory</code></li>
+    <li><code>fs.Dir.atomicFile</code> now requires a <code>write_buffer</code> in the options</li>
+    <li><code>fs.AtomicFile</code> now has a <code>File.Writer</code> field rather than <code>File</code> field</li>
+    <li><code>fs.File</code>: removed <code>WriteFileOptions</code>, <code>writeFileAll</code>, <code>writeFileAllUnseekable</code> in favor of  <code>File.Writer</code> </li>
+    <li><code>posix.sendfile</code> removed in favor of <code>fs.File.Reader.sendFile</code></li>
+    </ul>
+
+    <h3 id="Writergate"><a href="#toc-Writergate">Writergate</a> <a href="#Writergate">§</a></h3>
+
+    <p><a href="/download/0.9.0/release-notes/#Allocgate">Previous Scandal</a></p>
+    <p>All existing std.io readers and writers are deprecated in favor of the newly provided <code>std.Io.Reader</code> and <code>std.Io.Writer</code> which are <em>non-generic</em> and have the buffer above the vtable - in other words the buffer is <strong>in the interface, not the implementation</strong>. This means that although Reader and Writer are no longer generic, they are still transparent to optimization; all of the interface functions have a concrete hot path operating on the buffer, and only make vtable calls when the buffer is full.</p>
+<p>These changes are extremely breaking. I am sorry for that, but I have carefully examined the situation and acquired confidence that this is the direction that Zig needs to go. I hope you will strap in your seatbelt and come along for the ride; it will be worth it.</p>
+
+    <h4 id="Motivation"><a href="#toc-Motivation">Motivation</a> <a href="#Motivation">§</a></h4>
+
+    <p><a href="https://www.youtube.com/watch?v=f30PceqQWko">Systems Distributed 2025 Talk: Don't Forget To Flush</a></p>
+<ul>
+<li>The old interface was generic, poisoning structs that contain them and forcing all functions to be generic as well with <code>anytype</code>. The new interface is concrete.<ul>
+<li>Bonus: the concreteness removes temptation to make APIs operate directly on networking streams, file handles, or memory buffers, giving us a more reusable body of code. For example, <code>http.Server</code> after the change no longer depends on <code>std.net</code> - it operates only on streams now.</li>
+</ul>
+</li>
+<li>The old interface passed errors through rather than defining its own set of error codes. This made errors in streams about as useful as <code>anyerror</code>. The new interface carefully defines precise error sets for each function with actionable meaning.</li>
+<li>The new interface has the buffer in the interface, rather than as a separate "BufferedReader" / "BufferedWriter" abstraction. This is more optimizer friendly, particularly for debug mode.</li>
+<li>The new interface supports high level concepts such as vectors, splatting, and direct file-to-file transfer, which can propagate through an entire graph of readers and writers, reducing syscall overhead, memory bandwidth, and CPU usage.</li>
+<li>The new interface has "peek" functionality - a buffer awareness that offers API convenience for the user as well as simplicity for the implementation.</li>
+</ul>
+    
+
+    <h4 id="Adapter-API"><a href="#toc-Adapter-API">Adapter API</a> <a href="#Adapter-API">§</a></h4>
+
+    <p>If you have an old stream and you need a new one, you can use <code>adaptToNewApi()</code> like this:</p>
+<pre><code><span class="tok-kw">fn</span> <span class="tok-fn">foo</span>(old_writer: <span class="tok-kw">anytype</span>) !<span class="tok-type">void</span> {
+    <span class="tok-kw">var</span> adapter = old_writer.adaptToNewApi(&amp;.{});
+    <span class="tok-kw">const</span> w: *std.Io.Writer = &amp;adapter.new_interface;
+    <span class="tok-kw">try</span> w.print(<span class="tok-str">"{s}"</span>, .{<span class="tok-str">"example"</span>});
+    <span class="tok-comment">// ...</span>
+}</code></pre>
+    
+
+    <h4 id="New-stdIoWriter-and-stdIoReader-API"><a href="#toc-New-stdIoWriter-and-stdIoReader-API">New std.Io.Writer and std.Io.Reader API</a> <a href="#New-stdIoWriter-and-stdIoReader-API">§</a></h4>
+
+    <p>These <strong>ring buffers</strong> have a bunch of handy new APIs that are more convenient, perform
+    better, and are not generic. For instance look at how reading until a
+    delimiter works now:</p>
+    <pre><code><span class="tok-kw">while</span> (reader.takeDelimiterExclusive(<span class="tok-str">'\n'</span>)) |line| {
+    <span class="tok-comment">// do something with line...</span>
+} <span class="tok-kw">else</span> |err| <span class="tok-kw">switch</span> (err) {
+    <span class="tok-kw">error</span>.EndOfStream, <span class="tok-comment">// stream ended not on a line break</span>
+    <span class="tok-kw">error</span>.StreamTooLong, <span class="tok-comment">// line could not fit in buffer</span>
+    <span class="tok-kw">error</span>.ReadFailed, <span class="tok-comment">// caller can check reader implementation for diagnostics</span>
+    =&gt; |e| <span class="tok-kw">return</span> e,
+}</code></pre>
+    <p>These streams also feature some unique concepts compared with other languages' stream implementations:</p>
+    <ul>
+    <li>The concept of <strong>discarding</strong> when reading: allows efficiently ignoring data. For instance a decompression stream, when asked to discard a large amount of data, can skip decompression of entire frames.</li>
+    <li>The concept of <strong>splatting</strong> when writing: this allows a logical "memset" operation to pass through I/O pipelines without actually doing any memory copying, turning an O(M*N) operation into O(M) operation, where M is the number of streams in the pipeline and N is the number of repeated bytes. In some cases it can be even more efficient, such as when splatting a zero value that ends up being written to a file; this can be lowered as a seek forward.</li>
+    <li>Sending a file when writing: this allows an I/O pipeline to do direct fd-to-fd copying when the operating system supports it.</li>
+    <li>The stream user provides the buffer, but the stream implementation decides the minimum buffer size. This effectively moves state from the stream implementation into the user's buffer</li>
+    </ul>
+    
+
+    <h4 id="stdfsFileReader-and-stdfsFileWriter"><a href="#toc-stdfsFileReader-and-stdfsFileWriter">std.fs.File.Reader and std.fs.File.Writer</a> <a href="#stdfsFileReader-and-stdfsFileWriter">§</a></h4>
+
+    <p><code>std.fs.File.Reader</code> memoizes key information about a file handle such as:</p>
+    <ul>
+    <li>The size from calling stat, or the error that occurred therein.</li>
+    <li>The current seek position.</li>
+    <li>The error that occurred when trying to seek.</li>
+    <li>Whether reading should be done positionally or streaming.</li>
+    <li>Whether reading should be done via fd-to-fd syscalls (e.g. <code>sendfile</code>)<br>versus plain variants (e.g. <code>read</code>).</li>
+    </ul>
+    <p>Fulfills the <code>std.Io.Reader</code> interface.</p>
+    <p>This API turned out to be super handy in practice. Having a concrete
+    type to pass around that memoizes file size is really nice. Most code that previously was calling
+    seek functions on a file handle should be updated to operate on this API instead, causing those
+    seeks to become no-ops thanks to positional reads, while still supporting a fallback to
+    streaming reading.</p>
+    <p><code>std.fs.File.Writer</code> is the same idea but for writing.</p>
+    
+
+    <h4 id="Upgrading-stdiogetStdOutwriterprint"><a href="#toc-Upgrading-stdiogetStdOutwriterprint">Upgrading std.io.getStdOut().writer().print()</a> <a href="#Upgrading-stdiogetStdOutwriterprint">§</a></h4>
+
+<p>Please use buffering! And <strong>don't forget to flush</strong>!</p>
+<pre><code><span class="tok-kw">var</span> stdout_buffer: [<span class="tok-number">1024</span>]<span class="tok-type">u8</span> = <span class="tok-null">undefined</span>;
+<span class="tok-kw">var</span> stdout_writer = std.fs.File.stdout().writer(&amp;stdout_buffer);
+<span class="tok-kw">const</span> stdout = &amp;stdout_writer.interface;
+
+<span class="tok-comment">// ...</span>
+
+<span class="tok-kw">try</span> stdout.print(<span class="tok-str">"..."</span>, .{});
+
+<span class="tok-comment">// ...</span>
+
+<span class="tok-kw">try</span> stdout.flush();</code></pre>
+    
+
+    <h4 id="reworked-stdcompressflate"><a href="#toc-reworked-stdcompressflate">reworked std.compress.flate</a> <a href="#reworked-stdcompressflate">§</a></h4>
+
+    <img alt="Carmen the Allocgator" src="https://ziglang.org/img/Carmen_4.svg">
+    <p><code>std.compress</code> API restructured everything to do with flate, which includes zlib and gzip.
+    <code>std.compress.flate.Decompress</code> is your main API now and it has a container parameter.</p>
+
+    <p>New API example:</p>
+    <pre><code><span class="tok-kw">var</span> decompress_buffer: [std.compress.flate.max_window_len]<span class="tok-type">u8</span> = <span class="tok-null">undefined</span>;
+<span class="tok-kw">var</span> decompress: std.compress.flate.Decompress = .init(reader, .zlib, &amp;decompress_buffer);
+<span class="tok-kw">const</span> decompress_reader: *std.Io.Reader = &amp;decompress.reader;</code></pre>
+    <p>If <code>decompress_reader</code> will be piped entirely to a particular <code>*Writer</code>, then give it an empty buffer:</p>
+    <pre><code><span class="tok-kw">var</span> decompress: std.compress.flate.Decompress = .init(reader, .zlib, &amp;.{});
+<span class="tok-kw">const</span> n = <span class="tok-kw">try</span> decompress.streamRemaining(writer);</code></pre>
+    <p>Compression functionality was removed. Sorry, you will have to copy the
+    old code into your application, or use a third party package.</p>
+    <p>It will be nice to get deflate back into the Zig standard library, but
+    for now, progressing the language takes priority over progressing the
+    standard library, and this change is on the path towards locking in the
+    final language design with respect to <a href="#IO-as-an-Interface">I/O as an Interface</a>.</p>
+    <p>Some notable factors:</p>
+    <ul>
+    <li>New implementation does not calculate a checksum since it can be done out-of-band.</li>
+    <li>New implementation has the fancy match logic replaced with a naive <code><span class="tok-kw">for</span></code>
+    loop. In the future it would be nice to add a memory copying utility for this that zstd would also use.
+    Despite this, the new implementation performs roughly 10% better in an untar implementation, while
+    reducing compiler code size by 2%. #24614</li>
+    </ul>
+
+    
+
+    <h4 id="CountingWriter-Deleted"><a href="#toc-CountingWriter-Deleted">CountingWriter Deleted</a> <a href="#CountingWriter-Deleted">§</a></h4>
+
+    <ul>
+    <li>If you were discarding the bytes, use <code>std.Io.Writer.Discarding</code>, which has a count.</li>
+    <li>If you were allocating the bytes, use <code>std.Io.Writer.Allocating</code>, since you can check how much was allocated.</li>
+    <li>If you were writing to a fixed buffer, use <code>std.Io.Writer.fixed</code>, and then check the <code>end</code> position.</li>
+    <li>Otherwise, try not to create an entire node in the stream graph solely for counting bytes. It's very disruptive to optimal buffering.</li>
+    </ul>
+    
+
+    <h4 id="BufferedWriter-Deleted"><a href="#toc-BufferedWriter-Deleted">BufferedWriter Deleted</a> <a href="#BufferedWriter-Deleted">§</a></h4>
+
+    <pre><code><span class="tok-kw">const</span> stdout_file = std.fs.File.stdout().writer();
+<span class="tok-kw">var</span> bw = std.io.bufferedWriter(stdout_file);
+<span class="tok-kw">const</span> stdout = bw.writer();
+
+<span class="tok-kw">try</span> stdout.print(<span class="tok-str">"Run `zig build test` to run the tests.\n"</span>, .{});
+
+<span class="tok-kw">try</span> bw.flush(); <span class="tok-comment">// Don't forget to flush!</span></code></pre>
+    <p>⬇️</p>
+    <pre><code><span class="tok-kw">var</span> stdout_buffer: [<span class="tok-number">4096</span>]<span class="tok-type">u8</span> = <span class="tok-null">undefined</span>;
+<span class="tok-kw">var</span> stdout_writer = std.fs.File.stdout().writer(&amp;stdout_buffer);
+<span class="tok-kw">const</span> stdout = &amp;stdout_writer.interface;
+
+<span class="tok-kw">try</span> stdout.print(<span class="tok-str">"Run `zig build test` to run the tests.\n"</span>, .{});
+
+<span class="tok-kw">try</span> stdout.flush(); <span class="tok-comment">// Don't forget to flush!</span></code></pre>
+    <p>Consider making your stdout buffer global.</p>
+    
+
+    
+
+    <h3 id="f-Required-to-Call-format-Methods"><a href="#toc-f-Required-to-Call-format-Methods">"{f}" Required to Call format Methods</a> <a href="#f-Required-to-Call-format-Methods">§</a></h3>
+
+<p>Turn on <code>-freference-trace</code> to help you find all the format string breakage.</p>
+<p>Example:</p>
+<pre><code>std.debug.print(<span class="tok-str">"{}"</span>, .{std.zig.fmtId(<span class="tok-str">"example"</span>)});</code></pre>
+<p>This will now cause a compile error:</p>
+<pre><code>error: ambiguous format string; specify {f} to call format method, or {any} to skip it
+</code></pre>
+<p>Fixed by:</p>
+<pre><code>std.debug.print(<span class="tok-str">"{f}"</span>, .{std.zig.fmtId(<span class="tok-str">"example"</span>)});</code></pre>
+<p>Motivation: eliminate these two footguns:</p>
+<p>Introducing a <code>format</code> method to a struct caused a bug if there was formatting code somewhere that prints with {} and then starts rendering differently.</p>
+<p>Removing a <code>format</code> method to a struct caused a bug if there was formatting code somewhere that prints with {} and is now changed without notice.</p>
+<p>Now, introducing a <code>format</code> method will cause compile errors at all <code>{}</code> sites. In the future, it will have no effect.</p>
+<p>Similarly, eliminating a <code>format</code> method will not change any sites that use <code>{}</code>.</p>
+<p>Using <code>{f}</code> always tries to call a <code>format</code> method, causing a compile error if none exists.</p>
+    
+
+    <h3 id="Format-Methods-No-Longer-Have-Format-Strings-or-Options"><a href="#toc-Format-Methods-No-Longer-Have-Format-Strings-or-Options">Format Methods No Longer Have Format Strings or Options</a> <a href="#Format-Methods-No-Longer-Have-Format-Strings-or-Options">§</a></h3>
+
+<pre><code><span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">format</span>(
+    this: <span class="tok-builtin">@This</span>(),
+    <span class="tok-kw">comptime</span> format_string: []<span class="tok-kw">const</span> <span class="tok-type">u8</span>,
+    options: std.fmt.FormatOptions,
+    writer: <span class="tok-kw">anytype</span>,
+) !<span class="tok-type">void</span> { ... }</code></pre>
+<p>⬇️</p>
+<pre><code><span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">format</span>(this: <span class="tok-builtin">@This</span>(), writer: *std.Io.Writer) std.Io.Writer.Error!<span class="tok-type">void</span> { ... }</code></pre>
+<p>The deleted <code>FormatOptions</code> are now for numbers only.</p>
+<p>Any state that you got from the format string, there are three suggested alternatives:</p>
+<ol>
+<li>different format methods</li>
+</ol>
+<pre><code><span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">formatB</span>(foo: Foo, writer: *std.Io.Writer) std.Io.Writer.Error!<span class="tok-type">void</span> { ... }</code></pre>
+<p>This can be called with <code><span class="tok-str">"{f}"</span>, .{std.fmt.alt(Foo, .formatB)}</code>.</p>
+<ol start="2">
+<li><code>std.fmt.Alt</code></li>
+</ol>
+<pre><code><span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">bar</span>(foo: Foo, context: <span class="tok-type">i32</span>) std.fmt.Alt(F, F.baz) {
+    <span class="tok-kw">return</span> .{ .data = .{ .context = context } };
+}
+<span class="tok-kw">const</span> F = <span class="tok-kw">struct</span> {
+    context: <span class="tok-type">i32</span>,
+    <span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">baz</span>(f: F, writer: *std.Io.Writer) std.Io.Writer.Error!<span class="tok-type">void</span> { ... }
+};</code></pre>
+<p>This can be called with <code><span class="tok-str">"{f}"</span>, .{foo.bar(<span class="tok-number">1234</span>)}</code>.</p>
+<ol start="3">
+<li>return a struct instance that has a format method, combined with <code>{f}</code>.</li>
+</ol>
+<pre><code><span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">bar</span>(foo: Foo, context: <span class="tok-type">i32</span>) F {
+    <span class="tok-kw">return</span> .{ .context = <span class="tok-number">1234</span> };
+}
+<span class="tok-kw">const</span> F = <span class="tok-kw">struct</span> {
+    context: <span class="tok-type">i32</span>,
+    <span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">format</span>(f: F, writer: *std.Io.Writer) std.Io.Writer.Error!<span class="tok-type">void</span> { ... }
+};</code></pre>
+<p>This can be called with <code><span class="tok-str">"{f}"</span>, .{foo.bar(<span class="tok-number">1234</span>)}</code>.</p>
+    
+
+    <h3 id="Formatted-Printing-No-Longer-Deals-with-Unicode"><a href="#toc-Formatted-Printing-No-Longer-Deals-with-Unicode">Formatted Printing No Longer Deals with Unicode</a> <a href="#Formatted-Printing-No-Longer-Deals-with-Unicode">§</a></h3>
+
+    <p>If you were relying on alignment combined with Unicode codepoints, it is
+    now ASCII/bytes only. The previous implementation was not fully
+    Unicode-aware. If you want to align Unicode strings you need full Unicode
+    support which the standard library does not provide.</p>
+    
+
+    <h3 id="New-Formatted-Printing-Specifiers"><a href="#toc-New-Formatted-Printing-Specifiers">New Formatted Printing Specifiers</a> <a href="#New-Formatted-Printing-Specifiers">§</a></h3>
+
+    <ul>
+    <li>{t} is shorthand for <code>@tagName()</code> and <code>@errorName()</code></li>
+    <li>{d} and other integer printing can be used with custom types which calls <code>formatNumber</code> method.</li>
+    <li>{b64}: output string as standard base64</li>
+    </ul>
+    
+
+    <h3 id="De-Genericify-Linked-Lists"><a href="#toc-De-Genericify-Linked-Lists">De-Genericify Linked Lists</a> <a href="#De-Genericify-Linked-Lists">§</a></h3>
+
+    <p>With these changes, there's no longer any incentive to hand-roll
+    next/prev pointers. A little bit less bloat too.</p>
+    <p>Migration guide:</p>
+    <pre><code>std.DoublyLinkedList(T).Node</code></pre>
+    <p>⬇️</p>
+    <pre><code><span class="tok-kw">struct</span> {
+    node: std.DoublyLinkedList.Node,
+    data: T,
+}</code></pre>
+    <p>Then use <code><span class="tok-builtin">@fieldParentPtr</span></code> to get from <code>node</code> to <code>data</code>.</p>
+    <p>In many cases there's a better pattern instead which is to put the node
+    intrusively into the data structure. If you're not already doing that,
+    there's a good chance linked list is the wrong data structure.</p>
+    
+
+    <h3 id="stdProgress-supports-progress-bar-escape-codes"><a href="#toc-stdProgress-supports-progress-bar-escape-codes">std.Progress supports progress bar escape codes</a> <a href="#stdProgress-supports-progress-bar-escape-codes">§</a></h3>
+
+    <p>Turns out there are
+    <a href="https://conemu.github.io/en/AnsiEscapeCodes.html#ConEmu_specific_OSC">escape codes for sending progress status to the terminal</a>.</p>
+    <p>It integrates with <code>--watch</code> in the <a href="#Build-System">Build System</a> to set error state when
+    failures occur, and clear it when they are fixed, also to clear progress
+    when waiting for user input.</p>
+    <p><code>std.Progress</code> gains a <code>setStatus</code> function and the following enum:</p>
+    <pre><code><span class="tok-kw">pub</span> <span class="tok-kw">const</span> Status = <span class="tok-kw">enum</span> {
+    <span class="tok-comment">/// Indicates the application is progressing towards completion of a task.</span>
+    <span class="tok-comment">/// Unless the application is interactive, this is the only status the</span>
+    <span class="tok-comment">/// program will ever have!</span>
+    working,
+    <span class="tok-comment">/// The application has completed an operation, and is now waiting for user</span>
+    <span class="tok-comment">/// input rather than calling exit(0).</span>
+    success,
+    <span class="tok-comment">/// The application encountered an error, and is now waiting for user input</span>
+    <span class="tok-comment">/// rather than calling exit(1).</span>
+    failure,
+    <span class="tok-comment">/// The application encountered at least one error, but is still working on</span>
+    <span class="tok-comment">/// more tasks.</span>
+    failure_working,
+};</code></pre>
+    
+
+    <h3 id="HTTP-Client-and-Server"><a href="#toc-HTTP-Client-and-Server">HTTP Client and Server</a> <a href="#HTTP-Client-and-Server">§</a></h3>
+
+    <p>These APIs and implementations have been completely reworked.</p>
+    <p>Server API no longer depends on <code>std.net</code>. Instead, it only depends on
+    <code>std.Io.Reader</code> and <code>std.Io.Writer</code>. It also has all
+    the arbitrary limitations removed. For instance, there is no longer a limit
+    on how many headers can be sent.</p>
+    <pre><code><span class="tok-kw">var</span> read_buffer: [<span class="tok-number">8000</span>]<span class="tok-type">u8</span> = <span class="tok-null">undefined</span>;
+<span class="tok-kw">var</span> server = std.http.Server.init(connection, &amp;read_buffer);</code></pre>
+    <p>⬇️</p>
+    <pre><code><span class="tok-kw">var</span> recv_buffer: [<span class="tok-number">4000</span>]<span class="tok-type">u8</span> = <span class="tok-null">undefined</span>;
+<span class="tok-kw">var</span> send_buffer: [<span class="tok-number">4000</span>]<span class="tok-type">u8</span> = <span class="tok-null">undefined</span>;
+<span class="tok-kw">var</span> conn_reader = connection.stream.reader(&amp;recv_buffer);
+<span class="tok-kw">var</span> conn_writer = connection.stream.writer(&amp;send_buffer);
+<span class="tok-kw">var</span> server = std.http.Server.init(conn_reader.interface(), &amp;conn_writer.interface);</code></pre>
+    <p>Server and Client both share <code>std.http.Reader</code> and <code>std.http.BodyWriter</code> which
+    again only depends on I/O streams and not networking.</p>
+    <p>Client upgrade example:</p>
+    <pre><code><span class="tok-kw">var</span> server_header_buffer: [<span class="tok-number">1024</span>]<span class="tok-type">u8</span> = <span class="tok-null">undefined</span>;
+<span class="tok-kw">var</span> req = <span class="tok-kw">try</span> client.open(.GET, uri, .{
+    .server_header_buffer = &amp;server_header_buffer,
+});
+<span class="tok-kw">defer</span> req.deinit();
+
+<span class="tok-kw">try</span> req.send();
+<span class="tok-kw">try</span> req.wait();
+
+<span class="tok-kw">const</span> body_reader = <span class="tok-kw">try</span> req.reader();
+<span class="tok-comment">// read from body_reader...</span>
+
+<span class="tok-kw">var</span> it = req.response.iterateHeaders();
+<span class="tok-kw">while</span> (it.next()) |header| {
+    _ = header.name;
+    _ = header.value;
+}</code></pre>
+    <p>⬇️</p>
+    <pre><code><span class="tok-kw">var</span> req = <span class="tok-kw">try</span> client.request(.GET, uri, .{});
+<span class="tok-kw">defer</span> req.deinit();
+
+<span class="tok-kw">try</span> req.sendBodiless();
+<span class="tok-kw">var</span> response = <span class="tok-kw">try</span> req.receiveHead(&amp;.{});
+
+<span class="tok-comment">// Once we call reader() below, strings inside `response.head` are invalidated.</span>
+<span class="tok-kw">var</span> it = response.head.iterateHeaders();
+<span class="tok-kw">while</span> (it.next()) |header| {
+    _ = header.name;
+    _ = header.value;
+}
+
+<span class="tok-comment">// Optimal size depends on how you will use the reader.</span>
+<span class="tok-kw">var</span> reader_buffer: [<span class="tok-number">100</span>]<span class="tok-type">u8</span> = <span class="tok-null">undefined</span>;
+<span class="tok-kw">const</span> body_reader = response.reader(&amp;reader_buffer);</code></pre>
+    
+
+    <h3 id="TLS-Client"><a href="#toc-TLS-Client">TLS Client</a> <a href="#TLS-Client">§</a></h3>
+
+    <p><code>std.crypto.tls.Client</code> no longer depends on <code>std.net</code> or <code>std.fs</code>. Instead, it only
+    depends on <code>std.Io.Reader</code> and <code>std.Io.Writer</code>.</p>
+    
+
+    <h3 id="ArrayList-make-unmanaged-the-default"><a href="#toc-ArrayList-make-unmanaged-the-default">ArrayList: make unmanaged the default</a> <a href="#ArrayList-make-unmanaged-the-default">§</a></h3>
+
+    <ul>
+    <li><code>std.ArrayList</code> -&gt; <code>std.array_list.Managed</code></li>
+    <li><code>std.ArrayListAligned</code> -&gt; <code>std.array_list.AlignedManaged</code></li>
+    </ul>
+    <p>Warning: these will both eventually be removed entirely.</p>
+    <p>Having an extra field is more complicated than not having an extra field, so not having it is the null hypothesis. What pattern does having an allocator field allow that not having one doesn't?</p>
+    <ul>
+    <li>avoiding accidentally using the wrong allocator</li>
+    <li>convenience when you need to pass an allocator also</li>
+    </ul>
+    <p>But there are downsides:</p>
+    <ul>
+    <li>worse method function signatures in the face of reservations</li>
+    <li>inability to statically initialize</li>
+    <li>extra memory storage cost, particularly for nested containers</li>
+    </ul>
+    <p>The reasoning goes like this: the upsides are not worth the downsides. Also, given that the correct allocator is always handy, and incorrect use can be trivially safety-checked, the simplicity of only having one implementation is quite valuable compared to the convenience that is gained by having a second implementation.</p>
+    <p>In practice, this has not been a controversial change with experienced Zig users.</p>
+    
+
+    <h3 id="Ring-Buffers"><a href="#toc-Ring-Buffers">Ring Buffers</a> <a href="#Ring-Buffers">§</a></h3>
+
+    <p><a href="https://github.com/ziglang/zig/issues/19231">There are too many ring buffer implementations in the standard library!</a></p>
+    <p><code>std.fifo.LinearFifo</code> is removed due to being poorly designed. This data structure was
+    unnecessarily generic due to accepting a comptime enum parameter that determined whether
+    its buffer was heap-allocated with an Allocator parameter, passed in as an externally-owned slice,
+    or stored in the struct itself. Each of these different buffer management strategies
+    describes a fundamentally different data structure.</p>
+    <p>Furthermore, most of its real-world use cases are subsumed by
+    <a href="#New-stdIoWriter-and-stdIoReader-API">New std.Io.Writer and std.Io.Reader API</a> which are both ring buffers.</p>
+
+    <p>Similarly, <code>std.RingBuffer</code> is removed since it was only used by the zstd implementation which
+    has been upgraded to use <a href="#New-stdIoWriter-and-stdIoReader-API">New std.Io.Writer and std.Io.Reader API</a>.</p>
+
+    <p>There was also <code>std.compress.flate.CircularBuffer</code> which was internal to the flate implementation;
+    now deleted.</p>
+
+    <p>There was also one each in <a href="#HTTP-Client-and-Server">HTTP Client and Server</a> - again
+    deleted in favor of <a href="#New-stdIoWriter-and-stdIoReader-API">New std.Io.Writer and std.Io.Reader API</a>.</p>
+
+    <p>Even with all five of these deletions, these things pop up like
+    whack-a-mole. Here are some more ring buffers that have been spotted:</p>
+    <ul>
+      <li><code>lib/std/compress/lzma/decode/lzbuffer.zig</code> - internal to lzma implementation.</li>
+      <li><code>lib/std/crypto/tls.zig</code> - made redundant with std.Io.Reader.</li>
+      <li><code>lib/std/debug/FixedBufferReader.zig</code> - made redundant by std.Io.Reader's excellent Debug mode performance.</li>
+      <li><a href="https://github.com/ziglang/zig/pull/24705">this random pull request</a> - nice try, you almost got away with it!!</li>
+    </ul>
+    <p>
+    Jokes aside, there will likely be room for a general-purpose, reusable ring buffer implementation in
+    the standard library, however, first ask yourself if what you really need is <code>std.Io.Reader</code>
+    or <code>std.Io.Writer</code>.
+    </p>
+    
+
+    <h3 id="Removal-of-BoundedArray"><a href="#toc-Removal-of-BoundedArray">Removal of BoundedArray</a> <a href="#Removal-of-BoundedArray">§</a></h3>
+
+    <p>This data structure was popular due to being trivially copyable. However,
+    such convenience comes at a cost.</p>
+    <p>To upgrade, categorize code based on where the limit comes from:</p>
+    <ul>
+    <li>Is it an arbitrary limit for which the BoundedArray usage is making a reasonable guess at the upper bound, or deciding resource limits? Don't guess. Don't make that choice for the calling code. Accept a buffer as a slice as an input, or use dynamic allocation. (example: the markdown code in #24699)</li>
+    <li>Is it type safety around a stack buffer? Just use ArrayListUnmanaged. It's fine. It's actually really convenient that this same data structure works here. (example: test_switch_dispatch_loop.zig in #24699)</li>
+    </ul>
+    <p><code>std.ArrayList</code> now has "Bounded" variants of all the "AssumeCapacity" methods:</p>
+    <pre><code><span class="tok-kw">var</span> stack = <span class="tok-kw">try</span> std.BoundedArray(<span class="tok-type">i32</span>, <span class="tok-number">8</span>).fromSlice(initial_stack);</code></pre>
+    <p>⬇️</p>
+    <pre><code><span class="tok-kw">var</span> buffer: [<span class="tok-number">8</span>]<span class="tok-type">i32</span> = <span class="tok-null">undefined</span>;
+<span class="tok-kw">var</span> stack = std.ArrayListUnmanaged(<span class="tok-type">i32</span>).initBuffer(&amp;buffer);
+<span class="tok-kw">try</span> stack.appendSliceBounded(initial_stack);</code></pre>
+    <ul>
+    <li>Is it an ordered set with a well-defined maximum capacity? Quite rare. Just free-code it. (example: changes to Zcu.zig in #24699)</li>
+    <li>Is it being used as a growable array that can be copied? This wastes
+    time copying undefined memory all over the place and causes unnecessary
+    generic code bloat.</li>
+    </ul>
+    
+
+    <h3 id="Deletions-and-Deprecations"><a href="#toc-Deletions-and-Deprecations">Deletions and Deprecations</a> <a href="#Deletions-and-Deprecations">§</a></h3>
+
+    <ul>
+    <li>std.fs.File.reader -&gt; std.fs.File.deprecatedReader</li>
+    <li>std.fs.File.writer -&gt; std.fs.File.deprecatedWriter</li>
+    <li>std.fmt.fmtSliceEscapeLower -&gt; std.ascii.hexEscape</li>
+    <li>std.fmt.fmtSliceEscapeUpper -&gt; std.ascii.hexEscape</li>
+    <li>std.zig.fmtEscapes -&gt; std.zig.fmtString</li>
+    <li>std.fmt.fmtSliceHexLower -&gt; {x}</li>
+    <li>std.fmt.fmtSliceHexUpper -&gt; {X}</li>
+    <li>std.fmt.fmtIntSizeDec -&gt; {B}</li>
+    <li>std.fmt.fmtIntSizeBin -&gt; {Bi}</li>
+    <li>std.fmt.fmtDuration -&gt; {D}</li>
+    <li>std.fmt.fmtDurationSigned -&gt; {D}</li>
+    <li>std.fmt.Formatter -&gt; std.fmt.Alt<ul>
+      <li>now takes context type explicitly</li>
+      <li>no fmt string</li>
+      </ul></li>
+    <li>std.fmt.format -&gt; std.Io.Writer.print</li>
+    <li>std.io.GenericReader -&gt; std.Io.Reader</li>
+    <li>std.io.GenericWriter -&gt; std.Io.Writer</li>
+    <li>std.io.AnyReader -&gt; std.Io.Reader</li>
+    <li>std.io.AnyWriter -&gt; std.Io.Writer</li>
+    <li>deleted <code>std.io.SeekableStream</code><ul>
+    <li>Instead, use <code>*std.fs.File.Reader</code>, <code>*std.fs.File.Writer</code>, or <code>std.ArrayListUnmanaged</code> concrete types, because the implementations will be fundamentally different based on whether you are operating on files or memory.</li>
+    </ul>
+    </li>
+    <li>deleted <code>std.io.BitReader</code><ul>
+    <li>Bit reading should not be abstracted at this layer; it just makes your hot loop harder to optimize. Tightly couple this code with your stream implementation.</li>
+    </ul>
+    </li>
+    <li>deleted <code>std.io.BitWriter</code><ul>
+    <li>ditto</li>
+    </ul></li>
+    <li>deleted <code>std.Io.LimitedReader</code></li>
+    <li>deleted <code>std.Io.BufferedReader</code></li>
+    <li>deleted <code>std.fifo</code></li>
+    </ul>
+    
+    
+
+    <h2 id="Build-System"><a href="#toc-Build-System">Build System</a> <a href="#Build-System">§</a></h2>
+
+    <p>Uncategorized changes:</p>
+    <ul>
+      <li><code>zig build</code>: print newline before build summary</li>
+    </ul>
+
+    <h3 id="Removed-Deprecated-Implicit-Root-Module"><a href="#toc-Removed-Deprecated-Implicit-Root-Module">Removed Deprecated Implicit Root Module</a> <a href="#Removed-Deprecated-Implicit-Root-Module">§</a></h3>
+
+    <p>Zig 0.14.0 introduced the <code>root_module</code> field to <code>std.Build.ExecutableOptions</code> and friends, deprecating the old fields which defined the root module like <code>root_source_file</code>. Zig 0.15.x removes the deprecated fields. If you did not migrate in the previous release cycle, you will encounter compile errors such as this one:</p>
+    <figure><figcaption><cite>deprecated-addExecutable.zig</cite></figcaption><pre><code><span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">build</span>(b: *std.Build) <span class="tok-type">void</span> {
+    <span class="tok-kw">const</span> exe = b.addExecutable(.{
+        .name = <span class="tok-str">"foo"</span>,
+        .root_source_file = b.path(<span class="tok-str">"src/main.zig"</span>),
+        .target = b.graph.host,
+        .optimize = .Debug,
+    });
+    b.installArtifact(exe);
+}
+
+<span class="tok-kw">test</span> {
+    _ = &amp;build;
+}
+<span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);</code></pre></figure><figure><figcaption>Shell</figcaption><pre><samp>$ <kbd>zig test deprecated-addExecutable.zig</kbd>
+<span>src/download/0.15.1/release-notes/deprecated-addExecutable.zig:4:10: </span><span>error: </span><span>no field named 'root_source_file' in struct 'Build.ExecutableOptions'
+</span>        .root_source_file = b.path("src/main.zig"),
+         <span>^~~~~~~~~~~~~~~~
+</span><span>/home/ci/deps/zig-x86_64-linux-0.15.2/lib/std/Build.zig:771:31: </span><span>note: </span><span>struct declared here
+</span>pub const ExecutableOptions = struct {
+                              <span>^~~~~~
+</span><span>referenced by:
+    test_0: src/download/0.15.1/release-notes/deprecated-addExecutable.zig:12:10
+</span>
+</samp></pre></figure>
+    <p>For this change's migration path, please see <a href="/download/0.14.0/release-notes/#Creating-Artifacts-from-Existing-Modules">the corresponding section of the Zig 0.14.0 release notes</a>.</p>
+    
+
+    <h3 id="macOS-File-System-Watching"><a href="#toc-macOS-File-System-Watching">macOS File System Watching</a> <a href="#macOS-File-System-Watching">§</a></h3>
+
+    <p>The <code>--watch</code> flag to <code>zig build</code> is now supported on macOS. In Zig 0.14.0, the flag was accepted, but unfortunately behaved incorrectly with most editors. In Zig 0.15.x, this functionality has been <a href="https://github.com/ziglang/zig/pull/24649">rewritten on macOS</a> to use the File System Events API for fast and reliable file system update watching.</p>
+    <p>So, if you were avoiding <code>--watch</code> in previous Zig versions due to the macOS bug, you can now use it safely. This is particularly useful if you are interested in trying <a href="#Incremental-Compilation">Incremental Compilation</a>, since the typical way to use that feature today involves passing the flags <code>--watch -fincremental</code> to <code>zig build</code>.</p>
+    
+
+    <h3 id="Web-Interface-and-Time-Report"><a href="#toc-Web-Interface-and-Time-Report">Web Interface and Time Report</a> <a href="#Web-Interface-and-Time-Report">§</a></h3>
+
+    <p>Zig 0.14.0 included an experimental web interface for the work-in-progress built-in fuzzer. In this version, that interface has been replaced with a more general web interface for the build system in general. This interface can be exposed using <code>zig build --webui</code>. When this option is passed, the <code>zig build</code> process will continue running even after the build completes.</p>
+    <p>The web interface is, by itself, relatively uninteresting: it merely shows the list of build steps and information about which are in progress, and has a button to manually trigger a rebuild (hence giving a possible alternative to the <code>zig build --watch</code> workflow). If <code>--fuzz</code> is passed to <code>zig build</code>, it also exposes the <a href="#Fuzzer">Fuzzer</a> interface, which is mostly unchanged from 0.14.0.</p>
+    <p>However, the web interface also exposes a new feature known as "time reports". By passing the new <code>--time-report</code> option to <code>zig build</code>, the web interface will include expandable information about the time taken to evaluate every step in the graph. In particular, any <code>std.Build.Step.Compile</code> in the graph will be associated with detailed information about which parts of the Zig compiler pipeline were fast and slow, and which individual files and declarations took the most time to semantically analyze, generate machine code for, and link into the binary.</p>
+    <img src="https://ziglang.org/download/0.15.1/release-notes/build-webui.png" alt="zig build web interface">
+    <p>This is a relatively advanced feature, but it can be very useful for determining parts of your code which are needlessly slowing down compilation, by opening the "Declarations" table and viewing the first few rows.</p>
+    <img src="https://ziglang.org/download/0.15.1/release-notes/build-webui-time-report.png" alt="compile step time report">
+    <p>LLVM pass timing information is also provided if the LLVM backend was used for the compilation.</p>
+    
+
+    
+    <h2 id="Compiler"><a href="#toc-Compiler">Compiler</a> <a href="#Compiler">§</a></h2>
+
+    <h3 id="x86-Backend"><a href="#toc-x86-Backend">x86 Backend</a> <a href="#x86-Backend">§</a></h3>
+
+    <img alt="Carmen the Allocgator" src="https://ziglang.org/img/Carmen_10.svg">
+    <p><strong>Zig 0.15.x enables Zig's self-hosted x86_64 code generation backend by default in Debug mode.</strong></p>
+    <p>More specifically, this backend is now the default when targeting x86_64 in Debug
+    mode, except on NetBSD, OpenBSD, and Windows, where the LLVM backend is
+    still the default due to <a href="#Linker">Linker</a> deficiencies.</p>
+    <p>When this backend is selected, you will begin to reap the benefits of the investments the Zig project has made over the past few years. Compilation time is <em>significantly</em> improved—around a 5x decrease compared to LLVM in most cases. <strong>This is only the beginning;</strong> the self-hosted x86_64 backend has been built to support <a href="#Incremental-Compilation">Incremental Compilation</a>, which will result in another extreme speed-up when it is stable enough to be enabled by default. Fast compilation is a key goal of the Zig project, and one we have been quietly making progress on for years—this release sees those efforts starting to come to fruition.</p>
+    <p>Using the self-hosted x86 backend also means you are not subject to the effects of upstream LLVM bugs, of which <a href="https://github.com/ziglang/zig/issues?q=is%3Aissue%20state%3Aopen%20label%3Abackend-llvm%20label%3Aupstream">we are currently tracking over 60</a>. In fact, the self-hosted x86 backend already passes a larger subset of our "behavior test suite" than the LLVM backend does (1984/2008 vs 1977/2008). In other words, this backend provides a more complete and correct implementation of the Zig language.</p>
+    <p>Of course, the self-hosted x86 backend does currently have <a href="https://github.com/ziglang/zig/issues?q=is%3Aissue%20state%3Aopen%20label%3Abackend-self-hosted%20label%3Aarch-x86_64">some deficiencies and bugs of its own</a>. If you are affected by any of these issues, you can use LLVM backend for Debug builds by passing <code>-fllvm</code> on the command-line or by setting <code>.use_llvm = <span class="tok-null">true</span></code> when creating a <code>std.Build.Step.Compile</code>. The self-hosted x86 backend is also currently known to emit <a href="https://github.com/ziglang/zig/issues/24144">slower machine code than the LLVM backend</a>.</p>
+    <p>But in most cases, the self-hosted backend is now a better choice for development. For instance, the Zig core team have been building the Zig compiler almost exclusively with the self-hosted x86 backend instead of LLVM for quite a while. This has been a serious improvement to our workflows, with the Zig compiler building in just a few seconds rather than 1-2 minutes. You can now expect to see similar improvements to your own development experience.</p>
+    
+
+    <h3 id="aarch64-Backend"><a href="#toc-aarch64-Backend">aarch64 Backend</a> <a href="#aarch64-Backend">§</a></h3>
+
+    <p>Having improved the self-hosted <a href="#x86-Backend">x86 Backend</a> enough for it to be enabled by default, Jacob has set his eyes on a new target: aarch64. This architecture is growing in popularity, particularly since modern Apple hardware is based on it. Therefore, aarch64 is the Zig project's next big focus for self-hosted code generation without LLVM.</p>
+    <p>For this work-in-progress backend, Jacob has been able to take the lessons learnt from the x86 backend to explore new design directions. It's too early to be sure, but we expect that the new design will improve both compiler performance (being even faster than the self-hosted x86_64 backend) <em>and</em> the quality of emitted machine code, with the ultimate goal of becoming competitive with LLVM's codegen quality in Debug mode. <a href="/devlog/2025/#2025-07-23">This devlog</a> has some more details.</p>
+    <p>This backend is passing 1656/1972 (84%) behavior tests relative to LLVM, so is not ready to be enabled by default, nor is it currently usable in any real use case. However, it is making rapid progress, and is expected to become the default for Debug mode in a future release.</p>
+    <p>Our work on self-hosted code generation backends is a part of our long-term plan to <a href="https://kristoff.it/blog/zig-new-relationship-llvm/">transition LLVM to an optional dependency</a> and <a href="https://github.com/ziglang/zig/issues/16270">decouple it from the compiler implementation</a>. Achieving this goal will lead to large decreases in compile time, good support for incremental compilation in Debug builds, and could even allow us to explore language features which LLVM cannot lower effectively.</p>
+    
+
+    <h3 id="Incremental-Compilation"><a href="#toc-Incremental-Compilation">Incremental Compilation</a> <a href="#Incremental-Compilation">§</a></h3>
+
+    <p>Zig 0.15.x makes further progress on the work-in-progress Incremental Compilation functionality, which allows the compiler to perform very fast rebuilds by only re-compiling code which has changed. Various bugs have been fixed, particularly relating to changing file imports.</p>
+    <p>This feature is still experimental—it has known bugs and can lead
+    to miscompilations or incorrect compile errors. However, it is now stable
+    enough to be used reliably in combination with <code>-fno-emit-bin</code>.
+    <strong>If you have a large project that does not compile instantly, you should be taking advantage of
+    <code>--watch</code> combined with <code>-fincremental</code> and
+    <code>-Dno-bin</code> for compile errors.</strong> Seriously, it's really
+    good. Please chat with someone if you have trouble figuring out how to
+    expose <code>-Dno-bin</code> from your build script.</p>
+    <p>The next release cycle will continue to make progress towards enabling Incremental Compilation by default. In the meantime, if you are interested in trying this experimental feature, take a look at <a href="https://github.com/ziglang/zig/issues/21165">#21165</a>.</p>
+    
+
+    <h3 id="Threaded-Codegen"><a href="#toc-Threaded-Codegen">Threaded Codegen</a> <a href="#Threaded-Codegen">§</a></h3>
+
+    <p>The Zig compiler is designed to be parallelized, so that different pieces of compilation work can run in parallel with one another to improve compiler performance. In the past the Zig compiler was largely single-threaded, but 0.14.0 introduced the ability for certain compiler backends to run in parallel with the frontend (Semantic Analysis). Zig 0.15.x continues down this path by allowing Semantic Analysis, Code Generation, and Linking to <em>all</em> happen in parallel with one another. Code Generation in particular can itself be split across arbitrarily many threads.</p>
+    <p>Compared to 0.14.0, this typically leads to another performance boost when using self-hosted backends such as the <a href="#x86-Backend">x86 Backend</a>. The improvement in wall-clock time varies from relatively insignificant to upwards of 50% depending on the specific code being compiled. However, as one real-world data point, building the Zig compiler using its own x86_64 backend got 27% faster on one system from this change, with the wall-clock time going from 13.8s to 10.0s.</p>
+    <p><a href="/devlog/2025/#2025-06-14">This devlog</a> looks a little more closely at this change, but in short, you can expect better compiler performance when using self-hosted backends thanks to this parallelization. <a href="https://asciinema.org/a/bgDEbDt4AkZWORDX1YBMuKBD3">Oh, and you get more detailed progress information too.</a></p>
+    
+
+    <h3 id="Allow-configuring-UBSan-mode-at-the-module-level"><a href="#toc-Allow-configuring-UBSan-mode-at-the-module-level">Allow configuring UBSan mode at the module level</a> <a href="#Allow-configuring-UBSan-mode-at-the-module-level">§</a></h3>
+
+<p>The Zig CLI and build system now allow more control over the UBSan mode. <code>zig build-exe</code> and friends accept <code>-fsanitize-c=trap</code> and <code>-fsanitize-c=full</code>, with the old <code>-fsanitize-c</code> spelling being equivalent to the latter.</p>
+<ul>
+<li>With <code>full</code>, the UBSan runtime is built and linked into the program, resulting in better error messages when undefined behavior is triggered, at the cost of code size.</li>
+<li>With <code>trap</code>, trap instructions are inserted instead, resulting in <code>SIGILL</code> when undefined behavior is triggered, but smaller code size.</li>
+</ul>
+<p>If no flag is given, the default depends on the build mode.</p>
+<p>For <a href="#zig-cc">zig cc</a>, in addition to the existing <code>-fsanitize=undefined</code>, <code>-fsanitize-trap=undefined</code> is now also understood and is generally equivalent to <code>-fsanitize-c=trap</code> for <code>zig build-exe</code>.</p>
+<p>Due to this change, the <code>sanitize_c</code> field in the <code>std.Build</code> API had to have its type changed from <code>?bool</code> to <code>?std.zig.SanitizeC</code>. If you were setting this field to <code>true</code> or <code>false</code> previously, you'll now want <code>.full</code> or <code>.off</code>, respectively, to get the same behavior.</p>
+    
+
+    <h3 id="Compile-Tests-to-Object-File"><a href="#toc-Compile-Tests-to-Object-File">Compile Tests to Object File</a> <a href="#Compile-Tests-to-Object-File">§</a></h3>
+
+    <p>Typically, Zig's testing functionality is used to build an executable directly. However, there are situations in which you may want to build tests without linking them into a final executable, such as for integration with external code which loads your application as a shared library. Zig 0.15.x facilitates such use cases by allowing an object file to be emitted instead of a binary, and this object can then be linked however is necessary.</p>
+    <p>On the CLI, this is represented by running <code>zig test-obj</code> instead of <code>zig test</code>.</p>
+    <p>When using the build system, it is represented through a new <code>std.Build</code> API. By passing the <code>emit_object</code> option to <code>std.Build.addTest</code>, you get a <code>Step.Compile</code> which emits an object file, which you can then use that as you would any other object. For instance, it can be installed for external use, or it can be directly linked into another step. However, note that when using this feature, the build runner does not communicate with the test runner, falling back to the default <code>zig test</code> behavior of reporting failed tests over stderr. Users of this feature will likely want to override the test runner for the compilation as well, replacing it with a custom one which communicates with some external test harness.</p>
+    
+
+    <h3 id="Zig-Init"><a href="#toc-Zig-Init">Zig Init</a> <a href="#Zig-Init">§</a></h3>
+
+    <p>The <code>zig init</code> command has a new template for creating projects.</p>
+    <p>
+      The old template included code for generating a static library of a Zig module,
+      which caused some newcomers to mistakenly think that this was the preferred way
+      of sharing reusable Zig code.
+    </p>
+    <p>
+      The new template offers boilerplate for creating a Zig module and an executable.
+      This should cover most use cases, and it also shows how to split logic between
+      a reusable module and the application. Users that only intend to create one
+      kind of artifact can delete the extra code, although the template should be
+      considered a gentle reminder about:
+      </p><ul>
+        <li>creating tooling for your libraries</li>
+        <li>providing convenient access to reusable logic in your executables</li>
+      </ul>
+    <p></p>
+    <p>
+      You can now pass <code>--minimal</code> or <code>-m</code> to <code>zig init</code>
+      to generate a minimalistic template. Running the command will generate a
+      <code>build.zig.zon</code> file and, if not already present, a
+      <code>build.zig</code> file with just a stub of the <code>build</code> function.
+      This option is intended for those who are familiar with the Zig build system,
+      and who mainly want a convenient way of generating a Zon file with a correct
+      fingerprint.
+    </p>
+    
+    
+
+    <h2 id="Linker"><a href="#toc-Linker">Linker</a> <a href="#Linker">§</a></h2>
+
+    <p>Zig's linker received only bug fixes and maintenance during this release cycle. However,
+    it will be a key focus in the <a href="#Roadmap">next release cycle</a> in order to improve
+    <a href="#Incremental-Compilation">Incremental Compilation</a>.</p>
+    
+
+    <h2 id="Fuzzer"><a href="#toc-Fuzzer">Fuzzer</a> <a href="#Fuzzer">§</a></h2>
+
+    <p>Although the core team remains enthusiastic about fuzzing, we did not find the time
+    to actively push forward on it during this release cycle. We'd like to acknowledge the efforts
+    of contributor Kendall Condon who opened a pull request
+    <a href="https://github.com/ziglang/zig/pull/23416">greatly improve capabilities of the fuzzer</a>, and is
+    patiently waiting for collaboration from the core team.</p>
+    
+
+    <h2 id="Bug-Fixes"><a href="#toc-Bug-Fixes">Bug Fixes</a> <a href="#Bug-Fixes">§</a></h2>
+
+    <p><a href="https://github.com/ziglang/zig/issues?q=is%3Aclosed+is%3Aissue+label%3Abug+milestone%3A0.15.0">Full list of the 201 bug reports closed during this release cycle</a>.</p>
+    <p>Many bugs were both introduced and resolved within this release cycle.
+    Most bug fixes are omitted from these release notes for the sake of brevity.</p>
+
+    <h3 id="This-Release-Contains-Bugs"><a href="#toc-This-Release-Contains-Bugs">This Release Contains Bugs</a> <a href="#This-Release-Contains-Bugs">§</a></h3>
+
+    <img alt="Zero the Ziguana" src="https://ziglang.org/img/Zero_8.svg">
+    <p>
+    Zig has
+    <a href="https://github.com/ziglang/zig/issues?q=is%3Aopen+is%3Aissue+label%3Abug">known bugs</a>,
+    <a href="https://github.com/ziglang/zig/issues?q=is%3Aopen+is%3Aissue+label%3Amiscompilation">miscompilations</a>, and
+    <a href="https://github.com/ziglang/zig/issues?q=is%3Aopen+is%3Aissue+label%3Aregression">regressions</a>.
+    </p>
+    <p>Even with Zig 0.15.x, working on a non-trivial project using Zig may
+    require participating in the development process.</p>
+    <p>When Zig reaches 1.0.0, Tier 1 support will gain a bug policy as an additional
+    requirement.</p>
+    
+    
+
+    <h2 id="Toolchain"><a href="#toc-Toolchain">Toolchain</a> <a href="#Toolchain">§</a></h2>
+
+
+    <h3 id="LLVM-20"><a href="#toc-LLVM-20">LLVM 20</a> <a href="#LLVM-20">§</a></h3>
+
+    <p>
+      This release of Zig upgrades to
+      <a href="https://releases.llvm.org/20.1.0/docs/ReleaseNotes.html">LLVM 20.1.8</a>. This
+      covers Clang (<code>zig cc</code>/<code>zig c++</code>), libc++, libc++abi, libunwind, and
+      libtsan as well.
+    </p>
+    <p>Zig now allows using LLVM's SPIR-V backend. Note that the self-hosted
+    SPIR-V backend remains the default. To use the LLVM backend, build with
+    <code>-fllvm</code>.</p>
+    
+
+    <h3 id="Support-dynamically-linked-FreeBSD-libc-when-cross-compiling"><a href="#toc-Support-dynamically-linked-FreeBSD-libc-when-cross-compiling">Support dynamically-linked FreeBSD libc when cross-compiling</a> <a href="#Support-dynamically-linked-FreeBSD-libc-when-cross-compiling">§</a></h3>
+
+    <p>Zig now allows cross-compiling to FreeBSD 14+ by providing stub libraries for dynamic libc, similar to how cross-compilation for glibc is handled. Additionally, all system and libc headers are provided.</p>
+    
+
+    <h3 id="Support-dynamically-linked-NetBSD-libc-when-cross-compiling"><a href="#toc-Support-dynamically-linked-NetBSD-libc-when-cross-compiling">Support dynamically-linked NetBSD libc when cross-compiling</a> <a href="#Support-dynamically-linked-NetBSD-libc-when-cross-compiling">§</a></h3>
+
+    <p>Zig now allows cross-compiling to NetBSD 10.1+ by providing stub libraries for dynamic libc, similar to how cross-compilation for glibc is handled. Additionally, all system and libc headers are provided.</p>
+    
+
+    <h3 id="glibc-242"><a href="#toc-glibc-242">glibc 2.42</a> <a href="#glibc-242">§</a></h3>
+
+    <p>
+      glibc version 2.42 is now available when cross-compiling.
+    </p>
+
+    <h4 id="Allow-linking-native-glibc-statically"><a href="#toc-Allow-linking-native-glibc-statically">Allow linking native glibc statically</a> <a href="#Allow-linking-native-glibc-statically">§</a></h4>
+
+<p>Zig now permits linking against native glibc statically. This is not generally a good idea, but can be fine in niche use cases that don't rely on glibc functionality which internally requires dynamic linking (for things such as NSS and <code>iconv</code>).</p>
+<p>Note that this does not apply when cross-compiling using Zig's bundled glibc as Zig only provides dynamic glibc.</p>
+    
+    
+
+    <h3 id="MinGW-w64"><a href="#toc-MinGW-w64">MinGW-w64</a> <a href="#MinGW-w64">§</a></h3>
+
+    <p>
+      This release bumps the bundled MinGW-w64 copy to commit
+      <code>38c8142f660b6ba11e7c408f2de1e9f8bfaf839e</code>.
+    </p>
+    
+
+    <h3 id="zig-libc"><a href="#toc-zig-libc">zig libc</a> <a href="#zig-libc">§</a></h3>
+
+    <p>In this release, we've started the effort to share code between the
+    statically-linked libcs that Zig provides—currently musl, wasi-libc, and
+    <a href="#MinGW-w64">MinGW-w64</a>—by reimplementing common functions in Zig code in the new
+    zig libc library. This means that there is a single canonical implementation
+    of each function, and we're able to improve the implementation without
+    having to modify the vendored libc code from the aforementioned projects.
+    The <em>very</em> long term aspiration here—which will require a
+    <em>lot</em> of work—is to completely eliminate our dependency on the
+    upstream C implementation code of those libcs, such that we ship only their
+    headers.</p>
+
+    <p>This effort is contributor-friendly, so if this sounds interesting to
+    you, check out <a href="https://github.com/ziglang/zig/issues/2879">issue #2879</a> for details.</p>
+    
+
+    <h3 id="zig-cc"><a href="#toc-zig-cc">zig cc</a> <a href="#zig-cc">§</a></h3>
+
+    <p>zig cc now properly respects the -static and -dynamic flags. Most
+    notably, this allows statically linking native glibc, and dynamically
+    linking cross-compiled musl.</p>
+    
+
+    <h3 id="zig-objcopy-regressed"><a href="#toc-zig-objcopy-regressed">zig objcopy regressed</a> <a href="#zig-objcopy-regressed">§</a></h3>
+
+    <p>Sorry, the code was not up to quality standards and must be reworked.
+    Some functionality remains; other functionality errors with "unimplemented". <a href="https://github.com/ziglang/zig/issues/24522">#24522</a></p>
+    
+    
+
+    <h2 id="Roadmap"><a href="#toc-Roadmap">Roadmap</a> <a href="#Roadmap">§</a></h2>
+
+    <img alt="Carmen the Allocgator" src="https://ziglang.org/img/Carmen_5.svg">
+
+    <p>The two major themes of the 0.16.0 release cycle will be <strong>async I/O</strong> and
+    <strong>aarch64 backend</strong>.</p>
+    <p>Some upcoming milestones we will be working towards:</p>
+    <ul>
+      <li>Introducing <a href="#IO-as-an-Interface">I/O as an Interface</a></li>
+      <li>Making the <a href="#aarch64-Backend">aarch64 Backend</a> the default backend for debug mode.</li>
+      <li>Enhance <a href="#Linker">Linker</a> implementations, eliminating dependency on
+      <a href="https://lld.llvm.org/">LLD</a> and supporting <a href="#Incremental-Compilation">Incremental Compilation</a>.</li>
+      <li>Enhance the integrated <a href="#Fuzzer">Fuzzer</a> to be competitive with AFL and other state-of-the-art fuzzers.</li>
+    </ul>
+    <h3 id="IO-as-an-Interface"><a href="#toc-IO-as-an-Interface">I/O as an Interface</a> <a href="#IO-as-an-Interface">§</a></h3>
+
+    <p>Moving forward, Zig will rearrange all of its file system, networking,
+    timers, synchronization, and pretty much everything that can block into a new <code>std.Io</code> interface.
+    All code that performs I/O will need access to an <code>Io</code> instance, similar to how
+    all code that allocates memory needs access to an <code>Allocator</code> instance.</p>
+    <p>This will make it possible to write optimal, reusable packages that are agnostic to the application's
+    concurrency model, express <a href="https://kristoff.it/blog/asynchrony-is-not-concurrency/">asynchrony</a>,
+    catch more kinds of bugs, and make event loops first class citizens in the Zig ecosystem.</p>
+    
+    
+
+    <h2 id="Thank-You-Contributors"><a href="#toc-Thank-You-Contributors">Thank You Contributors!</a> <a href="#Thank-You-Contributors">§</a></h2>
+
+    <img alt="Ziggy the Ziguana" src="https://ziglang.org/img/Ziggy_7.svg">
+    <p>Here are all the people who landed at least one contribution into this release:</p>
+    <ul>
+<li>Alex Rønne Petersen</li>
+<li>Andrew Kelley</li>
+<li>Matthew Lugg</li>
+<li>Jacob Young</li>
+<li>Ali Cheraghi</li>
+<li>Justus Klausecker</li>
+<li>Pat Tullmann</li>
+<li>Ryan Liptak</li>
+<li>David Rubin</li>
+<li>Linus Groh</li>
+<li>Carl Åstholm</li>
+<li>Pavel Verigo</li>
+<li>Techatrix</li>
+<li>Dominic</li>
+<li>Igor Anić</li>
+<li>Carmen</li>
+<li>Casey Banner</li>
+<li>Lewis Gaul</li>
+<li>Elaine Gibson</li>
+<li>Frank Denis</li>
+<li>Isaac Freund</li>
+<li>Kendall Condon</li>
+<li>samy007</li>
+<li>Bingwu Zhang</li>
+<li>Ian Johnson</li>
+<li>Loris Cro</li>
+<li>Alex Kladov</li>
+<li>Mason Remaley</li>
+<li>Meghan Denny</li>
+<li>tjog</li>
+<li>David Senoner</li>
+<li>IOKG04</li>
+<li>Jonathan Marler</li>
+<li>Koki Ueha</li>
+<li>Robin Voetter</li>
+<li>Shun Sakai</li>
+<li>xdBronch</li>
+<li>孙冰</li>
+<li>HydroH</li>
+<li>Marc Tiehuis</li>
+<li>Rue</li>
+<li>Silver</li>
+<li>Stefan Weigl-Bosker</li>
+<li>Stephen Gregoratto</li>
+<li>Wooster</li>
+<li>antlilja</li>
+<li>Brandon Black</li>
+<li>Carter Snook</li>
+<li>Chinmay Dalal</li>
+<li>Dacheng Gao</li>
+<li>Daniel Kongsgaard</li>
+<li>Felix Rabe</li>
+<li>Giuseppe Cesarano</li>
+<li>Ivan Stepanov</li>
+<li>Jackson Wambolt</li>
+<li>Jan200101</li>
+<li>John Benediktsson</li>
+<li>KNnut</li>
+<li>LN Liberda</li>
+<li>Manlio Perillo</li>
+<li>Michael Pfaff</li>
+<li>Misaki Kasumi</li>
+<li>Parker Liu</li>
+<li>SuperAuguste</li>
+<li>Veikka Tuominen</li>
+<li>Will Lillis</li>
+<li>kj4tmp</li>
+<li>psbob</li>
+<li>taylor.fish</li>
+<li>ziggoon</li>
+<li>Андрей Краевский</li>
+<li>190n</li>
+<li>A cursed quail</li>
+<li>Alexandre</li>
+<li>Alexandre Blais</li>
+<li>Andrew Barchuk</li>
+<li>Anton Serov</li>
+<li>Arnau Camprubí</li>
+<li>AsmArtisan256</li>
+<li>Atlas Yu</li>
+<li>Auguste Rame</li>
+<li>BreadTom</li>
+<li>Bryson Miller</li>
+<li>Cezary Kupaj</li>
+<li>Chris Boesch</li>
+<li>Chris Clark</li>
+<li>Cutie Deng</li>
+<li>David John</li>
+<li>Deatil</li>
+<li>DialecticalMaterialist</li>
+<li>Dimitris Dinodimos</li>
+<li>Dongjia Zhang</li>
+<li>DubbleClick</li>
+<li>Elijah M. Immer</li>
+<li>Eric Joldasov</li>
+<li>Erik Schlyter</li>
+<li>Evan Silberman</li>
+<li>Felix "xq" Queißner</li>
+<li>Felix Koppe</li>
+<li>Fri3dNstuff</li>
+<li>GalaxyShard</li>
+<li>GasInfinity</li>
+<li>Giuseppe Cesarano</li>
+<li>Gungun974</li>
+<li>Hilger Baumstark</li>
+<li>Jeremy Hertel</li>
+<li>Jonathan Gautheron</li>
+<li>Joost Doornbos</li>
+<li>Josh Wolfe</li>
+<li>Kevin Boulain</li>
+<li>Kevin Primm</li>
+<li>Kiëd Llaentenn</li>
+<li>Krzysztof Wolicki</li>
+<li>Kurt Wagner</li>
+<li>Kuwazy</li>
+<li>Luis Cáceres</li>
+<li>Maksat</li>
+<li>Marc</li>
+<li>Marcos Gutiérrez Alonso</li>
+<li>Mathias Lafeldt</li>
+<li>Matthew Roush</li>
+<li>Micah Switzer</li>
+<li>Mun Maks</li>
+<li>Nameless</li>
+<li>Pavel Otchertsov</li>
+<li>PlayDay</li>
+<li>Pratham</li>
+<li>Roman Frołow</li>
+<li>Ryan King</li>
+<li>Rémy Mathieu</li>
+<li>Sean Stasiak</li>
+<li>Seiichi Uchida</li>
+<li>Simon Brown</li>
+<li>Super User</li>
+<li>TCROC</li>
+<li>TibboddiT</li>
+<li>Tobias Simetsreiter</li>
+<li>Travis Staloch</li>
+<li>Tristan Ross</li>
+<li>Vadzim Dambrouski</li>
+<li>Xavier Bouchoux</li>
+<li>Zenomat</li>
+<li>Ziyi Yan</li>
+<li>blurrycat</li>
+<li>dan</li>
+<li>fardragon</li>
+<li>g-logunov</li>
+<li>godalming123</li>
+<li>homersimpsons</li>
+<li>imreallybadatnames™️</li>
+<li>jaune</li>
+<li>lumanetic</li>
+<li>massi</li>
+<li>mikastiv</li>
+<li>mochalins</li>
+<li>oittaa</li>
+<li>phatchman</li>
+<li>remeh</li>
+<li>rpkak</li>
+<li>sdzx-1</li>
+<li>triallax</li>
+<li>Özgür Akkurt</li>
+    </ul>
+    
+
+    <h2 id="Thank-You-Sponsors"><a href="#toc-Thank-You-Sponsors">Thank You Sponsors!</a> <a href="#Thank-You-Sponsors">§</a></h2>
+
+    <img alt="Ziggy the Ziguana" src="https://ziglang.org/img/Ziggy_6.svg">
+    <p>
+    Special thanks to those who <a href="/zsf/">sponsor Zig</a>.
+    Because of diverse, recurring donations, Zig is driven by the open source community, rather
+    than the goal of making profit. In particular, those below sponsor Zig for $50/month or more:
+    </p>
+    <ul>
+      <li><a href="https://github.com/thejoshwolfe">Josh Wolfe</a></li>
+      <li><a href="https://mattnite.net/">Matt Knight</a></li>
+      <li><a href="https://www.hryx.net/">Stevie Hryciw</a></li>
+      <li><a href="https://jethron.id.au/">Jethro Nederhof</a></li>
+      <li><a href="https://hachyderm.io/@karrick">Karrick McDermott</a></li>
+      <li><a href="https://www.kapricornmedia.com/">José M Rico</a></li>
+      <li><a href="https://github.com/mangoa01">Andrew Mangogna</a></li>
+      <li><a href="https://github.com/drfuchs">drfuchs</a></li>
+      <li><a href="https://github.com/tigerbeetle/tigerbeetle">Joran Dirk Greef</a></li>
+      <li><a href="https://github.com/rui314">Rui Ueyama</a></li>
+      <li><a href="https://github.com/bfredl">bfredl</a></li>
+      <li><a href="https://emidoots.com/">Emi</a></li>
+      <li><a href="https://derekcollison.net/">Derek Collison</a></li>
+      <li><a href="https://github.com/jmc-88">Daniele Cocca</a></li>
+      <li><a href="https://github.com/cdolan">Christopher Dolan</a></li>
+      <li><a href="https://twitter.com/rbatiati">Rafael Batiati</a></li>
+      <li><a href="https://aras-p.info/">Aras Pranckevičius</a></li>
+      <li><a href="https://terinstock.com/">Terin Stock</a></li>
+      <li><a href="https://scheibo.com/">Kirk Scheibelhut</a></li>
+      <li><a href="https://github.com/briangold">Brian Gold</a></li>
+      <li><a href="https://github.com/phrrngtn">Paul Harrington</a></li>
+      <li><a href="https://github.com/cgaebel">Clark Gaebel</a></li>
+      <li><a href="https://bun.com/">Bun</a></li>
+      <li><a href="https://www.marcus.art/">Marcus Eagan</a></li>
+      <li><a href="https://www.chilton-consulting.com/">Ken Chilton</a></li>
+      <li><a href="https://twitter.com/_willmanning">Will Manning</a></li>
+      <li><a href="https://spiraldb.com/">Spiral</a></li>
+      <li><a href="http://www.parlikar.com/">Alok Parlikar</a></li>
+      <li><a href="https://huly.io/">Huly® Platform™</a></li>
+      <li><a href="https://github.com/marximimus">marximimus</a></li>
+      <li><a href="https://twitter.com/gazumps">Numan</a></li>
+      <li>Reuben Dunnington</li>
+      <li>Isaac Yonemoto</li>
+      <li>Auguste Rame</li>
+      <li>Jay Petacat</li>
+      <li>Dirk de Visser</li>
+      <li>Santiago Andaluz</li>
+      <li>Yaroslav Zhavoronkov</li>
+      <li>Chris Heyes</li>
+      <li>James McGill</li>
+      <li>Luke Champine</li>
+      <li>AG.王爱国</li>
+      <li>Wojtek Mach</li>
+      <li>Daniel Hensley</li>
+      <li>Erik Mållberg</li>
+      <li>Fabio Arnold</li>
+      <li>Ross Rheingans-Yoo</li>
+      <li>🇺🇦 Mykhailo Tsiuptsiun</li>
+      <li>Kiril Mihaylov</li>
+      <li>Brett Slatkin</li>
+      <li>Sean Carey</li>
+      <li>Alex Rønne Petersen</li>
+      <li>Yurii Rashkovskii</li>
+      <li>OM PropTech GmbH</li>
+      <li>Lucas</li>
+      <li>Alex Sergeev</li>
+      <li>Josh Ashby</li>
+      <li>Chris Baldwin</li>
+      <li>Malcolm Still</li>
+      <li>Francis Bouvier</li>
+      <li>Fawzi Mohamed</li>
+      <li>Ian Johnson</li>
+      <li>Carlos Pizano Uribe</li>
+      <li>Anita SV</li>
+      <li>Rene Schallner</li>
+      <li>Linus Groh</li>
+      <li>Jinkyu Yi</li>
+      <li>Jake Hemmerle</li>
+      <li>Will Pragnell</li>
+      <li>Peter Snelgrove</li>
+      <li>Jeff Fowler</li>
+      <li>Leo Razoumov</li>
+      <li>Julien Debache</li>
+      <li>Christian Gibson</li>
+      <li>Kohei Nozaki</li>
+      <li>Dylan Conway</li>
+      <li>Hlib Kanunnikov</li>
+      <li>Viktor Tratsevskyy</li>
+      <li>Miguel Filipe</li>
+      <li>merkleplant</li>
+      <li>Duncan Marsh</li>
+      <li>Roast Beef Kazenzakis</li>
+      <li>Willian Hasse</li>
+      <li>daily.dev</li>
+      <li>Sonic</li>
+      <li>Matteo De Wint</li>
+      <li>Matteias Collet</li>
+      <li>smallkirby</li>
+      <li>Stefan Hagen</li>
+      <li>Miles J McGruder</li>
+      <li>Álvaro Justen</li>
+      <li>Laaman03</li>
+      <li>Paul Horn</li>
+      <li>datsteves</li>
+      <li>MiahDrao97</li>
+      <li>Kirill Andriianov</li>
+    </ul>
+    
+    </div>

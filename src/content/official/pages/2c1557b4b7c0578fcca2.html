@@ -1,0 +1,1195 @@
+<div>
+    
+      
+    
+    <h1>Platform Support</h1>
+    <ul>
+<li><a href="#tier-system">Tier System</a><ul><li>
+<a href="#tier-1">Tier 1</a></li><li><a href="#tier-2">Tier 2</a></li><li><a href="#tier-3">Tier 3</a></li><li><a href="#tier-4">Tier 4</a></li></ul></li><li><a href="#support-table">Support Table</a></li><li><a href="#version-requirements">Version Requirements</a></li><li><a href="#additional-platforms">Additional Platforms</a></li></ul>
+    
+    <p>Zig supports a wide range of architectures and operating systems. The <a href="#support-table">Support Table</a> and <a href="#additional-platforms">Additional Platforms</a> sections cover the targets that Zig can build programs for, while the <a href="https://codeberg.org/ziglang/zig-bootstrap#supported-targets">zig-bootstrap README</a> covers the targets that the Zig compiler itself can be easily cross-compiled to run on.</p><div id="tier-system"><h2><a href="#tier-system">Tier System</a></h2><p>Zig’s level of support for various targets is broadly categorized into four tiers with Tier 1 being the highest. The goal is for Tier 1 targets to have zero disabled tests - this will become a requirement for post-1.0.0 Zig releases.</p></div><div id="tier-1"><h2><a href="#tier-1">Tier 1</a></h2><ul><li>All non-experimental language features are known to work correctly on this target.</li><li>The compiler can generate machine code for this target without relying on LLVM.</li><li>The integrated fuzzer works on this target (if applicable).</li></ul></div><div id="tier-2"><h2><a href="#tier-2">Tier 2</a></h2><ul><li>The standard library’s cross-platform abstractions have implementations for this target.</li><li>Failed assertions and crashes produce stack traces on this target.</li><li>libc is available for this target even when cross-compiling (if applicable).</li><li>Continuous integration machines build the module tests for this target on every push.</li></ul></div><div id="tier-3"><h2><a href="#tier-3">Tier 3</a></h2><ul><li>The compiler can generate machine code for this target by relying on an external backend such as LLVM.</li><li>The linker can produce object files, libraries, and executables for this target.</li></ul></div><div id="tier-4"><h2><a href="#tier-4">Tier 4</a></h2><ul><li>The compiler can generate assembly or C source code for this target.</li></ul></div><div id="support-table"><h2><a href="#support-table">Support Table</a></h2><p>In the following table, ✅ indicates full support, ❌ indicates no support, and ⚠️ indicates that there is partial support, e.g. only for some sub-targets, or with some notable known issues. ❔ indicates that the status is largely unknown, typically because the target is rarely exercised. Hover over other icons for details.</p><p>Targets marked with 🪦 are obsolescent; the Zig compiler and standard library maintain best-effort support for them, but that support is expected to be removed eventually.</p><p></p><div class="official-table"><table>
+  <thead>
+    <tr>
+      <th>Tier</th> 
+      <th>Target</th> 
+      <th>Code Gen.</th> 
+      <th>Linker</th> 
+      <th>Lang. Feat.</th> 
+      <th>Std. Lib.</th> 
+      <th>Stack Traces</th> 
+      <th>Fuzzer</th> 
+      <th>libc</th> 
+      <th>CI</th> 
+    </tr>
+  </thead>
+
+  <tbody>
+    <tr>
+      <td>1</td> 
+      <td><a href="/official/learn/platform-support/x86_64-linux/"><code>x86_64-linux</code></a></td> 
+      <td><span title="Machine Code">🖥️</span><span title="Self-Hosted">⚡</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+    </tr>
+
+    <tr>
+      <td colspan="10">
+        <hr>
+      </td>
+    </tr>
+
+    <tr>
+      <td>2</td> 
+      <td><a href="/official/learn/platform-support/aarch64-freebsd/"><code>aarch64-freebsd</code></a></td> 
+      <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+    </tr>
+    <tr>
+      <td>2</td> 
+      <td><a href="/official/learn/platform-support/aarch64-linux/"><code>aarch64[_be]-linux</code></a></td> 
+      <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+    </tr>
+    <tr>
+      <td>2</td> 
+      <td><a href="/official/learn/platform-support/aarch64-maccatalyst/"><code>aarch64-maccatalyst</code></a></td> 
+      <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+    </tr>
+    <tr>
+      <td>2</td> 
+      <td><a href="/official/learn/platform-support/aarch64-macos/"><code>aarch64-macos</code></a></td> 
+      <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+    </tr>
+    <tr>
+      <td>2</td> 
+      <td><a href="/official/learn/platform-support/aarch64-netbsd/"><code>aarch64[_be]-netbsd</code></a></td> 
+      <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+    </tr>
+    <tr>
+      <td>2</td> 
+      <td><a href="/official/learn/platform-support/aarch64-openbsd/"><code>aarch64-openbsd</code></a></td> 
+      <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+    </tr>
+    <tr>
+      <td>2</td> 
+      <td><a href="/official/learn/platform-support/aarch64-windows/"><code>aarch64-windows</code></a></td> 
+      <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>✅</td> 
+      <td>⚠️</td> 
+    </tr>
+    <tr>
+      <td>2</td> 
+      <td><a href="/official/learn/platform-support/arm-freebsd/"><code>arm-freebsd</code></a></td> 
+      <td><span title="Machine Code">🖥️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+    </tr>
+    <tr>
+      <td>2</td> 
+      <td><a href="/official/learn/platform-support/arm-linux/"><code>arm[eb]-linux</code></a></td> 
+      <td><span title="Machine Code">🖥️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+    </tr>
+    <tr>
+      <td>2</td> 
+      <td><a href="/official/learn/platform-support/arm-netbsd/"><code>arm[eb]-netbsd</code></a></td> 
+      <td><span title="Machine Code">🖥️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>✅</td> 
+      <td>⚠️</td> 
+    </tr>
+    <tr>
+      <td>2</td> 
+      <td><a href="/official/learn/platform-support/arm-openbsd/"><code>arm-openbsd</code></a></td> 
+      <td><span title="Machine Code">🖥️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>✅</td> 
+      <td>⚠️</td> 
+    </tr>
+    <tr>
+      <td>2</td> 
+      <td><a href="/official/learn/platform-support/hexagon-linux/"><code>hexagon-linux</code></a></td> 
+      <td><span title="Machine Code">🖥️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+    </tr>
+    <tr>
+      <td>2</td> 
+      <td><a href="/official/learn/platform-support/loongarch32-linux/"><code>loongarch32-linux</code></a></td> 
+      <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+      <td>✅</td> 
+      <td>❔</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>✅</td> 
+      <td>⚠️</td> 
+    </tr>
+    <tr>
+      <td>2</td> 
+      <td><a href="/official/learn/platform-support/loongarch64-linux/"><code>loongarch64-linux</code></a></td> 
+      <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+    </tr>
+    <tr>
+      <td>2</td> 
+      <td><a href="/official/learn/platform-support/mips-linux/"><code>mips[el]-linux</code></a></td> 
+      <td><span title="Machine Code">🖥️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+    </tr>
+    <tr>
+      <td>2</td> 
+      <td><a href="/official/learn/platform-support/mips-netbsd/"><code>mips[el]-netbsd</code></a></td> 
+      <td><span title="Machine Code">🖥️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>✅</td> 
+      <td>⚠️</td> 
+    </tr>
+    <tr>
+      <td>2</td> 
+      <td><a href="/official/learn/platform-support/mips64-linux/"><code>mips64[el]-linux</code></a></td> 
+      <td><span title="Machine Code">🖥️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+    </tr>
+    <tr>
+      <td>2</td> 
+      <td><a href="/official/learn/platform-support/mips64-openbsd/"><code>mips64[el]-openbsd</code></a></td> 
+      <td><span title="Machine Code">🖥️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>✅</td> 
+      <td>⚠️</td> 
+    </tr>
+    <tr>
+      <td>2</td> 
+      <td><a href="/official/learn/platform-support/powerpc-linux/"><code>powerpc-linux</code></a></td> 
+      <td><span title="Machine Code">🖥️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>✅</td> 
+      <td>⚠️</td> 
+    </tr>
+    <tr>
+      <td>2</td> 
+      <td><a href="/official/learn/platform-support/powerpc-netbsd/"><code>powerpc-netbsd</code></a></td> 
+      <td><span title="Machine Code">🖥️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>✅</td> 
+      <td>⚠️</td> 
+    </tr>
+    <tr>
+      <td>2</td> 
+      <td><a href="/official/learn/platform-support/powerpc-openbsd/"><code>powerpc-openbsd</code></a></td> 
+      <td><span title="Machine Code">🖥️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>✅</td> 
+      <td>⚠️</td> 
+    </tr>
+    <tr>
+      <td>2</td> 
+      <td><a href="/official/learn/platform-support/powerpc64-freebsd/"><code>powerpc64[le]-freebsd</code></a></td> 
+      <td><span title="Machine Code">🖥️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>✅</td> 
+      <td>⚠️</td> 
+    </tr>
+    <tr>
+      <td>2</td> 
+      <td><a href="/official/learn/platform-support/powerpc64-linux/"><code>powerpc64[le]-linux</code></a></td> 
+      <td><span title="Machine Code">🖥️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+    </tr>
+    <tr>
+      <td>2</td> 
+      <td><a href="/official/learn/platform-support/powerpc64-openbsd/"><code>powerpc64-openbsd</code></a></td> 
+      <td><span title="Machine Code">🖥️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>✅</td> 
+      <td>⚠️</td> 
+    </tr>
+    <tr>
+      <td>2</td> 
+      <td><a href="/official/learn/platform-support/riscv32-linux/"><code>riscv32-linux</code></a></td> 
+      <td><span title="Machine Code">🖥️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+    </tr>
+    <tr>
+      <td>2</td> 
+      <td><a href="/official/learn/platform-support/riscv32-netbsd/"><code>riscv32-netbsd</code></a></td> 
+      <td><span title="Machine Code">🖥️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>⚠️</td> 
+    </tr>
+    <tr>
+      <td>2</td> 
+      <td><a href="/official/learn/platform-support/riscv64-freebsd/"><code>riscv64-freebsd</code></a></td> 
+      <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>⚠️</td> 
+    </tr>
+    <tr>
+      <td>2</td> 
+      <td><a href="/official/learn/platform-support/riscv64-linux/"><code>riscv64-linux</code></a></td> 
+      <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+    </tr>
+    <tr>
+      <td>2</td> 
+      <td><a href="/official/learn/platform-support/riscv64-netbsd/"><code>riscv64-netbsd</code></a></td> 
+      <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>⚠️</td> 
+    </tr>
+    <tr>
+      <td>2</td> 
+      <td><a href="/official/learn/platform-support/riscv64-openbsd/"><code>riscv64-openbsd</code></a></td> 
+      <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>✅</td> 
+      <td>⚠️</td> 
+    </tr>
+    <tr>
+      <td>2</td> 
+      <td><a href="/official/learn/platform-support/s390x-linux/"><code>s390x-linux</code></a></td> 
+      <td><span title="Machine Code">🖥️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+    </tr>
+    <tr>
+      <td>2</td> 
+      <td><a href="/official/learn/platform-support/sparc64-linux/"><code>sparc64-linux</code></a></td> 
+      <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+    </tr>
+    <tr>
+      <td>2</td> 
+      <td><a href="/official/learn/platform-support/thumb-linux/"><code>thumb[eb]-linux</code></a></td> 
+      <td><span title="Machine Code">🖥️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+    </tr>
+    <tr>
+      <td>2</td> 
+      <td><a href="/official/learn/platform-support/wasm32-wasi/"><code>wasm32-wasi</code></a></td> 
+      <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>⚠️</td> 
+      <td>❌</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+    </tr>
+    <tr>
+      <td>2</td> 
+      <td><a href="/official/learn/platform-support/x86-linux/"><code>x86-linux</code></a></td> 
+      <td><span title="Machine Code">🖥️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+    </tr>
+    <tr>
+      <td>2</td> 
+      <td><a href="/official/learn/platform-support/x86-netbsd/"><code>x86-netbsd</code></a></td> 
+      <td><span title="Machine Code">🖥️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+    </tr>
+    <tr>
+      <td>2</td> 
+      <td><a href="/official/learn/platform-support/x86-openbsd/"><code>x86-openbsd</code></a></td> 
+      <td><span title="Machine Code">🖥️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>✅</td> 
+      <td>⚠️</td> 
+    </tr>
+    <tr>
+      <td>2 <span title="Obsolescent Target">🪦</span></td> 
+      <td><a href="/official/learn/platform-support/x86-windows/"><code>x86-windows</code></a></td> 
+      <td><span title="Machine Code">🖥️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+    </tr>
+    <tr>
+      <td>2</td> 
+      <td><a href="/official/learn/platform-support/x86_64-freebsd/"><code>x86_64-freebsd</code></a></td> 
+      <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+    </tr>
+    <tr>
+      <td>2 <span title="Obsolescent Target">🪦</span></td> 
+      <td><a href="/official/learn/platform-support/x86_64-maccatalyst/"><code>x86_64-maccatalyst</code></a></td> 
+      <td><span title="Machine Code">🖥️</span><span title="Self-Hosted">⚡</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>⚠️</td> 
+    </tr>
+    <tr>
+      <td>2 <span title="Obsolescent Target">🪦</span></td> 
+      <td><a href="/official/learn/platform-support/x86_64-macos/"><code>x86_64-macos</code></a></td> 
+      <td><span title="Machine Code">🖥️</span><span title="Self-Hosted">⚡</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>⚠️</td> 
+    </tr>
+    <tr>
+      <td>2</td> 
+      <td><a href="/official/learn/platform-support/x86_64-netbsd/"><code>x86_64-netbsd</code></a></td> 
+      <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+    </tr>
+    <tr>
+      <td>2</td> 
+      <td><a href="/official/learn/platform-support/x86_64-openbsd/"><code>x86_64-openbsd</code></a></td> 
+      <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+    </tr>
+    <tr>
+      <td>2</td> 
+      <td><a href="/official/learn/platform-support/x86_64-windows/"><code>x86_64-windows</code></a></td> 
+      <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+    </tr>
+
+    <tr>
+      <td colspan="10">
+        <hr>
+      </td>
+    </tr>
+
+    <tr>
+      <td>3</td> 
+      <td><a href="/official/learn/platform-support/aarch64-haiku/"><code>aarch64-haiku</code></a></td> 
+      <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❔</td> 
+      <td>❌️</td> 
+      <td>❌️</td> 
+    </tr>
+    <tr>
+      <td>3</td> 
+      <td><a href="/official/learn/platform-support/aarch64-ios/"><code>aarch64-ios</code></a></td> 
+      <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>❌️</td> 
+      <td>❌️</td> 
+    </tr>
+    <tr>
+      <td>3</td> 
+      <td><a href="/official/learn/platform-support/aarch64-serenity/"><code>aarch64-serenity</code></a></td> 
+      <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❔</td> 
+      <td>❌️</td> 
+      <td>❌️</td> 
+    </tr>
+    <tr>
+      <td>3</td> 
+      <td><a href="/official/learn/platform-support/aarch64-tvos/"><code>aarch64-tvos</code></a></td> 
+      <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>❌️</td> 
+      <td>❌️</td> 
+    </tr>
+    <tr>
+      <td>3</td> 
+      <td><a href="/official/learn/platform-support/aarch64-visionos/"><code>aarch64-visionos</code></a></td> 
+      <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>❌️</td> 
+      <td>❌️</td> 
+    </tr>
+    <tr>
+      <td>3</td> 
+      <td><a href="/official/learn/platform-support/aarch64-watchos/"><code>aarch64-watchos</code></a></td> 
+      <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>❌️</td> 
+      <td>❌️</td> 
+    </tr>
+    <tr>
+      <td>3</td> 
+      <td><a href="/official/learn/platform-support/arm-haiku/"><code>arm-haiku</code></a></td> 
+      <td><span title="Machine Code">🖥️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>❌️</td> 
+      <td>❌️</td> 
+    </tr>
+    <tr>
+      <td>3</td> 
+      <td><a href="/official/learn/platform-support/mips64-netbsd/"><code>mips64[el]-netbsd</code></a></td> 
+      <td><span title="Machine Code">🖥️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌️</td> 
+      <td>✅</td> 
+      <td>❌️</td> 
+      <td>❌️</td> 
+    </tr>
+    <tr>
+      <td>3</td> 
+      <td><a href="/official/learn/platform-support/riscv64-haiku/"><code>riscv64-haiku</code></a></td> 
+      <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❔</td> 
+      <td>❌️</td> 
+      <td>❌️</td> 
+    </tr>
+    <tr>
+      <td>3</td> 
+      <td><a href="/official/learn/platform-support/riscv64-serenity/"><code>riscv64-serenity</code></a></td> 
+      <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❔</td> 
+      <td>❌️</td> 
+      <td>❌️</td> 
+    </tr>
+    <tr>
+      <td>3 <span title="Obsolescent Target">🪦</span></td> 
+      <td><a href="/official/learn/platform-support/thumb-windows/"><code>thumb-windows</code></a></td> 
+      <td><span title="Machine Code">🖥️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>✅</td> 
+      <td>❌️</td> 
+    </tr>
+    <tr>
+      <td>3</td> 
+      <td><a href="/official/learn/platform-support/wasm64-wasi/"><code>wasm64-wasi</code></a></td> 
+      <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+      <td>✅</td> 
+      <td>❔</td> 
+      <td>❌️</td> 
+      <td>⚠️</td> 
+      <td>❌</td> 
+      <td>❌️</td> 
+      <td>❌️</td> 
+    </tr>
+    <tr>
+      <td>3 <span title="Obsolescent Target">🪦</span></td> 
+      <td><a href="/official/learn/platform-support/x86-freebsd/"><code>x86-freebsd</code></a></td> 
+      <td><span title="Machine Code">🖥️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+    </tr>
+    <tr>
+      <td>3</td> 
+      <td><a href="/official/learn/platform-support/x86-haiku/"><code>x86-haiku</code></a></td> 
+      <td><span title="Machine Code">🖥️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>❌️</td> 
+      <td>❌️</td> 
+    </tr>
+    <tr>
+      <td>3 <span title="Obsolescent Target">🪦</span></td> 
+      <td><a href="/official/learn/platform-support/x86-illumos/"><code>x86-illumos</code></a></td> 
+      <td><span title="Machine Code">🖥️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>❌️</td> 
+      <td>❌️</td> 
+    </tr>
+    <tr>
+      <td>3</td> 
+      <td><a href="/official/learn/platform-support/x86_64-dragonfly/"><code>x86_64-dragonfly</code></a></td> 
+      <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❔</td> 
+      <td>❌️</td> 
+      <td>❌️</td> 
+    </tr>
+    <tr>
+      <td>3</td> 
+      <td><a href="/official/learn/platform-support/x86_64-haiku/"><code>x86_64-haiku</code></a></td> 
+      <td><span title="Machine Code">🖥️</span><span title="Self-Hosted">⚡</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❔</td> 
+      <td>❌️</td> 
+      <td>❌️</td> 
+    </tr>
+    <tr>
+      <td>3</td> 
+      <td><a href="/official/learn/platform-support/x86_64-illumos/"><code>x86_64-illumos</code></a></td> 
+      <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❔</td> 
+      <td>❌️</td> 
+      <td>❌️</td> 
+    </tr>
+    <tr>
+      <td>3</td> 
+      <td><a href="/official/learn/platform-support/x86_64-serenity/"><code>x86_64-serenity</code></a></td> 
+      <td><span title="Machine Code">🖥️</span><span title="Self-Hosted">⚡</span></td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❔</td> 
+      <td>❌️</td> 
+      <td>❌️</td> 
+    </tr>
+
+    <tr>
+      <td colspan="10">
+        <hr>
+      </td>
+    </tr>
+
+    <tr>
+      <td>4</td> 
+      <td><a href="/official/learn/platform-support/alpha-linux/"><code>alpha-linux</code></a></td> 
+      <td><span title="C Code">📄</span></td> 
+      <td>❌️</td> 
+      <td>❔</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>❌️</td> 
+      <td>❌️</td> 
+    </tr>
+    <tr>
+      <td>4</td> 
+      <td><a href="/official/learn/platform-support/alpha-netbsd/"><code>alpha-netbsd</code></a></td> 
+      <td><span title="C Code">📄</span></td> 
+      <td>❌️</td> 
+      <td>❔</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>❌️</td> 
+      <td>❌️</td> 
+    </tr>
+    <tr>
+      <td>4</td> 
+      <td><a href="/official/learn/platform-support/alpha-openbsd/"><code>alpha-openbsd</code></a></td> 
+      <td><span title="C Code">📄</span></td> 
+      <td>❌️</td> 
+      <td>❔</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>❌️</td> 
+      <td>❌️</td> 
+    </tr>
+    <tr>
+      <td>4</td> 
+      <td><a href="/official/learn/platform-support/arc-linux/"><code>arc[eb]-linux</code></a></td> 
+      <td><span title="Assembly Code (Experimental LLVM Backend)">📄</span></td> 
+      <td>❌️</td> 
+      <td>❔</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>✅</td> 
+      <td>❌️</td> 
+    </tr>
+    <tr>
+      <td>4</td> 
+      <td><a href="/official/learn/platform-support/csky-linux/"><code>csky-linux</code></a></td> 
+      <td><span title="Assembly Code (Experimental LLVM Backend)">📄</span></td> 
+      <td>❌️</td> 
+      <td>❔</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>✅</td> 
+      <td>❌️</td> 
+    </tr>
+    <tr>
+      <td>4</td> 
+      <td><a href="/official/learn/platform-support/hppa-linux/"><code>hppa-linux</code></a></td> 
+      <td><span title="C Code">📄</span></td> 
+      <td>❌️</td> 
+      <td>❔</td> 
+      <td>❌️</td> 
+      <td>❌️</td> 
+      <td>❌</td> 
+      <td>❌️</td> 
+      <td>❌️</td> 
+    </tr>
+    <tr>
+      <td>4</td> 
+      <td><a href="/official/learn/platform-support/hppa-netbsd/"><code>hppa-netbsd</code></a></td> 
+      <td><span title="C Code">📄</span></td> 
+      <td>❌️</td> 
+      <td>❔</td> 
+      <td>✅</td> 
+      <td>❌️</td> 
+      <td>❌</td> 
+      <td>❌️</td> 
+      <td>❌️</td> 
+    </tr>
+    <tr>
+      <td>4</td> 
+      <td><a href="/official/learn/platform-support/hppa-openbsd/"><code>hppa-openbsd</code></a></td> 
+      <td><span title="C Code">📄</span></td> 
+      <td>❌️</td> 
+      <td>❔</td> 
+      <td>✅</td> 
+      <td>❌️</td> 
+      <td>❌</td> 
+      <td>❌️</td> 
+      <td>❌️</td> 
+    </tr>
+    <tr>
+      <td>4</td> 
+      <td><a href="/official/learn/platform-support/hppa64-linux/"><code>hppa64-linux</code></a></td> 
+      <td><span title="C Code">📄</span></td> 
+      <td>❌️</td> 
+      <td>❔</td> 
+      <td>❌️</td> 
+      <td>❌️</td> 
+      <td>❌</td> 
+      <td>❌️</td> 
+      <td>❌️</td> 
+    </tr>
+    <tr>
+      <td>4</td> 
+      <td><a href="/official/learn/platform-support/m68k-linux/"><code>m68k-linux</code></a></td> 
+      <td><span title="Machine Code (Experimental LLVM Backend)">🖥️</span></td> 
+      <td>❌️</td> 
+      <td>❔</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>✅</td> 
+      <td>❌️</td> 
+    </tr>
+    <tr>
+      <td>4</td> 
+      <td><a href="/official/learn/platform-support/m68k-netbsd/"><code>m68k-netbsd</code></a></td> 
+      <td><span title="Machine Code (Experimental LLVM Backend)">🖥️</span></td> 
+      <td>❌️</td> 
+      <td>❔</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>✅</td> 
+      <td>❌️</td> 
+    </tr>
+    <tr>
+      <td>4</td> 
+      <td><a href="/official/learn/platform-support/m88k-openbsd/"><code>m88k-openbsd</code></a></td> 
+      <td><span title="C Code">📄</span></td> 
+      <td>❌️</td> 
+      <td>❔</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>❌️</td> 
+      <td>❌️</td> 
+    </tr>
+    <tr>
+      <td>4</td> 
+      <td><a href="/official/learn/platform-support/microblaze-linux/"><code>microblaze[el]-linux</code></a></td> 
+      <td><span title="C Code">📄</span></td> 
+      <td>❌️</td> 
+      <td>❔</td> 
+      <td>✅</td> 
+      <td>❌️</td> 
+      <td>❌</td> 
+      <td>❌️</td> 
+      <td>❌️</td> 
+    </tr>
+    <tr>
+      <td>4</td> 
+      <td><a href="/official/learn/platform-support/or1k-linux/"><code>or1k-linux</code></a></td> 
+      <td><span title="C Code">📄</span></td> 
+      <td>❌️</td> 
+      <td>❔</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>❌️</td> 
+      <td>❌️</td> 
+    </tr>
+    <tr>
+      <td>4</td> 
+      <td><a href="/official/learn/platform-support/sh-linux/"><code>sh[eb]-linux</code></a></td> 
+      <td><span title="C Code">📄</span></td> 
+      <td>❌️</td> 
+      <td>❔</td> 
+      <td>✅</td> 
+      <td>❌️</td> 
+      <td>❌</td> 
+      <td>❌️</td> 
+      <td>❌️</td> 
+    </tr>
+    <tr>
+      <td>4</td> 
+      <td><a href="/official/learn/platform-support/sh-netbsd/"><code>sh[eb]-netbsd</code></a></td> 
+      <td><span title="C Code">📄</span></td> 
+      <td>❌️</td> 
+      <td>❔</td> 
+      <td>✅</td> 
+      <td>❌️</td> 
+      <td>❌</td> 
+      <td>❌️</td> 
+      <td>❌️</td> 
+    </tr>
+    <tr>
+      <td>4</td> 
+      <td><a href="/official/learn/platform-support/sh-openbsd/"><code>sh-openbsd</code></a></td> 
+      <td><span title="C Code">📄</span></td> 
+      <td>❌️</td> 
+      <td>❔</td> 
+      <td>✅</td> 
+      <td>❌️</td> 
+      <td>❌</td> 
+      <td>❌️</td> 
+      <td>❌️</td> 
+    </tr>
+    <tr>
+      <td>4</td> 
+      <td><a href="/official/learn/platform-support/sparc-linux/"><code>sparc-linux</code></a></td> 
+      <td><span title="Machine Code">🖥️</span></td> 
+      <td>❌️</td> 
+      <td>❔</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌</td> 
+      <td>✅</td> 
+      <td>❌️</td> 
+    </tr>
+    <tr>
+      <td>4</td> 
+      <td><a href="/official/learn/platform-support/sparc-netbsd/"><code>sparc-netbsd</code></a></td> 
+      <td><span title="Machine Code">🖥️</span></td> 
+      <td>❌️</td> 
+      <td>❔</td> 
+      <td>✅</td> 
+      <td>❌️</td> 
+      <td>❌</td> 
+      <td>✅</td> 
+      <td>❌️</td> 
+    </tr>
+    <tr>
+      <td>4</td> 
+      <td><a href="/official/learn/platform-support/sparc64-netbsd/"><code>sparc64-netbsd</code></a></td> 
+      <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+      <td>⚠️</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌️</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌️</td> 
+    </tr>
+    <tr>
+      <td>4</td> 
+      <td><a href="/official/learn/platform-support/sparc64-openbsd/"><code>sparc64-openbsd</code></a></td> 
+      <td><span title="Machine Code">🖥️</span><span title="Self-Hosted In Development">🛠️</span></td> 
+      <td>⚠️</td> 
+      <td>✅</td> 
+      <td>✅</td> 
+      <td>❌️</td> 
+      <td>❌</td> 
+      <td>✅</td> 
+      <td>❌️</td> 
+    </tr>
+    <tr>
+      <td>4</td> 
+      <td><a href="/official/learn/platform-support/xtensa-linux/"><code>xtensa[eb]-linux</code></a></td> 
+      <td><span title="Machine Code (Experimental LLVM Backend)">🖥️</span></td> 
+      <td>❌️</td> 
+      <td>❔</td> 
+      <td>✅</td> 
+      <td>❌️</td> 
+      <td>❌</td> 
+      <td>❌️</td> 
+      <td>❌️</td> 
+    </tr>
+  </tbody>
+</table></div>
+<p></p></div><div id="version-requirements"><h2><a href="#version-requirements">Version Requirements</a></h2><p>The Zig standard library has minimum version requirements for some supported operating systems, which in turn affect the Zig compiler itself:</p><p></p><div class="official-table"><table>
+  <thead>
+    <tr>
+      <th>OS</th>
+      <th>Version</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <tr>
+      <td>Darwin</td>
+      <td>15.0+</td>
+    </tr>
+    <tr>
+      <td>DragonFly BSD</td>
+      <td>6.4+</td>
+    </tr>
+    <tr>
+      <td>FreeBSD</td>
+      <td>14.0+</td>
+    </tr>
+    <tr>
+      <td>Linux</td>
+      <td>5.10+</td>
+    </tr>
+    <tr>
+      <td>NetBSD</td>
+      <td>10.1+</td>
+    </tr>
+    <tr>
+      <td>OpenBSD</td>
+      <td>7.8+</td>
+    </tr>
+    <tr>
+      <td>Windows</td>
+      <td>10+</td>
+    </tr>
+  </tbody>
+</table></div>
+<p></p></div><div id="additional-platforms"><h2><a href="#additional-platforms">Additional Platforms</a></h2><p>Zig also has varying levels of support for these targets, for which the tier system does not quite apply:</p><p></p><ul>
+  <li><code>aarch64-driverkit</code></li>
+  <li><code>aarch64[_be]-freestanding</code></li>
+  <li><code>aarch64-fuchsia</code></li>
+  <li><code>aarch64-hurd</code></li>
+  <li><code>aarch64-switch</code></li>
+  <li><code>aarch64-uefi</code></li>
+  <li><code>alpha-freestanding</code></li>
+  <li><code>amdgcn-amdhsa</code></li>
+  <li><code>amdgcn-amdpal</code></li>
+  <li><code>amdgcn-mesa3d</code></li>
+  <li><code>arc[eb]-freestanding</code></li>
+  <li><code>arm[eb]-freestanding</code></li>
+  <li><code>arm-3ds</code></li>
+  <li><code>arm-fuchsia</code></li>
+  <li><code>arm-gba</code></li>
+  <li><code>arm-uefi</code></li>
+  <li><code>arm-vita</code></li>
+  <li><code>avr-freestanding</code></li>
+  <li><code>bpf(eb,el)-freestanding</code></li>
+  <li><code>csky-freestanding</code></li>
+  <li><code>ez80-freestanding</code></li>
+  <li><code>ez80-tios</code></li>
+  <li><code>hexagon-freestanding</code></li>
+  <li><code>hppa[64]-freestanding</code></li>
+  <li><code>kalimba-freestanding</code></li>
+  <li><code>kvx-freestanding</code></li>
+  <li><code>lanai-freestanding</code></li>
+  <li><code>loongarch(32,64)-freestanding</code></li>
+  <li><code>loongarch(32,64)-uefi</code></li>
+  <li><code>m68k-freestanding</code></li>
+  <li><code>m88k-freestanding</code></li>
+  <li><code>microblaze[el]-freestanding</code></li>
+  <li><code>mips[64][el]-freestanding</code></li>
+  <li><code>mipsel-psx</code></li>
+  <li><code>mipsel-psp</code></li>
+  <li><code>msp430-freestanding</code></li>
+  <li><code>nvptx[64]-cuda</code></li>
+  <li><code>nvptx[64]-nvcl</code></li>
+  <li><code>or1k-freestanding</code></li>
+  <li><code>powerpc-wiiu</code></li>
+  <li><code>powerpc[64][le]-freestanding</code></li>
+  <li><code>powerpc64-ps3</code></li>
+  <li><code>propeller-freestanding</code></li>
+  <li><code>riscv(32,64)[be]-freestanding</code></li>
+  <li><code>riscv(32,64)-uefi</code></li>
+  <li><code>riscv64-fuchsia</code></li>
+  <li><code>riscv64-hurd</code></li>
+  <li><code>s390x-freestanding</code></li>
+  <li><code>sh[eb]-freestanding</code></li>
+  <li><code>sparc[64]-freestanding</code></li>
+  <li><code>spirv(32,64)-opencl</code></li>
+  <li><code>spirv(32,64)-opengl</code></li>
+  <li><code>spirv(32,64)-vulkan</code></li>
+  <li><code>spork8-freestanding</code></li>
+  <li><code>thumb[eb]-freestanding</code></li>
+  <li><code>thumb-fuchsia</code></li>
+  <li><code>thumb-gba</code></li>
+  <li><code>thumb-vita</code></li>
+  <li><code>ve-freestanding</code></li>
+  <li><code>wasm(32,64)-emscripten</code></li>
+  <li><code>wasm(32,64)-freestanding</code></li>
+  <li><code>x86[_16,_64]-freestanding</code></li>
+  <li><code>x86[_64]-hurd</code></li>
+  <li><code>x86[_64]-uefi</code></li>
+  <li><code>x86_64-driverkit</code></li>
+  <li><code>x86_64-fuchsia</code></li>
+  <li><code>x86_64-plan9</code></li>
+  <li><code>x86_64-ps4</code></li>
+  <li><code>x86_64-ps5</code></li>
+  <li><code>xcore-freestanding</code></li>
+  <li><code>xtensa[eb]-freestanding</code></li>
+</ul>
+<p></p></div>
+  </div>

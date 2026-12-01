@@ -1,0 +1,324 @@
+:root,
+html[data-site-theme="light"] {
+  --perf-paper: #faf9f4;
+  --perf-surface: #ffffff;
+  --perf-section: #f1efe6;
+  --perf-ink: #191b16;
+  --perf-secondary: #55584d;
+  --perf-line: #dedacd;
+  --perf-accent: #f7a41d;
+  --perf-accent-ink: #844300;
+  --perf-code: #f4f1e8;
+  color-scheme: light;
+}
+
+html[data-site-theme="dark"] {
+  --perf-paper: #1a1a1e;
+  --perf-surface: #202025;
+  --perf-section: #242429;
+  --perf-ink: #f2f0ed;
+  --perf-secondary: #bcbac5;
+  --perf-line: #3b3a42;
+  --perf-accent: #f7a41d;
+  --perf-accent-ink: #ffc575;
+  --perf-code: #24242a;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background: var(--perf-paper);
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  color: var(--perf-ink);
+  font:
+    15px/1.65 system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+}
+
+a,
+a:visited {
+  color: var(--perf-accent-ink);
+  text-underline-offset: 0.2em;
+}
+
+::selection {
+  background: rgb(247 164 29 / 0.3);
+}
+
+#content > .container {
+  max-width: 82rem;
+  margin: 0 auto;
+  padding: 0 clamp(1rem, 3vw, 2.5rem) 4rem;
+}
+
+.perf-settings {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin: 0 0 2rem;
+  padding: 1rem 0 1.15rem;
+  border-bottom: 1px solid var(--perf-line);
+  background: color-mix(in srgb, var(--perf-paper) 94%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.perf-settings .content {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem 1.5rem;
+  padding: 0;
+}
+
+.perf-settings .content > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: center;
+}
+
+.perf-settings span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+}
+
+.perf-settings .title {
+  display: none;
+}
+
+.perf-settings label {
+  color: var(--perf-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+select,
+input,
+button {
+  font: inherit;
+}
+
+select,
+input[type="date"] {
+  min-height: 2.35rem;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid var(--perf-line);
+  border-radius: 0;
+  background: var(--perf-surface);
+  color: var(--perf-ink);
+  font-size: 0.85rem;
+}
+
+select:focus-visible,
+input:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--perf-accent-ink);
+  outline-offset: 2px;
+}
+
+input[type="checkbox"],
+input[type="range"] {
+  accent-color: var(--perf-accent);
+}
+
+#content > .container > p {
+  max-width: 72ch;
+  margin: 0.4rem 0;
+  color: var(--perf-secondary);
+  font-size: 0.95rem;
+}
+
+#content > .container > p:first-of-type {
+  margin-top: 0;
+  color: var(--perf-ink);
+  font-size: 1.05rem;
+}
+
+.benchmark {
+  margin-top: 3.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--perf-line);
+}
+
+.benchmark-title {
+  display: block;
+}
+
+.benchmark-title a {
+  color: var(--perf-ink);
+  font-size: clamp(1.25rem, 2vw, 1.55rem);
+  font-weight: 720;
+  letter-spacing: -0.025em;
+  text-decoration: none;
+}
+
+.benchmark-title a:hover {
+  color: var(--perf-accent-ink);
+  text-decoration: underline;
+}
+
+.benchmark .benchmark-description {
+  display: block;
+  max-width: 76ch;
+  margin: 0.35rem 0 0;
+  color: var(--perf-secondary);
+  font-size: 0.9rem;
+}
+
+.benchmark .benchmark-description em {
+  font-style: normal;
+}
+
+.chart {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  overflow-x: auto;
+  border-top: 1px solid color-mix(in srgb, var(--perf-line) 65%, transparent);
+}
+
+.chart + .chart {
+  margin-top: 1.8rem;
+}
+
+.chart svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.chart .axis text {
+  fill: var(--perf-secondary);
+  font-size: 10px;
+}
+
+.chart .axis path,
+.chart .axis line {
+  stroke: var(--perf-line);
+  shape-rendering: crispEdges;
+}
+
+.chart .axis.y.title text {
+  fill: var(--perf-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.chart .line {
+  fill: none;
+  stroke: var(--perf-ink);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.chart .line.primary {
+  stroke: var(--perf-accent-ink);
+  stroke-width: 1.4;
+}
+
+.chart .line.min,
+.chart .line.max {
+  stroke: color-mix(in srgb, var(--perf-accent) 72%, var(--perf-line));
+  stroke-width: 0.8;
+}
+
+.chart .area.range {
+  fill: var(--perf-accent);
+  fill-opacity: 0.17;
+  stroke: none;
+}
+
+.chart .circle {
+  fill: var(--perf-accent);
+  stroke: var(--perf-accent);
+}
+
+.chart #focusLine {
+  stroke: var(--perf-accent-ink);
+  stroke-dasharray: 3 3;
+}
+
+.chart #focusCircle {
+  fill: var(--perf-accent-ink);
+  stroke: var(--perf-accent-ink);
+}
+
+.benchmark > p {
+  margin: 0.9rem 0 0;
+}
+
+.benchmark > p a {
+  display: inline-flex;
+  min-height: 2.2rem;
+  align-items: center;
+  padding: 0.25rem 0.65rem;
+  border: 1px solid var(--perf-line);
+  color: var(--perf-secondary);
+  font-size: 0.78rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.benchmark > p a:hover {
+  background: var(--perf-section);
+  color: var(--perf-ink);
+}
+
+#tooltip {
+  position: fixed;
+  z-index: 10;
+  max-width: min(34rem, calc(100vw - 2rem));
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--perf-line);
+  background: var(--perf-surface);
+  color: var(--perf-ink);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  pointer-events: none;
+  font-size: 0.83rem;
+}
+
+#tooltip .title {
+  margin-bottom: 0.35rem;
+  font-weight: 700;
+}
+
+#tooltip table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+#tooltip th,
+#tooltip td {
+  padding: 0.2rem 0.35rem;
+  text-align: left;
+}
+
+#tooltip th {
+  color: var(--perf-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+#tooltip .commit a {
+  color: var(--perf-secondary);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.72rem;
+}
+
+.hidden {
+  display: none;
+}

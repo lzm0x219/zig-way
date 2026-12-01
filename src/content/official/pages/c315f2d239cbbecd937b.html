@@ -1,0 +1,122 @@
+<div>
+    <div>
+      <div><div id="slogan"><p> Zig is a general-purpose programming language and toolchain for maintaining <strong>robust</strong>, <strong>optimal</strong> and <strong>reusable</strong> software.</p></div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div>
+      <div><div id="features"><h2>⚡ A Simple Language</h2><p>Focus on debugging your application rather than debugging your programming language knowledge.</p><ul><li>No hidden control flow.</li><li>No hidden memory allocations.</li><li>No preprocessor, no macros.</li></ul><h2>⚡ Comptime</h2><p>A fresh approach to metaprogramming based on compile-time code execution and lazy evaluation.</p><ul><li>Call any function at compile-time.</li><li>Manipulate types as values without runtime overhead.</li><li>Comptime emulates the target architecture.</li></ul><h2>⚡ Maintain it with Zig</h2><p>Incrementally improve your C/C++/Zig codebase.</p><ul><li>Use Zig as a zero-dependency, drop-in C/C++ compiler that supports cross-compilation out-of-the-box.</li><li>Leverage <code>zig build</code> to create a consistent development environment across all platforms.</li><li>Add a Zig compilation unit to C/C++ projects, exposing the rich standard library to your C/C++ code.</li></ul></div></div>
+      <div>
+        <div>
+          <h1>
+            <a href="/intro/overview/">Full overview</a>
+          </h1>
+        </div>
+        <div>
+          <h2>
+            <a href="/intro/samples/">More code samples</a>
+          </h2>
+        </div>
+      </div>
+    </div>
+    <div><figure><figcaption><cite>index.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
+<span class="tok-kw">const</span> parseInt = std.fmt.parseInt;
+
+<span class="tok-kw">test</span> <span class="tok-str">"parse integers"</span> {
+    <span class="tok-kw">const</span> input = <span class="tok-str">"123 67 89,99"</span>;
+    <span class="tok-kw">const</span> gpa = std.testing.allocator;
+
+    <span class="tok-kw">var</span> list: std.ArrayList(<span class="tok-type">u32</span>) = .empty;
+    <span class="tok-comment">// Ensure the list is freed at scope exit.</span>
+    <span class="tok-comment">// Try commenting out this line!</span>
+    <span class="tok-kw">defer</span> list.deinit(gpa);
+
+    <span class="tok-kw">var</span> it = std.mem.tokenizeAny(<span class="tok-type">u8</span>, input, <span class="tok-str">" ,"</span>);
+    <span class="tok-kw">while</span> (it.next()) |num| {
+        <span class="tok-kw">const</span> n = <span class="tok-kw">try</span> parseInt(<span class="tok-type">u32</span>, num, <span class="tok-number">10</span>);
+        <span class="tok-kw">try</span> list.append(gpa, n);
+    }
+
+    <span class="tok-kw">const</span> expected = [_]<span class="tok-type">u32</span>{ <span class="tok-number">123</span>, <span class="tok-number">67</span>, <span class="tok-number">89</span>, <span class="tok-number">99</span> };
+
+    <span class="tok-kw">for</span> (expected, list.items) |exp, actual| {
+        <span class="tok-kw">try</span> std.testing.expectEqual(exp, actual);
+    }
+}</code></pre></figure><figure><figcaption>Shell</figcaption><pre><samp>$ <kbd>zig test index.zig</kbd>
+1/1 index.test.parse integers...OK
+All 1 tests passed.
+</samp></pre></figure>
+    </div>
+  </div>
+  <div>
+    <div>
+      <div id="community"><h2><a href="#community">Community</a></h2></div>
+      <div>
+        <div>
+          <img src="https://ziglang.org/ziggy.svg">
+        </div>
+        <div>
+          <div><div id="decentralized"><h2><a href="#decentralized">The Zig community is decentralized</a></h2><p>Anyone is free to start and maintain their own space for the community to gather.<br>There is no concept of “official” or “unofficial”, however, each gathering place has its own moderators and rules.</p></div></div>
+          <div>
+            <h2>
+              <a href="/community/">See all Communities</a>
+            </h2>
+          </div>
+        </div>
+      </div>
+      <div></div>
+      <div>
+        <div><div id="main-development"><h2><a href="#main-development">Main development</a></h2><p>The Zig repository can be found at <a href="https://codeberg.org/ziglang/zig">https://codeberg.org/ziglang/zig</a>, where we also host the issue tracker and discuss proposals.<br>Contributors are expected to follow Zig’s <a href="/code-of-conduct/">Code of Conduct</a>.</p></div></div>
+        <div>
+          <img src="https://ziglang.org/zero.svg">
+        </div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div><div id="zsf"><h2><a href="#zsf">Zig Software Foundation</a></h2><h2>The ZSF is a 501(c)(3) non-profit corporation.</h2><p>The Zig Software Foundation is a non-profit corporation founded in 2020 by Andrew Kelley, the creator of Zig, with the goal of supporting the development of the language. Currently, the ZSF is able to offer paid work at competitive rates to a small number of core contributors. We hope to be able to extend this offer to more core contributors in the future.</p><p>The Zig Software Foundation is sustained by donations.</p></div></div>
+    <h2>
+      <a href="/zsf/">
+        Learn More
+      </a>
+    </h2>
+  </div>
+  <div>
+    <div>
+      <div id="sponsors"><h2><a href="#sponsors">Sponsors</a></h2></div>
+      <div><div id="corporate-sponsors"><h2><a href="#corporate-sponsors">Corporate Sponsors</a></h2><p>The following companies are providing direct financial support to the Zig Software foundation.</p></div></div>
+      <div>
+	<a href="https://tigerbeetle.com/">
+		<picture>
+			<source srcset="https://ziglang.org/sponsors/tb-logo-white.png" media="(prefers-color-scheme: dark)"><img src="https://ziglang.org/sponsors/tb-logo-black.png" alt="">
+		</picture>
+	</a>
+	<a href="https://blacksmith.sh/">
+		
+		<picture id="blacksmith">
+			<source srcset="https://ziglang.org/sponsors/Blacksmith_Logo.svg" media="(prefers-color-scheme: dark)"><img src="https://ziglang.org/sponsors/Blacksmith_Logo.svg" alt="">
+		</picture>
+	</a>
+	<a href="https://zml.ai/">
+		
+		<picture id="zml">
+			<source srcset="https://ziglang.org/sponsors/zml.svg" media="(prefers-color-scheme: dark)">
+			<img src="https://ziglang.org/sponsors/zml.svg" alt="">
+		</picture>
+	</a>
+	<a href="https://silares.com/">
+		<picture>
+			<source srcset="https://ziglang.org/sponsors/SILARES_HORIZONTAL_LOGO_WHITE.png" media="(prefers-color-scheme: dark)"><img src="https://ziglang.org/sponsors/SILARES_HORIZONTAL_LOGO_BLACK.png" alt="">
+		</picture>
+	</a>
+	<a href="https://synadia.com/">
+		
+		<picture id="synadia">
+			<source srcset="https://ziglang.org/sponsors/Synadia_Logo.svg" media="(prefers-color-scheme: dark)"><img src="https://ziglang.org/sponsors/Synadia_Logo.svg" alt="">
+		</picture>
+	</a>
+</div>
+
+    </div>
+  </div>

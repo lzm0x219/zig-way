@@ -1,0 +1,1197 @@
+<div id="contents">
+    <a href="/official/"><span id="logo"></span></a>
+    <h1>0.13.0 Release Notes</h1>
+    <img alt="Zero the Ziguana" src="https://ziglang.org/img/Zero_1.svg">
+    <p>
+    <a href="/download/#release-0.13.0">Download &amp; Documentation</a>
+    </p>
+    <p>
+    Zig is a general-purpose programming language and toolchain for maintaining
+    <strong>robust</strong>, <strong>optimal</strong>, and <strong>reusable</strong> software.
+    </p>
+    <p>Zig development is funded via <a href="/zsf/">Zig Software Foundation</a>,
+    a 501(c)(3) non-profit organization. Please consider a recurring donation
+    so that we can offer more billable hours to our core team members. This is
+    the most straightforward way to accelerate the project along the
+    <a href="#Roadmap">Roadmap</a> to 1.0.</p>
+    <p>
+    This release features <strong>2 months of work</strong>:
+    changes from <strong>73 different contributors</strong>, spread among
+    <strong>415 commits</strong>.</p>
+
+    <p>This is a relatively short release cycle, primarily motivated by <a href="#Toolchain">Toolchain</a>
+    upgrades, such as upgrading to <a href="#LLVM-18">LLVM 18</a>.</p>
+
+    <h2 id="Table-of-Contents"><a href="#toc-Table-of-Contents">Table of Contents</a> <a href="#Table-of-Contents">§</a></h2>
+
+    
+
+    <ul>
+        <li><a id="toc-Table-of-Contents" href="#Table-of-Contents">Table of Contents</a></li>
+        <li><a id="toc-Support-Table" href="#Support-Table">Support Table</a>
+        <ul>
+            <li><a id="toc-Tier-System" href="#Tier-System">Tier System</a>
+            <ul>
+                <li><a id="toc-Tier-1-Support" href="#Tier-1-Support">Tier 1 Support</a></li>
+                <li><a id="toc-Tier-2-Support" href="#Tier-2-Support">Tier 2 Support</a></li>
+                <li><a id="toc-Tier-3-Support" href="#Tier-3-Support">Tier 3 Support</a></li>
+                <li><a id="toc-Tier-4-Support" href="#Tier-4-Support">Tier 4 Support</a></li>
+            </ul></li>
+        </ul></li>
+        <li><a id="toc-Standard-Library" href="#Standard-Library">Standard Library</a>
+        <ul>
+            <li><a id="toc-BatBadBut-Mitigation" href="#BatBadBut-Mitigation">BatBadBut Mitigation</a></li>
+            <li><a id="toc-Simplify-hashcrc" href="#Simplify-hashcrc">Simplify hash.crc</a></li>
+            <li><a id="toc-ComptimeStringMap-renamed-to-StaticStringMap-and-enhanced" href="#ComptimeStringMap-renamed-to-StaticStringMap-and-enhanced">ComptimeStringMap renamed to StaticStringMap and enhanced</a></li>
+            <li><a id="toc-PriorityQueue-stores-capacity-instead-of-length" href="#PriorityQueue-stores-capacity-instead-of-length">PriorityQueue stores capacity instead of length</a></li>
+            <li><a id="toc-Rename-stdChildProcess-to-stdprocessChild" href="#Rename-stdChildProcess-to-stdprocessChild">Rename std.ChildProcess to std.process.Child</a></li>
+            <li><a id="toc-Reworked-CLI-Progress" href="#Reworked-CLI-Progress">Reworked CLI Progress</a></li>
+            <li><a id="toc-posixiovec-use-base-and-len-instead-of-iov_base-and-iov_len" href="#posixiovec-use-base-and-len-instead-of-iov_base-and-iov_len">posix.iovec: use .base and .len instead of .iov_base and .iov_len</a></li>
+            <li><a id="toc-Added-codestdzipcode-and-Zip-Archive-Support-in-codebuildzigzoncode" href="#Added-codestdzipcode-and-Zip-Archive-Support-in-codebuildzigzoncode">Added <code>std.zip</code> and Zip Archive Support in <code>build.zig.zon</code></a></li>
+        </ul></li>
+        <li><a id="toc-Build-System" href="#Build-System">Build System</a>
+        <ul>
+            <li><a id="toc-StepRun-global-lock-when-child-inherits-stderr" href="#StepRun-global-lock-when-child-inherits-stderr">Step.Run: global lock when child inherits stderr</a></li>
+            <li><a id="toc-Install-Windows-DLLs-to-codeltprefixgtbincode-by-default" href="#Install-Windows-DLLs-to-codeltprefixgtbincode-by-default">Install Windows DLLs to <code>&lt;prefix&gt;/bin/</code> by default</a></li>
+            <li><a id="toc-StepObjCopy-dont-accept-multiple-sections" href="#StepObjCopy-dont-accept-multiple-sections">Step.ObjCopy: don't accept multiple sections</a></li>
+        </ul></li>
+        <li><a id="toc-Compiler" href="#Compiler">Compiler</a>
+        <ul>
+            <li><a id="toc-Replace-the-codeYES_COLORcode-env-variable-with-codeCLICOLOR_FORCEcode" href="#Replace-the-codeYES_COLORcode-env-variable-with-codeCLICOLOR_FORCEcode">Replace the <code>YES_COLOR</code> env variable with <code>CLICOLOR_FORCE</code></a></li>
+            <li><a id="toc-LLVM-Backend" href="#LLVM-Backend">LLVM Backend</a></li>
+            <li><a id="toc-codezig-cachecode-renamed-to-codezig-cachecode" href="#codezig-cachecode-renamed-to-codezig-cachecode"><code>zig-cache</code> renamed to <code>.zig-cache</code></a></li>
+        </ul></li>
+        <li><a id="toc-Bug-Fixes" href="#Bug-Fixes">Bug Fixes</a>
+        <ul>
+            <li><a id="toc-This-Release-Contains-Bugs" href="#This-Release-Contains-Bugs">This Release Contains Bugs</a></li>
+        </ul></li>
+        <li><a id="toc-Toolchain" href="#Toolchain">Toolchain</a>
+        <ul>
+            <li><a id="toc-LLVM-18" href="#LLVM-18">LLVM 18</a></li>
+            <li><a id="toc-musl-125" href="#musl-125">musl 1.2.5</a></li>
+            <li><a id="toc-glibc-239" href="#glibc-239">glibc 2.39</a></li>
+        </ul></li>
+        <li><a id="toc-Roadmap" href="#Roadmap">Roadmap</a></li>
+        <li><a id="toc-Thank-You-Contributors" href="#Thank-You-Contributors">Thank You Contributors!</a></li>
+        <li><a id="toc-Thank-You-Sponsors" href="#Thank-You-Sponsors">Thank You Sponsors!</a></li>
+    </ul>
+
+    
+
+    <h2 id="Support-Table"><a href="#toc-Support-Table">Support Table</a> <a href="#Support-Table">§</a></h2>
+
+    <h3 id="Tier-System"><a href="#toc-Tier-System">Tier System</a> <a href="#Tier-System">§</a></h3>
+
+    <p>
+    A green check mark (✅) indicates the target meets all the requirements for the
+    support tier. The other icons indicate what is <em>preventing the target from
+      reaching the support tier</em>. In other words, the icons are
+    <strong>to-do items</strong>.</p>
+    <h4 id="Tier-1-Support"><a href="#toc-Tier-1-Support">Tier 1 Support</a> <a href="#Tier-1-Support">§</a></h4>
+
+    <ul>
+      <li>Not only can Zig generate machine code for these targets, but the
+        <a href="#Standard-Library">Standard Library</a> cross-platform abstractions have implementations
+        for these targets.</li>
+      <li>The CI server automatically tests these targets on every commit to master
+        branch. The 🧪 icon means this target does not yet have CI test coverage.</li>
+      <li>The CI server automatically produces pre-built binaries for these targets,
+        on every commit to master, and updates
+        <a href="/download/">the download page</a> with links.
+        The 📦 icon means the download page is missing this target.
+      </li>
+      <li>These targets have debug info capabilities and therefore
+        produce stack traces on failed assertions.</li>
+      <li>libc is available for this target even when cross compiling.</li>
+      <li>All the behavior tests and applicable standard library tests pass for this target.
+          All language features are known to work correctly. Experimental features do not
+          count towards disqualifying an operating system or architecture from Tier 1.
+          The 🐛 icon means there are known <a href="#This-Release-Contains-Bugs">bugs</a> preventing
+          this target from reaching Tier 1.
+      </li>
+      <li>zig cc, zig c++, and related toolchain commands support
+        this target.</li>
+      <li>If the Operating System is proprietary then the target is not marked deprecated
+        by the vendor. The 💀 icon means the OS is officially deprecated,
+        <a href="https://support.apple.com/en-us/HT208436">such as macos/x86</a>.</li>
+    </ul>
+    <div class="official-table"><table>
+    <thead>
+    <tr>
+    <th></th>
+    <th>freestanding</th>
+    <th>Linux 3.16+</th>
+    <th>macOS 11+</th>
+    <th>Windows 10+</th>
+    <th>WASI</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+    <td>x86_64</td>
+    <td>✅</td>
+    <td>✅</td>
+    <td>✅</td>
+    <td>✅</td>
+    <td>N/A</td>
+    </tr>
+    <tr>
+    <td>x86</td>
+    <td>✅</td>
+    <td><a href="https://github.com/ziglang/zig/issues/1929">#1929</a> 🐛</td>
+    <td>💀</td>
+    <td><a href="https://github.com/ziglang/zig/issues/537">#537</a> 🐛</td>
+    <td>N/A</td>
+    </tr>
+    <tr>
+    <td>aarch64</td>
+    <td>✅</td>
+    <td><a href="https://github.com/ziglang/zig/issues/2443">#2443</a> 🐛</td>
+    <td>✅</td>
+    <td><a href="https://github.com/ziglang/zig/issues/16665">#16665</a> 🐛</td>
+    <td>N/A</td>
+    </tr>
+    <tr>
+    <td>arm</td>
+    <td>✅</td>
+    <td><a href="https://github.com/ziglang/zig/issues/3174">#3174</a> 🐛</td>
+    <td>💀</td>
+    <td>🐛📦🧪</td>
+    <td>N/A</td>
+    </tr>
+    <tr>
+    <td>mips</td>
+    <td>✅</td>
+    <td><a href="https://github.com/ziglang/zig/issues/3345">#3345</a> 🐛📦</td>
+    <td>N/A</td>
+    <td>N/A</td>
+    <td>N/A</td>
+    </tr>
+    <tr>
+    <td>riscv64</td>
+    <td>✅</td>
+    <td><a href="https://github.com/ziglang/zig/issues/4456">#4456</a> 🐛</td>
+    <td>N/A</td>
+    <td>N/A</td>
+    <td>N/A</td>
+    </tr>
+    <tr>
+    <td>sparc64</td>
+    <td>✅</td>
+    <td><a href="https://github.com/ziglang/zig/issues/4931">#4931</a> 🐛📦🧪</td>
+    <td>N/A</td>
+    <td>N/A</td>
+    <td>N/A</td>
+    </tr>
+    <tr>
+    <td>powerpc64</td>
+    <td>✅</td>
+    <td>🐛</td>
+    <td>N/A</td>
+    <td>N/A</td>
+    <td>N/A</td>
+    </tr>
+    <tr>
+    <td>powerpc</td>
+    <td>✅</td>
+    <td>🐛</td>
+    <td>N/A</td>
+    <td>N/A</td>
+    <td>N/A</td>
+    </tr>
+    <tr>
+    <td>wasm32</td>
+    <td>✅</td>
+    <td>N/A</td>
+    <td>N/A</td>
+    <td>N/A</td>
+    <td>✅</td>
+    </tr>
+    </tbody>
+    </table></div>
+    
+
+    <h4 id="Tier-2-Support"><a href="#toc-Tier-2-Support">Tier 2 Support</a> <a href="#Tier-2-Support">§</a></h4>
+
+    <ul>
+    <li>The <a href="#Standard-Library">Standard Library</a> supports this target, but it is possible that some
+      APIs will give an "Unsupported OS" compile error. One can link with libc or other
+      libraries to fill in the gaps in the standard library. The 📖 icon means the
+      standard library is too incomplete to be considered Tier 2 worthy.</li>
+    <li>These targets are known to work, but may not be automatically tested, so there
+      are occasional regressions. 🔍 means that nobody has really looked into this target
+      so whether or not it works is unknown.</li>
+    <li>Some tests may be disabled for these targets as we work toward
+      <a href="#Tier-1-Support">Tier 1 Support</a>.</li>
+    </ul>
+    <div class="official-table"><table>
+    <thead>
+    <tr>
+    <th></th>
+    <th>free standing</th>
+    <th>Linux 3.16+</th>
+    <th>macOS 11+</th>
+    <th>Windows 10+</th>
+    <th>FreeBSD 12.0+</th>
+    <th>NetBSD 8.0+</th>
+    <th>Dragon FlyBSD 5.8+</th>
+    <th>OpenBSD 7.3+</th>
+    <th>UEFI</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+    <td>x86_64</td>
+    <td><a href="#Tier-1-Support">Tier 1</a></td>
+    <td><a href="#Tier-1-Support">Tier 1</a></td>
+    <td><a href="#Tier-1-Support">Tier 1</a></td>
+    <td><a href="#Tier-1-Support">Tier 1</a></td>
+    <td>✅</td>
+    <td>✅</td>
+    <td>✅</td>
+    <td>✅</td>
+    <td>✅</td>
+    </tr>
+    <tr>
+    <td>x86</td>
+    <td><a href="#Tier-1-Support">Tier 1</a></td>
+    <td>✅</td>
+    <td>💀</td>
+    <td>✅</td>
+    <td>🔍</td>
+    <td>🔍</td>
+    <td>N/A</td>
+    <td>🔍</td>
+    <td>✅</td>
+    </tr>
+    <tr>
+    <td>aarch64</td>
+    <td><a href="#Tier-1-Support">Tier 1</a></td>
+    <td>✅</td>
+    <td><a href="#Tier-1-Support">Tier 1</a></td>
+    <td>✅</td>
+    <td>🔍</td>
+    <td>🔍</td>
+    <td>N/A</td>
+    <td>🔍</td>
+    <td>🔍</td>
+    </tr>
+    <tr>
+    <td>arm</td>
+    <td><a href="#Tier-1-Support">Tier 1</a></td>
+    <td>✅</td>
+    <td>💀</td>
+    <td>🔍</td>
+    <td>🔍</td>
+    <td>🔍</td>
+    <td>N/A</td>
+    <td>🔍</td>
+    <td>🔍</td>
+    </tr>
+    <tr>
+    <td>mips64</td>
+    <td>✅</td>
+    <td>✅</td>
+    <td>N/A</td>
+    <td>N/A</td>
+    <td>🔍</td>
+    <td>🔍</td>
+    <td>N/A</td>
+    <td>🔍</td>
+    <td>N/A</td>
+    </tr>
+    <tr>
+    <td>mips</td>
+    <td><a href="#Tier-1-Support">Tier 1</a></td>
+    <td>✅</td>
+    <td>N/A</td>
+    <td>N/A</td>
+    <td>🔍</td>
+    <td>🔍</td>
+    <td>N/A</td>
+    <td>🔍</td>
+    <td>N/A</td>
+    </tr>
+    <tr>
+    <td>powerpc64</td>
+    <td><a href="#Tier-1-Support">Tier 1</a></td>
+    <td>✅</td>
+    <td>💀</td>
+    <td>N/A</td>
+    <td>🔍</td>
+    <td>🔍</td>
+    <td>N/A</td>
+    <td>🔍</td>
+    <td>N/A</td>
+    </tr>
+    <tr>
+    <td>powerpc</td>
+    <td><a href="#Tier-1-Support">Tier 1</a></td>
+    <td>✅</td>
+    <td>💀</td>
+    <td>N/A</td>
+    <td>🔍</td>
+    <td>🔍</td>
+    <td>N/A</td>
+    <td>🔍</td>
+    <td>N/A</td>
+    </tr>
+    <tr>
+    <td>riscv64</td>
+    <td><a href="#Tier-1-Support">Tier 1</a></td>
+    <td>✅</td>
+    <td>N/A</td>
+    <td>N/A</td>
+    <td>🔍</td>
+    <td>🔍</td>
+    <td>N/A</td>
+    <td>🔍</td>
+    <td>🔍</td>
+    </tr>
+    <tr>
+    <td>sparc64</td>
+    <td><a href="#Tier-1-Support">Tier 1</a></td>
+    <td>✅</td>
+    <td>N/A</td>
+    <td>N/A</td>
+    <td>🔍</td>
+    <td>🔍</td>
+    <td>N/A</td>
+    <td>🔍</td>
+    <td>N/A</td>
+    </tr>
+    </tbody>
+    </table></div>
+    
+
+    <h4 id="Tier-3-Support"><a href="#toc-Tier-3-Support">Tier 3 Support</a> <a href="#Tier-3-Support">§</a></h4>
+
+    <ul>
+    <li>The standard library has little to no knowledge of the existence of this
+        target.</li>
+    <li>If this target is provided by LLVM, LLVM has the target enabled by default.</li>
+    <li>These targets are not frequently tested; one will likely need to contribute
+      to Zig in order to build for these targets.</li>
+    <li>The Zig compiler might need to be updated with a few things such as<ul>
+       <li>what sizes are the C integer types</li>
+       <li>C ABI calling convention for this target</li>
+       <li>start code and default panic handler</li>
+      </ul></li>
+     <li><code>zig targets</code> is guaranteed to include this target.</li>
+    </ul>
+    <div class="official-table"><table>
+      <thead>
+        <tr>
+          <th></th>
+          <th>freestanding</th>
+          <th>Linux 3.16+</th>
+          <th>Windows 10+</th>
+          <th>FreeBSD 12.0+</th>
+          <th>NetBSD 8.0+</th>
+          <th>UEFI</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>x86_64</td>
+          <td><a href="#Tier-1-Support">Tier 1</a></td>
+          <td><a href="#Tier-1-Support">Tier 1</a></td>
+          <td><a href="#Tier-1-Support">Tier 1</a></td>
+          <td><a href="#Tier-2-Support">Tier 2</a></td>
+          <td><a href="#Tier-2-Support">Tier 2</a></td>
+          <td><a href="#Tier-2-Support">Tier 2</a></td>
+        </tr>
+        <tr>
+          <td>x86</td>
+          <td><a href="#Tier-1-Support">Tier 1</a></td>
+          <td><a href="#Tier-2-Support">Tier 2</a></td>
+          <td><a href="#Tier-2-Support">Tier 2</a></td>
+          <td>✅</td>
+          <td>✅</td>
+          <td><a href="#Tier-2-Support">Tier 2</a></td>
+        </tr>
+        <tr>
+          <td>aarch64</td>
+          <td><a href="#Tier-1-Support">Tier 1</a></td>
+          <td><a href="#Tier-2-Support">Tier 2</a></td>
+          <td><a href="#Tier-2-Support">Tier 2</a></td>
+          <td>✅</td>
+          <td>✅</td>
+          <td>✅</td>
+        </tr>
+        <tr>
+          <td>arm</td>
+          <td><a href="#Tier-1-Support">Tier 1</a></td>
+          <td><a href="#Tier-2-Support">Tier 2</a></td>
+          <td>✅</td>
+          <td>✅</td>
+          <td>✅</td>
+          <td>✅</td>
+        </tr>
+        <tr>
+          <td>mips64</td>
+          <td><a href="#Tier-2-Support">Tier 2</a></td>
+          <td><a href="#Tier-2-Support">Tier 2</a></td>
+          <td>N/A</td>
+          <td>✅</td>
+          <td>✅</td>
+          <td>N/A</td>
+        </tr>
+        <tr>
+          <td>mips</td>
+          <td><a href="#Tier-1-Support">Tier 1</a></td>
+          <td><a href="#Tier-2-Support">Tier 2</a></td>
+          <td>N/A</td>
+          <td>✅</td>
+          <td>✅</td>
+          <td>N/A</td>
+        </tr>
+        <tr>
+          <td>riscv64</td>
+          <td><a href="#Tier-1-Support">Tier 1</a></td>
+          <td><a href="#Tier-2-Support">Tier 2</a></td>
+          <td>N/A</td>
+          <td>✅</td>
+          <td>✅</td>
+          <td>✅</td>
+        </tr>
+        <tr>
+          <td>powerpc32</td>
+          <td><a href="#Tier-2-Support">Tier 2</a></td>
+          <td><a href="#Tier-2-Support">Tier 2</a></td>
+          <td>N/A</td>
+          <td>✅</td>
+          <td>✅</td>
+          <td>N/A</td>
+        </tr>
+        <tr>
+          <td>powerpc64</td>
+          <td><a href="#Tier-2-Support">Tier 2</a></td>
+          <td><a href="#Tier-2-Support">Tier 2</a></td>
+          <td>N/A</td>
+          <td>✅</td>
+          <td>✅</td>
+          <td>N/A</td>
+        </tr>
+        <tr>
+          <td>bpf</td>
+          <td>✅</td>
+          <td>✅</td>
+          <td>N/A</td>
+          <td>✅</td>
+          <td>✅</td>
+          <td>N/A</td>
+        </tr>
+        <tr>
+          <td>hexagon</td>
+          <td>✅</td>
+          <td>✅</td>
+          <td>N/A</td>
+          <td>✅</td>
+          <td>✅</td>
+          <td>N/A</td>
+        </tr>
+        <tr>
+          <td>amdgcn</td>
+          <td>✅</td>
+          <td>✅</td>
+          <td>N/A</td>
+          <td>✅</td>
+          <td>✅</td>
+          <td>N/A</td>
+        </tr>
+        <tr>
+          <td>sparc</td>
+          <td>✅</td>
+          <td>✅</td>
+          <td>N/A</td>
+          <td>✅</td>
+          <td>✅</td>
+          <td>N/A</td>
+        </tr>
+        <tr>
+          <td>s390x</td>
+          <td>✅</td>
+          <td>✅</td>
+          <td>N/A</td>
+          <td>✅</td>
+          <td>✅</td>
+          <td>N/A</td>
+        </tr>
+        <tr>
+          <td>lanai</td>
+          <td>✅</td>
+          <td>✅</td>
+          <td>N/A</td>
+          <td>✅</td>
+          <td>✅</td>
+          <td>N/A</td>
+        </tr>
+        <tr>
+          <td>csky</td>
+          <td>✅</td>
+          <td>✅</td>
+          <td>N/A</td>
+          <td>✅</td>
+          <td>✅</td>
+          <td>N/A</td>
+        </tr>
+      </tbody>
+    </table></div>
+    <div class="official-table"><table>
+      <thead>
+        <tr>
+          <th></th>
+          <th>freestanding</th>
+          <th>emscripten</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>wasm32</td>
+          <td><a href="#Tier-1-Support">Tier 1</a></td>
+          <td>✅</td>
+        </tr>
+      </tbody>
+    </table></div>
+    
+
+    <h4 id="Tier-4-Support"><a href="#toc-Tier-4-Support">Tier 4 Support</a> <a href="#Tier-4-Support">§</a></h4>
+
+    <ul>
+      <li>Support for these targets is entirely experimental.</li>
+      <li>If this target is provided by LLVM, LLVM may have the target as an
+        experimental target, which means that you need to use Zig-provided binaries
+        for the target to be available, or build LLVM from source with special configure flags.
+        <code>zig targets</code> will display the target if it is available.</li>
+      <li>This target may be considered deprecated by an official party, in
+        which case this target will remain forever stuck in Tier 4.</li>
+      <li>This target may only support <code>-femit-asm</code> and cannot emit
+        object files, in which case <code>-fno-emit-bin</code> is enabled by
+        default and cannot be overridden.</li>
+    </ul>
+    <p>Tier 4 targets:</p>
+    <ul>
+      <li>avr</li>
+      <li>riscv32</li>
+      <li>xcore</li>
+      <li>nvptx</li>
+      <li>msp430</li>
+      <li>r600</li>
+      <li>arc</li>
+      <li>tce</li>
+      <li>le</li>
+      <li>amdil</li>
+      <li>hsail</li>
+      <li>spir</li>
+      <li>kalimba</li>
+      <li>shave</li>
+      <li>renderscript</li>
+      <li>32-bit x86 macOS, 32-bit ARM macOS, powerpc32 and powerpc64 macOS, because
+        <a href="https://support.apple.com/en-us/HT208436">Apple has officially dropped support for them</a>.</li>
+    </ul>
+    
+    
+    
+
+    <h2 id="Standard-Library"><a href="#toc-Standard-Library">Standard Library</a> <a href="#Standard-Library">§</a></h2>
+
+    <h3 id="BatBadBut-Mitigation"><a href="#toc-BatBadBut-Mitigation">BatBadBut Mitigation</a> <a href="#BatBadBut-Mitigation">§</a></h3>
+
+    <p>std.process.Child: Mitigate arbitrary command execution vulnerability on Windows (BatBadBut) (#19698)</p>
+    <p>See <a href="https://github.com/ziglang/zig/pull/19698">the pull request description for the details</a></p>
+    
+
+    <h3 id="Simplify-hashcrc"><a href="#toc-Simplify-hashcrc">Simplify hash.crc</a> <a href="#Simplify-hashcrc">§</a></h3>
+
+    <p>This removes the two original implementations in favour of the single generic one based on the Algorithm type. Previously we had three, very similar implementations which was somewhat confusing when knowing what one should actually be used.</p>
+
+<p>The previous polynomials all have equivalent variants available when using the Algorithm type.</p>
+
+<p>The Koopman polynomial did not have an exact equivalent so one has been added to the catalog.txt file. This does mean we have patched this file but this will be clear if updated in future and tests will catch this.</p>
+
+<p>This is a breaking change for direct users of the old polynomial api. Specifically when using a custom or non-standard polynomial (the <code>Crc32</code> alias will continue to work). There are clear compile errors indicating what is required in order to retain existing functionality, this may require a small code-change from the user.</p>
+
+<pre><code><span class="tok-kw">const</span> hash = Crc32WithPoly(.Castagnoli); <span class="tok-comment">// old</span>
+<span class="tok-kw">const</span> hash = Crc(.Crc32Iscsi); <span class="tok-comment">// new</span></code></pre>
+
+<p>Custom polynomials require a bit more interaction and will require a user to define their own Algorithm type. If used note that the previous implementation expected a pre-reflected polynomial and used the following parameters:</p>
+
+<pre><code>.{
+    .polynomial = <span class="tok-number">0x741b8cd7</span>, <span class="tok-comment">// equivalent to the reflected polynomial: 0xeb31d82e</span>
+    .initial = <span class="tok-number">0xffffffff</span>,
+    .reflect_input = <span class="tok-null">true</span>,
+    .reflect_output = <span class="tok-null">true</span>,
+    .xor_output = <span class="tok-number">0xffffffff</span>,
+});</code></pre>
+
+<p>Loose performance measurements below. Table sizes are indicated to the right. Nothing new, helps rationalise the overlap that was present.</p>
+
+<pre>crc32-slicing-by-8 # 8K of tables
+   iterative:  3074 MiB/s [2d191d9400000000]
+  small keys:  32B  4650 MiB/s 152387950 Hashes/s [20024c446a99a300]
+crc32-half-byte-lookup # 64b of tables
+   iterative:   281 MiB/s [2d191d9400000000]
+  small keys:  32B   389 MiB/s 12751954 Hashes/s [20024c446a99a300]
+crc32 # 1K of tables
+   iterative:  3077 MiB/s [2d191d9400000000]
+  small keys:  32B  4660 MiB/s 152709182 Hashes/s [20024c446a99a300]</pre>
+    
+
+  
+
+    <h3 id="ComptimeStringMap-renamed-to-StaticStringMap-and-enhanced"><a href="#toc-ComptimeStringMap-renamed-to-StaticStringMap-and-enhanced">ComptimeStringMap renamed to StaticStringMap and enhanced</a> <a href="#ComptimeStringMap-renamed-to-StaticStringMap-and-enhanced">§</a></h3>
+
+    <p>ComptimeStringMap is renamed to StaticStringMap,
+    accepts only a single type parameter, and returns a known struct type
+    instead of an anonymous struct. Initial motivation for these changes
+    was to reduce the 'very long type names' issue described in #19682.</p>
+
+    <p>This breaks the previous API. Users will now need to write:</p>
+
+    <pre><code><span class="tok-kw">const</span> map = std.StaticStringMap(T).initComptime(kvs_list);</code></pre>
+
+    <p>More details:</p>
+    <ul>
+    <li>Moved <code>kvs_list</code> param from type param to an <code>initComptime()</code> param</li>
+    <li>New public methods:<ul>
+      <li><code>keys()</code>, <code>values()</code> helpers</li>
+      <li><code>init(allocator)</code>, <code>deinit(allocator)</code> for runtime data</li>
+      <li><code>getLongestPrefix(str)</code>, <code>getLongestPrefixIndex(str)</code> - i'm not sure
+        these belong but have left in for now incase they are deemed useful</li>
+        </ul></li>
+    <li>Performance notes:<ul>
+      <li>Some benchmarking results are here:
+        <a href="https://github.com/travisstaloch/comptime-string-map-revised/issues/1">travisstaloch/comptime-string-map-revised#1</a></li>
+      <li>Speedup from reducing the size of the struct from 48 to 32
+        bytes and thus use u32s instead of usize for all length fields</li>
+      <li>Speedup from storing KVs as a struct of arrays</li>
+      <li>Latest benchmark shows these wall_time improvements for
+        debug/safe/small/fast builds: -6.6% / -10.2% / -19.1% / -8.9%. Full
+        output in link above.</li>
+      </ul></li>
+    </ul>
+    
+
+    <h3 id="PriorityQueue-stores-capacity-instead-of-length"><a href="#toc-PriorityQueue-stores-capacity-instead-of-length">PriorityQueue stores capacity instead of length</a> <a href="#PriorityQueue-stores-capacity-instead-of-length">§</a></h3>
+
+    <p>This is a breaking change that aligns the PriorityQueue API to the ArrayList API.</p>
+    <p>Before, PriorityQueue stored the full allocated slice in the <code>items</code> field, and length
+    in a separate <code>len</code> field. This was inconsistent with ArrayList and led to the mistake of
+    accessing undefined memory.</p>
+    <p>Now, the <code>items</code> field points to only the valid items in the queue, and the extra unused
+    capacity is stored in a separate <code>cap</code> field.</p>
+    <p>#19960</p>
+    
+
+    <h3 id="Rename-stdChildProcess-to-stdprocessChild"><a href="#toc-Rename-stdChildProcess-to-stdprocessChild">Rename std.ChildProcess to std.process.Child</a> <a href="#Rename-stdChildProcess-to-stdprocessChild">§</a></h3>
+
+    <p>The old name has been deprecated for several releases now.</p>
+    <p>Upgrade guide:</p>
+
+    <pre><code>std.ChildProcess</code></pre>
+    <p>↓</p>
+    <pre><code>std.process.Child</code></pre>
+
+    <p>Some other functions are also moved from <code>std.ChildProcess</code>
+    to <code>std.process</code> namespace.</p>
+
+    <p>In the future there will be even more breaking changes. For example,
+    instead of creating a Child and then setting fields on it and then calling
+    spawn, there will be <code>std.process.spawn</code> which takes an "options" parameter
+    and then returns the Child, which is an object that lasts only from spawn
+    until termination. This is a practice that we have been moving more towards
+    in Zig, which is to have types designed to have minimal lifetimes and
+    minimal states with undefined fields.</p>
+    
+
+
+    <h3 id="Reworked-CLI-Progress"><a href="#toc-Reworked-CLI-Progress">Reworked CLI Progress</a> <a href="#Reworked-CLI-Progress">§</a></h3>
+
+    <p>Primarily, this is a breaking change to the <a href="#Standard-Library">Standard Library</a>. However, the <a href="#Compiler">Compiler</a>
+    and <a href="#Build-System">Build System</a> both lean heavily on this API and are thereby affected.</p>
+    <p><a href="https://asciinema.org/a/gDna9RnicwYjDRIDn4e07NFSc">simple asciinema demo</a>
+    [<a href="https://gist.github.com/andrewrk/b22b4f663cef6b4672d7097de95ea343">demo source</a>]</p>
+
+    <p><a href="https://asciinema.org/a/661404">demo: building a music player with zig build</a>
+    [<a href="https://codeberg.org/andrewrk/player">source code</a>]</p>
+
+    <p>Performance impact: insignificant [<a href="https://github.com/ziglang/zig/pull/20059">source</a>]</p>
+
+    <p>Upgrade Guide:</p>
+
+    <ul>
+    <li>Pass around <code>std.Progress.Node</code> instead of <code>*std.Progress.Node</code> (no longer a pointer).</li>
+    <li>Remove calls to <code>node.activate()</code>. Those are not needed anymore.</li>
+    <li>It's now safe to pass short-lived strings to <code>Node.start</code> since the data will be copied.</li>
+    <li>It is illegal to initialize <code>std.Progress</code> more than once. Do that in main() and nowhere else.</li>
+    <li>Use <code>std.debug.lockStdErr</code> and <code>std.debug.unlockStdErr</code> before writing to stderr to integrate properly with <code>std.Progress</code> (<code>std.debug.print</code> already does this for you).</li>
+    </ul>
+
+    <pre><code><span class="tok-kw">var</span> progress = std.Progress{
+    ...
+};
+<span class="tok-kw">const</span> root_node = progress.start(<span class="tok-str">"Test"</span>, test_fn_list.len);</code></pre>
+    <p>↓</p>
+    <pre><code><span class="tok-kw">const</span> root_node = std.Progress.start(.{
+    .root_name = <span class="tok-str">"Test"</span>,
+    .estimated_total_items = test_fn_list.len,
+});</code></pre>
+
+    <p>All the options to <code>start</code> are optional.</p>
+
+    <p>Finally, when spawning a child process, populate the <code>progress_node</code> field first:</p>
+
+    <pre><code>child.progress_node = node;
+<span class="tok-kw">try</span> child.spawn();</code></pre>
+
+    <p>The previous implementation of <code>std.Progress</code> had the design limitation
+    that it could not assume ownership of the terminal. This meant that it had
+    to play nicely with sub-processes purely via what was printed to the
+    terminal, and it had to play nicely with progress-unaware stderr writes to
+    the terminal. It also was forbidden from installing a SIGWINCH handler, or
+    running ioctl to find out the rows and cols of the terminal.</p>
+
+    <p>The new implementation is designed around the idea that a single process
+    will be the sole owner of the terminal, and all other progress reports will
+    be communicated back to that process. With this change in the requirements,
+    it becomes possible to make a much more useful progress bar.</p>
+
+    <p>This creates a standard "Zig Progress Protocol" and uses it so that the
+    same <code>std.Progress</code> API works both when an application is the
+    main owner of a terminal, and when an application is a child process. In
+    the latter case, progress information is communicated semantically over a
+    pipe to the parent process.</p>
+
+    <p>The file descriptor is given in the <code>ZIG_PROGRESS</code>
+    environment variable. <code>std.process.Child</code> integrates with this,
+    so attaching a child's progress subtree in a parent process is as easy as
+    setting the <code>child.progress_node</code> field before calling
+    <code>spawn</code>.</p>
+
+    <p>In order to avoid performance penalty for using this API, the
+    <code>Node.start</code> and <code>Node.end</code> APIs are thread-safe, lock-free, infallible,
+    and do minimal amount of memory loads and stores. In order to accomplish
+    this, a statically allocated buffer of <code>Node</code> storage is used - one array
+    for parents, and one array for the rest of the data. Children are not
+    stored. The statically allocated buffer is used for a bespoke <code>Node</code>
+    allocator implementation. A static buffer is sufficient because we can
+    set an upper bound on supported terminal width and height. If the
+    terminal size exceeds this, the progress bar output will be truncated
+    regardless.</p>
+
+    <p>A separate thread periodically refreshes the terminal on a timer. This
+    progress update thread iterates over the entire preallocated parents array,
+    looking for used nodes. This is efficient because the parents array is only
+    200 8-bit integers, or about 4 cache lines. When iterating, this thread
+    "serializes" the data into a separate preallocated array by atomically
+    loading from the shared data into data that is only touched by a single
+    thread - the progress update thread. It then looks for nodes that are
+    marked with a file descriptor that is a pipe to a child process. Such nodes
+    are replaced during the serialization process with the data from reading
+    from the pipe. The data can be memcpy'd into place except for the parents
+    array which needs to be relocated. Once this serialization process is
+    complete, there are two paths, one for a child process, and one for the
+    root process that owns the terminal.</p>
+
+    <p>The root process that owns the terminal scans the serialized data,
+    computing children and sibling pointers. The canonical data only stores
+    parents, so this is where the tree structure is computed. Then the tree is
+    walked, appending to a static buffer that will be sent to the terminal with
+    a single write() syscall. During this process, the detected rows and cols
+    of the terminal are respected. If the user resizes the terminal, it will
+    cause a SIGWINCH which signals the update thread to wake up and redraw with
+    the new rows and cols.</p>
+
+    <p>A child process, instead of drawing to the terminal, takes the same
+    serialized data and sends it across a pipe. The pipe is in non-blocking
+    mode, so if it fills up, the child drops the message; a future update will
+    contain the new progress information. Likewise when the parent reads from
+    the pipe, it discards all messages in the buffer except for the last one.
+    If there are no messages in the pipe, the parent uses the data from the
+    last update.</p>
+
+    <p><a href="https://andrewkelley.me/post/zig-new-cli-progress-bar-explained.html">Andrew Kelley's blog post on the topic</a></p>
+    
+
+    <h3 id="posixiovec-use-base-and-len-instead-of-iov_base-and-iov_len"><a href="#toc-posixiovec-use-base-and-len-instead-of-iov_base-and-iov_len">posix.iovec: use .base and .len instead of .iov_base and .iov_len</a> <a href="#posixiovec-use-base-and-len-instead-of-iov_base-and-iov_len">§</a></h3>
+
+    <p>Upgrade guide:</p>
+    <pre><code>.{ .iov_base = message.ptr, .iov_len = message.len },</code></pre>
+    <p>↓</p>
+    <pre><code>.{ .base = message.ptr, .len = message.len },</code></pre>
+    
+
+    <h3 id="Added-codestdzipcode-and-Zip-Archive-Support-in-codebuildzigzoncode"><a href="#toc-Added-codestdzipcode-and-Zip-Archive-Support-in-codebuildzigzoncode">Added <code>std.zip</code> and Zip Archive Support in <code>build.zig.zon</code></a> <a href="#Added-codestdzipcode-and-Zip-Archive-Support-in-codebuildzigzoncode">§</a></h3>
+
+    <p><code>build.zig.zon</code> files now support .zip archive dependencies.
+    <code>std.zip</code> has also been added which can extract zip files.</p>
+    
+    
+
+    <h2 id="Build-System"><a href="#toc-Build-System">Build System</a> <a href="#Build-System">§</a></h2>
+
+
+    <h3 id="StepRun-global-lock-when-child-inherits-stderr"><a href="#toc-StepRun-global-lock-when-child-inherits-stderr">Step.Run: global lock when child inherits stderr</a> <a href="#StepRun-global-lock-when-child-inherits-stderr">§</a></h3>
+
+    <p>The docs for setting stdio to "inherit" say:</p>
+
+    <blockquote>
+Causes the Run step to be considered to have side-effects, and therefore 
+always execute when it appears in the build graph. 
+It also means that this step will obtain a global lock to prevent other 
+steps from running in the meantime. 
+The step will fail if the subprocess crashes or returns a non-zero exit code. 
+    </blockquote>
+
+    <p>The implementation of this lock was missing but is now implemented, ensuring that
+    only one process which owns stdout/stderr is running at a time.</p>
+    
+
+    <h3 id="Install-Windows-DLLs-to-codeltprefixgtbincode-by-default"><a href="#toc-Install-Windows-DLLs-to-codeltprefixgtbincode-by-default">Install Windows DLLs to <code>&lt;prefix&gt;/bin/</code> by default</a> <a href="#Install-Windows-DLLs-to-codeltprefixgtbincode-by-default">§</a></h3>
+
+    <p>Windows does not support RPATH and only searches for DLLs in a small
+    number of predetermined paths by default, with one of them being the
+    directory from which the application loaded.</p>
+
+    <p>Currently, if you build an executable and a DLL, link them and install
+    them with the default settings, the exe will go in <code>bin/</code> and the DLL in
+    <code>lib/</code>, which makes the exe unable to find the DLL at runtime without
+    manually adding <code>lib/</code> to the <code>PATH</code> environment variable.</p>
+
+    <p>Installing both executables and DLLs to <code>bin/</code> by default helps ensure that the executable can find any DLL artifacts it has linked to. DLL import libraries are still installed to <code>lib/</code>.</p>
+
+    <p><a href="https://github.com/ziglang/zig/pull/19743">These defaults match CMake's behavior</a>.</p>
+
+    <p>Illustrative example:</p>
+
+<pre><code>exe.root_module.linkLibrary(sdl3_lib);
+
+b.installArtifact(exe);
+b.installArtifact(sdl3_lib);</code></pre>
+
+<pre>zig-out/
+├───bin/
+│   ├───example.exe
+│   ├───example.pdb
+│   ├───SDL3.dll
+│   └───SDL3.pdb
+├───include/
+│   └───SDL3/
+│       ├───SDL.h
+│       └───&lt;omitted&gt;
+└───lib/
+    └───SDL3.lib</pre>
+    
+
+    <h3 id="StepObjCopy-dont-accept-multiple-sections"><a href="#toc-StepObjCopy-dont-accept-multiple-sections">Step.ObjCopy: don't accept multiple sections</a> <a href="#StepObjCopy-dont-accept-multiple-sections">§</a></h3>
+
+    <p>The actual <code>zig objcopy</code> does not accept keeping multiple
+    sections. If you pass multiple <code>-j</code> <code>.section</code>
+    arguments to <code>zig objcopy</code>, it will only respect the last one
+    passed.</p>
+    <p>The build system API now uses a type that reflects this.</p>
+    
+    
+
+    <h2 id="Compiler"><a href="#toc-Compiler">Compiler</a> <a href="#Compiler">§</a></h2>
+
+
+    <h3 id="Replace-the-codeYES_COLORcode-env-variable-with-codeCLICOLOR_FORCEcode"><a href="#toc-Replace-the-codeYES_COLORcode-env-variable-with-codeCLICOLOR_FORCEcode">Replace the <code>YES_COLOR</code> env variable with <code>CLICOLOR_FORCE</code></a> <a href="#Replace-the-codeYES_COLORcode-env-variable-with-codeCLICOLOR_FORCEcode">§</a></h3>
+
+<p>Detecting the <a href="https://no-color.org/"><code>NO_COLOR</code></a> environment variable and disabling color output if set is a standard practice respected by most CLI tools.</p>
+<p>When it comes to the inverse task of forcing color output even when not writing to a terminal, there exist two standards, <a href="https://bixense.com/clicolors/"><code>CLICOLOR_FORCE</code></a> and <a href="https://force-color.org/"><code>FORCE_COLOR</code></a>. Neither of these two standards come even close to being as ubiquitous as <code>NO_COLOR</code>, but they both have some precedence and are respected by a handful of CLI tools.</p>
+<p>Prior to e45d24c0de29eb6668e56ea927e15505674833a6, Zig used the <code>ZIG_DEBUG_COLOR</code> env variable to force color output, but that commit changed it to <code>YES_COLOR</code>. </p>
+<p><code>YES_COLOR</code> seemingly has next to no precedent in existing software (<a href="https://github.com/search?q=%2F%28%3F-i%29%5CbYES_COLOR%5Cb%2F&amp;type=code">a search for <code>/(?-i)\bYES_COLOR\b/</code> on GitHub returned 142 files</a>).</p>
+<p>Instead of throwing a third standard into the mix and making it even harder for users to manage colored output in CLI tooling, it makes more sense to instead tag along with one of <code>CLICOLOR_FORCE</code> or <code>FORCE_COLOR</code>.</p>
+<p><code>CLICOLOR_FORCE</code> is chosen over <code>FORCE_COLOR</code> for the following reasons:</p>
+<ul>
+<li><a href="https://bixense.com/clicolors/">https://bixense.com/clicolors/</a>, which attempts to standardize <code>CLICOLOR_FORCE</code>, was created in 2015. The corresponding <a href="https://force-color.org/">https://force-color.org/</a> for <code>FORCE_COLOR</code> was created in 2023.</li>
+<li><code>CLICOLOR_FORCE</code> appears to have been introduced by <a href="https://man.freebsd.org/cgi/man.cgi?query=ls&amp;manpath=FreeBSD+4.1.1-RELEASE"><code>ls</code> in FreeBSD 4.1.1</a> in 2000. <code>FORCE_COLOR</code> appears to have been introduced by the <a href="https://github.com/chalk/chalk/releases/tag/v1.0.0">chalk JavaScript library</a> in 2015.</li>
+<li><code>CLICOLOR_FORCE</code> is supported by CMake and Ninja.</li>
+<li>While a search for <a href="https://github.com/search?q=%2F%28%3F-i%29%5CbCLICOLOR_FORCE%5Cb%2F&amp;type=code"><code>/(?-i)\bCLICOLOR_FORCE\b/</code></a> returns 28.9k files and <a href="https://github.com/search?q=%2F%28%3F-i%29%5CbFORCE_COLOR%5Cb%2F&amp;type=code"><code>/(?-i)\bFORCE_COLOR\b/</code></a> 39k files, the former seems more common with software written in C/C++ while the latter seems more tied to Node.js and Python ecosystems.</li>
+</ul>
+<p>In a better universe, someone would have established a convention like
+<code>CLICOLOR=ON</code> or <code>CLICOLOR=OFF</code> way back in time so that
+we wouldn't have to juggle multiple environemnt variables, but that ship
+has sailed.</p>
+<p><code>CLICOLOR_FORCE</code> is also added to the output of <code>zig env</code>.</p>
+    
+
+    <h3 id="LLVM-Backend"><a href="#toc-LLVM-Backend">LLVM Backend</a> <a href="#LLVM-Backend">§</a></h3>
+
+    <p>loongarch64 support added. It still can't build hello world because
+    <a href="https://github.com/llvm/llvm-project/issues/93894">LLVM didn't implement fp_to_fp16 for that target yet</a>.</p>
+    
+
+    <h3 id="codezig-cachecode-renamed-to-codezig-cachecode"><a href="#toc-codezig-cachecode-renamed-to-codezig-cachecode"><code>zig-cache</code> renamed to <code>.zig-cache</code></a> <a href="#codezig-cachecode-renamed-to-codezig-cachecode">§</a></h3>
+
+<p>This plays nicely with more tooling. For example, text editors will
+typically exclude this directory from "find in files" features. It
+communicates to new users of Zig that these files are ephemeral. I apologize
+for not getting this right the first time.</p>
+
+<p><code>zig-out</code> is unchanged.</p>
+
+    
+    
+
+    <h2 id="Bug-Fixes"><a href="#toc-Bug-Fixes">Bug Fixes</a> <a href="#Bug-Fixes">§</a></h2>
+
+    <p><a href="https://github.com/ziglang/zig/issues?q=is%3Aclosed+is%3Aissue+label%3Abug+milestone%3A0.13.0">Full list of the 43 bug reports closed during this release cycle</a>.</p>
+    <p>Many bugs were both introduced and resolved within this release cycle.
+    Most bug fixes are omitted from these release notes for the sake of brevity.</p>
+
+    <h3 id="This-Release-Contains-Bugs"><a href="#toc-This-Release-Contains-Bugs">This Release Contains Bugs</a> <a href="#This-Release-Contains-Bugs">§</a></h3>
+
+    <img alt="Zero the Ziguana" src="https://ziglang.org/img/Zero_8.svg">
+    <p>
+    Zig has
+    <a href="https://github.com/ziglang/zig/issues?q=is%3Aopen+is%3Aissue+label%3Abug">known bugs</a>
+    and even some
+    <a href="https://github.com/ziglang/zig/issues?q=is%3Aopen+is%3Aissue+label%3Amiscompilation">miscompilations</a>.
+    </p>
+    <p>Zig is immature. Even with Zig 0.13.0, working on a non-trivial project using Zig will
+    likely require participating in the development process.</p>
+    <p>When Zig reaches 1.0.0, <a href="#Tier-1-Support">Tier 1 Support</a> will gain a bug policy as an additional
+    requirement.</p>
+    
+    
+
+    <h2 id="Toolchain"><a href="#toc-Toolchain">Toolchain</a> <a href="#Toolchain">§</a></h2>
+
+    <h3 id="LLVM-18"><a href="#toc-LLVM-18">LLVM 18</a> <a href="#LLVM-18">§</a></h3>
+
+    <p>This release of Zig upgrades to
+    <a href="https://releases.llvm.org/18.1.0/docs/ReleaseNotes.html">LLVM 18.1.7</a>.</p>
+    <p>This was the primary motivation for tagging the 0.13.0 release.</p>
+    
+
+    <h3 id="musl-125"><a href="#toc-musl-125">musl 1.2.5</a> <a href="#musl-125">§</a></h3>
+
+    <p>
+    Zig ships with the source code to <a href="http://musl.libc.org/">musl</a>.
+    When the musl C ABI is selected, Zig builds static musl from source for the selected target.
+    Zig also supports targeting dynamically linked musl which is useful for Linux distributions
+    that use it as their system libc, such as
+    <a href="https://www.alpinelinux.org/">Alpine Linux</a>.
+    </p>
+    <p>
+    This release upgrades from v1.2.4 to v1.2.5.
+    </p>
+    
+
+    <h3 id="glibc-239"><a href="#toc-glibc-239">glibc 2.39</a> <a href="#glibc-239">§</a></h3>
+
+    <p>glibc version 2.39 are now available when cross-compiling.</p>
+    
+    
+
+    <h2 id="Roadmap"><a href="#toc-Roadmap">Roadmap</a> <a href="#Roadmap">§</a></h2>
+
+    <img alt="Ziggy the Ziguana" src="https://ziglang.org/img/Ziggy_8.svg">
+
+    <p>The major theme of the 0.14.0 release cycle will be <strong>compilation speed</strong>.</p>
+    <p>Some upcoming milestones we will be working towards in the 0.14.0 release cycle:</p>
+    <ul>
+      <li>Making the x86 Backend the default backend for debug mode.</li>
+      <li>Linker support for COFF. Eliminate dependency on <a href="https://lld.llvm.org/">LLD</a>.</li>
+      <li>Enabling incremental compilation for fast rebuilds.</li>
+      <li>Introduce Concurrency to semantic analysis to further increase compilation speed.</li>
+    </ul>
+    <p>The idea here is that prioritizing faster compilation will increase
+    development velocity on the <a href="#Compiler">Compiler</a> itself, leading to more bugs
+    fixed and features completed in the following release cycles.</p>
+    <p>It also could potentially lead to language changes that unblock fast compilation.</p>
+    
+
+    <h2 id="Thank-You-Contributors"><a href="#toc-Thank-You-Contributors">Thank You Contributors!</a> <a href="#Thank-You-Contributors">§</a></h2>
+
+    <img alt="Ziggy the Ziguana" src="https://ziglang.org/img/Ziggy_7.svg">
+    <p>Here are all the people who landed at least one contribution into this release:</p>
+    <ul>
+<li>Andrew Kelley</li>
+<li>David Rubin</li>
+<li>Jakub Konka</li>
+<li>Jacob Young</li>
+<li>Ryan Liptak</li>
+<li>Veikka Tuominen</li>
+<li>Eric Joldasov</li>
+<li>Wooster</li>
+<li>Frank Denis</li>
+<li>Hampus Fröjdholm</li>
+<li>Matthew Lugg</li>
+<li>Christofer Nolander</li>
+<li>Motiejus Jakštys</li>
+<li>Pat Tullmann</li>
+<li>clickingbuttons</li>
+<li>Carl Åstholm</li>
+<li>Eric Joldasov</li>
+<li>Garfield Lee</li>
+<li>Linus Groh</li>
+<li>Marc Tiehuis</li>
+<li>Markus F.X.J. Oberhumer</li>
+<li>Sean</li>
+<li>Travis Staloch</li>
+<li>antlilja</li>
+<li>expikr</li>
+<li>february cozzocrea</li>
+<li>190n</li>
+<li>Abhinav Gupta</li>
+<li>Alain Greppin</li>
+<li>Alex Kladov</li>
+<li>Alexandre Janon</li>
+<li>Antonio Gomes</li>
+<li>Ben Crist</li>
+<li>Casey Banner</li>
+<li>Dominic</li>
+<li>Evan Haas</li>
+<li>George Thayamkery</li>
+<li>Georgijs</li>
+<li>Igor Anić</li>
+<li>IntegratedQuantum</li>
+<li>Jared Baur</li>
+<li>Jiacai Liu</li>
+<li>Jonathan Marler</li>
+<li>Jordan Yates</li>
+<li>Julian</li>
+<li>Kang Seonghoon</li>
+<li>Karl Bohlmark</li>
+<li>Lucas Santos</li>
+<li>Maciej 'vesim' Kuliński</li>
+<li>Manlio Perillo</li>
+<li>Marco F</li>
+<li>Meghan Denny</li>
+<li>Michael Dusan</li>
+<li>Nameless</li>
+<li>Pavel Verigo</li>
+<li>Pyrolistical</li>
+<li>Pyry Kovanen</li>
+<li>Ridai Govinda Pombo</li>
+<li>Ronald Chen</li>
+<li>Simon Brown</li>
+<li>T. M</li>
+<li>Tim Culverhouse</li>
+<li>Vahur Sinijärv</li>
+<li>Wes Koerber</li>
+<li>Xavier Bouchoux</li>
+<li>YANG Xudong</li>
+<li>daurnimator</li>
+<li>freakmangd</li>
+<li>koenditor</li>
+<li>orvit</li>
+<li>poypoyan</li>
+<li>reokodoku</li>
+<li>zhylmzr</li>
+    </ul>
+    
+
+    <h2 id="Thank-You-Sponsors"><a href="#toc-Thank-You-Sponsors">Thank You Sponsors!</a> <a href="#Thank-You-Sponsors">§</a></h2>
+
+    <img alt="Ziggy the Ziguana" src="https://ziglang.org/img/Ziggy_6.svg">
+    <p>
+    Special thanks to those who <a href="/zsf/">sponsor Zig</a>.
+    Because of recurring donations, Zig is driven by the open source community, rather
+    than the goal of making profit. In particular, these fine folks sponsor Zig
+    for $50/month or more:
+    </p>
+    <ul>
+<li><a href="https://github.com/thejoshwolfe">Josh Wolfe</a></li>
+<li><a href="https://mattnite.net/">Matt Knight</a></li>
+<li><a href="https://www.hryx.net/">Stevie Hryciw</a></li>
+<li><a href="https://jethron.id.au/">Jethro Nederhof</a></li>
+<li><a href="https://hachyderm.io/@karrick">Karrick McDermott</a></li>
+<li><a href="https://www.kapricornmedia.com/">José M Rico</a></li>
+<li><a href="https://github.com/drfuchs">drfuchs</a></li>
+<li><a href="https://github.com/tigerbeetle/tigerbeetle">Joran Dirk Greef</a></li>
+<li><a href="https://github.com/rui314">Rui Ueyama</a></li>
+<li><a href="https://github.com/bfredl">bfredl</a></li>
+<li><a href="https://git.sr.ht/~tauoverpi">Simon A. Nielsen Knights</a></li>
+<li><a href="https://slimsag.com/">Stephen Gutekanst</a></li>
+<li><a href="https://derekcollison.net/">Derek Collison</a></li>
+<li><a href="https://github.com/jmc-88">Daniele Cocca</a></li>
+<li><a href="https://twitter.com/rbatiati">Rafael Batiati</a></li>
+<li><a href="https://aras-p.info/">Aras Pranckevičius</a></li>
+<li><a href="https://terinstock.com/">Terin Stock</a></li>
+<li><a href="https://kalvad.com/">Loïc Tosser</a></li>
+<li><a href="https://scheibo.com/">Kirk Scheibelhut</a></li>
+<li><a href="https://mitchellh.com/">Mitchell Hashimoto</a></li>
+<li><a href="https://github.com/briangold">Brian Gold</a></li>
+<li><a href="https://github.com/phrrngtn">Paul Harrington</a></li>
+<li><a href="https://github.com/cgaebel">Clark Gaebel</a></li>
+<li><a href="https://bun.sh/">Bun</a></li>
+<li><a href="https://www.marcus.art/">Marcus Eagan</a></li>
+<li><a href="https://www.chilton-consulting.com/">Ken Chilton</a></li>
+<li><a href="https://twitter.com/soworston">Sebastian</a></li>
+<li><a href="https://twitter.com/_willmanning">Will Manning</a></li>
+<li><a href="https://spiraldb.com/">Spiral</a></li>
+<li><a href="https://mack.work/">Alex Mackenzie at Tapestry VC</a></li>
+<li><a href="http://www.parlikar.com/">Alok Parlikar</a></li>
+<li><a href="https://www.horster.org/">Viktor Tratsevskyy</a></li>
+<li><a href="https://github.com/johnpyp">johnpyp</a></li>
+<li><a href="https://huly.io/">Huly® Platform™</a></li>
+<li><a href="https://transloadit.com/">Transloadit</a></li>
+<li>Reuben Dunnington</li>
+<li>Isaac Yonemoto</li>
+<li>Luuk de Gram</li>
+<li>Auguste Rame</li>
+<li>Jay Petacat</li>
+<li>Dirk de Visser</li>
+<li>Santiago Andaluz</li>
+<li>Andrew Mangogna</li>
+<li>Yaroslav Zhavoronkov</li>
+<li>Christian Wesselhoeft</li>
+<li>Anton Kochkov</li>
+<li>Max Bernstein</li>
+<li>James McGill</li>
+<li>Luke Champine</li>
+<li>AG.王爱国</li>
+<li>Wojtek Mach</li>
+<li>Nicola Larosa</li>
+<li>Daniel Hensley</li>
+<li>cryptocode</li>
+<li>Erik Mållberg</li>
+<li>Collin Kemper</li>
+<li>Fabio Arnold</li>
+<li>Ross Rheingans-Yoo</li>
+<li>Justin "J.R." Hill</li>
+<li>Mykhailo Tsiuptsiun</li>
+<li>Kiril Mihaylov</li>
+<li>Brett Slatkin</li>
+<li>Sean Carey</li>
+<li>Yurii Rashkovskii</li>
+<li>Benjamin Ebby</li>
+<li>Ralph Brorsen</li>
+<li>OM PropTech GmbH</li>
+<li>Alex Sergeev</li>
+<li>Kemal Akkoyun</li>
+<li>Marco Munizaga</li>
+<li>Josh Ashby</li>
+<li>Chris Baldwin</li>
+<li>Malcolm Still</li>
+<li>Viktor Hellström</li>
+<li>Francis Bouvier</li>
+<li>Fawzi Mohamed</li>
+<li>Alve Larsson</li>
+<li>Nicolas Goy</li>
+<li>Ian Johnson</li>
+<li>Carlos Pizano Uribe</li>
+<li>Rene Schallner</li>
+<li>Linus Groh</li>
+<li>Jinkyu Yi</li>
+<li>jake hemmerle</li>
+<li>Will Pragnell</li>
+<li>Peter Snelgrove</li>
+<li>Jeff Fowler</li>
+<li>Nate Diven</li>
+<li>Colton Franklin</li>
+<li>Christian Gibson</li>
+<li>impactaky</li>
+<li>Dylan Conway</li>
+<li>Hlib Kanunnikov</li>
+<li>merkleplant</li>
+<li>Omar AlSuwaidi</li>
+<li>Duncan Marsh</li>
+    </ul>
+    
+    </div>
