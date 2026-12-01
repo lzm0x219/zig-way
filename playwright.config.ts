@@ -18,6 +18,7 @@ export default defineConfig({
   webServer: {
     command: "pnpm build && node scripts/serve-static.mjs",
     url: baseURL,
+    env: { SITE_URL: process.env.SITE_URL || baseURL },
     reuseExistingServer: !process.env.CI,
     timeout: 300_000,
   },

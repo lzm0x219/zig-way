@@ -25,9 +25,24 @@ run = ["pnpm exec oxfmt --write .", "zig fmt examples"]
 description = "Check site and Zig formatting"
 run = ["pnpm exec oxfmt --check .", "zig fmt --check examples"]
 
+[tasks.examples]
+description = "Compile and run the Zig and C examples"
+run = [
+  "mkdir -p output/examples",
+  "zig build-exe examples/cross-compile/hello.zig -femit-bin=output/examples/hello",
+  'test "$(output/examples/hello 2>&1)" = "Hello from Zig!"',
+  "zig build-obj examples/c-interop/math.zig -femit-bin=output/examples/math.o",
+  "zig cc examples/c-interop/main.c output/examples/math.o -o output/examples/c-interop",
+  'test "$(output/examples/c-interop)" = "5"',
+]
+
 [tasks.build]
-description = "Build the static site with the current Zig release data"
+description = "Build the static site (requires SITE_URL)"
 run = "pnpm build"
+
+[tasks."verify:build"]
+description = "Check the built site for localhost links and absolute SITE_URL metadata"
+run = "pnpm verify:build"
 
 [tasks.test]
 description = "Run browser regression tests"

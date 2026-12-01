@@ -21,6 +21,34 @@ working project. It is not an official Zig site; Zig's own documentation remains
 - **A reading experience built for focus** — light, dark, and system themes; responsive layouts;
   works without JavaScript.
 
+## Development
+
+Install the pinned toolchain with [mise](https://mise.jdx.dev), then start the local site:
+
+```sh
+mise install
+pnpm install
+mise run dev
+```
+
+Production builds require `SITE_URL`, the public origin used for canonical links, the sitemap, and feeds:
+
+```sh
+export SITE_URL=https://example.org
+pnpm build
+pnpm verify:build
+```
+
+- `mise run check` runs lint, formatting, Astro types, and Zig tests.
+- `mise run examples` compiles and runs the Zig examples.
+- `mise run test` runs browser tests and needs Google Chrome.
+- `mise run sync:official` refreshes official Zig content. `ZIG_WEB_OFFICIAL_CACHE` and
+  `ZIG_WEB_OFFICIAL_REVISION` can point it at an offline snapshot.
+- `TRANSLATION_FEEDBACK_URL` sets where readers send translation feedback.
+
+If the Zig release index cannot be fetched during a build, the site falls back to the committed
+`public/download/index.json` snapshot and prints a warning.
+
 ---
 
 Released under the [MIT License](./LICENSE). Independent community project, not affiliated with or

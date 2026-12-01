@@ -1,3 +1,6 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+
 const zigOrigin = "https://ziglang.org";
 const indexUrl = new URL("/download/index.json", zigOrigin);
 
@@ -16,13 +19,13 @@ function compareVersions(a: string, b: string) {
   return bMajor - aMajor || bMinor - aMinor || bPatch - aPatch;
 }
 
-async function loadReleaseEntries() {
-  const response = await fetch(indexUrl, { signal: AbortSignal.timeout(15_000) });
-  if (!response.ok) {
-    throw new Error(`Could not read the official Zig release index (HTTP ${response.status}).`);
-  }
+function describeError(error: unknown) {
+  if (!(error instanceof Error)) return String(error);
+  const cause = error.cause instanceof Error ? `: ${error.cause.message}` : "";
+  return `${error.message}${cause}`.replace(/\s+/g, " ");
+}
 
-  const data: unknown = await response.json();
+function parseReleaseIndex(data: unknown) {
   if (!isObject(data)) {
     throw new Error("Expected a version map in the Zig release index.");
   }
@@ -32,6 +35,37 @@ async function loadReleaseEntries() {
     .sort(([a], [b]) => compareVersions(a, b));
 
   return { stable, development: data.master };
+}
+
+async function fetchReleaseIndex() {
+  const response = await fetch(indexUrl, { signal: AbortSignal.timeout(15_000) });
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
+  }
+  return parseReleaseIndex(await response.json());
+}
+
+async function readReleaseSnapshot() {
+  const snapshot = join(process.cwd(), "public", "download", "index.json");
+  return parseReleaseIndex(JSON.parse(await readFile(snapshot, "utf8")));
+}
+
+async function loadReleaseEntries() {
+  try {
+    return await fetchReleaseIndex();
+  } catch (liveError) {
+    const reason = describeError(liveError);
+    console.warn(
+      `Zig release index unavailable (${reason}). Using the committed snapshot public/download/index.json.`,
+    );
+    try {
+      return await readReleaseSnapshot();
+    } catch (snapshotError) {
+      throw new Error(
+        `Zig release index unavailable (${reason}), and the committed snapshot public/download/index.json is unusable (${describeError(snapshotError)}).`,
+      );
+    }
+  }
 }
 
 let releaseEntries: ReturnType<typeof loadReleaseEntries> | undefined;
