@@ -55,29 +55,101 @@ const exists = async (path) => {
   }
 };
 
-async function request(url) {
+function createLimiter(concurrency) {
+  let active = 0;
+  let failure;
+  const waiting = [];
+  const release = () => {
+    const next = waiting.shift();
+    if (next) next();
+    else active--;
+  };
+  return async (task) => {
+    if (active < concurrency) active++;
+    else await new Promise((resolve) => waiting.push(resolve));
+    try {
+      if (failure) throw failure;
+      return await task();
+    } catch (error) {
+      failure ??= error;
+      throw error;
+    } finally {
+      release();
+    }
+  };
+}
+
+const limitHttp = createLimiter(8);
+
+const requestTimeout = 45_000;
+const refreshInterval = 24 * 60 * 60 * 1000;
+
+const retryDelay = (attempt) => new Promise((resolve) => setTimeout(resolve, 400 * 2 ** attempt));
+
+async function request(url, extraHeaders = {}) {
+  let lastError;
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      const response = await fetch(url, { headers, signal: AbortSignal.timeout(120_000) });
+      const response = await fetch(url, {
+        headers: { ...headers, ...extraHeaders },
+        signal: AbortSignal.timeout(requestTimeout),
+      });
       if (response.status === 404) return undefined;
       if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
       return response;
     } catch (error) {
-      if (attempt === 2) throw error;
+      lastError = error;
+      if (attempt < 2) await retryDelay(attempt);
     }
   }
-  return undefined;
+  throw new Error(`${url}: ${lastError?.message ?? lastError}`, { cause: lastError });
+}
+
+async function requestText(url) {
+  return limitHttp(async () => {
+    const response = await request(url);
+    return response?.text();
+  });
 }
 
 async function download(url, destination) {
-  const response = await request(url);
-  if (!response) return false;
-  await mkdir(dirname(destination), { recursive: true });
-  const temporary = `${destination}.part`;
-  await pipeline(Readable.fromWeb(response.body), createWriteStream(temporary));
-  await rm(destination, { force: true });
-  await rename(temporary, destination);
-  return true;
+  return limitHttp(async () => {
+    await mkdir(dirname(destination), { recursive: true });
+    const temporary = `${destination}.part`;
+    const fresh = await stat(destination)
+      .then(({ mtimeMs }) => Date.now() - mtimeMs < refreshInterval)
+      .catch(() => false);
+    if (fresh && !force) {
+      await rm(temporary, { force: true });
+      return true;
+    }
+    const existing = await stat(temporary)
+      .then(({ size }) => size)
+      .catch(() => 0);
+    try {
+      const response = await request(url, existing > 0 ? { range: `bytes=${existing}-` } : {});
+      if (!response) return false;
+      if (response.status === 416) {
+        await rm(temporary, { force: true });
+        throw new Error(`${url}: resumable download is stale`);
+      }
+      const resume = existing > 0 && response.status === 206;
+      await pipeline(
+        Readable.fromWeb(response.body),
+        createWriteStream(temporary, { flags: resume ? "a" : "w" }),
+      );
+      await rm(destination, { force: true });
+      await rename(temporary, destination);
+      return true;
+    } catch (error) {
+      const kept = await stat(destination)
+        .then(() => true)
+        .catch(() => false);
+      if (!kept) throw error;
+      console.warn(`Keeping existing ${destination} after download failure: ${error.message}`);
+      return true;
+    }
+  });
 }
 
 async function gzipLocal(source, destination) {
@@ -188,15 +260,39 @@ async function syncStandardLibrary(library) {
   }
 
   await mkdir(directory, { recursive: true });
-  const response = await request(library.url);
-  if (!response) throw new Error(`${library.url}: page not found`);
-  let html = await response.text();
+  let html;
+  try {
+    html = await requestText(library.url);
+  } catch (error) {
+    if (await exists(join(directory, "index.html"))) {
+      console.warn(
+        `Keeping existing standard library ${library.version} after sync failure: ${error.message}`,
+      );
+      await refreshStandardLibraryViewer(directory);
+      return;
+    }
+    throw error;
+  }
+  if (html === undefined) throw new Error(`${library.url}: page not found`);
   const assets = localAssets(html);
   for (const asset of ["main.wasm", "sources.tar", "data.js"]) assets.add(asset);
 
+  const downloads = new Map();
   for (const asset of assets) {
     if (asset.includes("..") || asset.startsWith("//")) continue;
-    await download(new URL(asset, library.url).href, join(directory, asset));
+    downloads.set(join(directory, asset), new URL(asset, library.url).href);
+  }
+  try {
+    await Promise.all([...downloads].map(([destination, url]) => download(url, destination)));
+  } catch (error) {
+    if (await exists(join(directory, "index.html"))) {
+      console.warn(
+        `Keeping existing standard library ${library.version} after asset failure: ${error.message}`,
+      );
+      await refreshStandardLibraryViewer(directory);
+      return;
+    }
+    throw error;
   }
 
   const dataScripts = [...html.matchAll(/<script[^>]*\bsrc=["']?data\.js["']?[^>]*><\/script>/g)];
@@ -260,11 +356,29 @@ async function syncPerformance() {
   const directory = join(output, "perf");
   await mkdir(directory, { recursive: true });
   const pageUrl = "https://ziglang.org/perf/";
-  const response = await request(pageUrl);
-  if (!response) throw new Error(`${pageUrl}: page not found`);
-  const html = await response.text();
-  for (const asset of ["perf.js", "d3-7.1.1.min.js", "benchmarks.json", "records.csv"]) {
-    await download(new URL(asset, pageUrl).href, join(directory, asset));
+  let html;
+  try {
+    html = await requestText(pageUrl);
+  } catch (error) {
+    if (await exists(join(directory, "index.html"))) {
+      console.warn(`Keeping existing performance snapshot after sync failure: ${error.message}`);
+      return;
+    }
+    throw error;
+  }
+  if (html === undefined) throw new Error(`${pageUrl}: page not found`);
+  try {
+    await Promise.all(
+      ["perf.js", "d3-7.1.1.min.js", "benchmarks.json", "records.csv"].map((asset) =>
+        download(new URL(asset, pageUrl).href, join(directory, asset)),
+      ),
+    );
+  } catch (error) {
+    if (await exists(join(directory, "index.html"))) {
+      console.warn(`Keeping existing performance snapshot after asset failure: ${error.message}`);
+      return;
+    }
+    throw error;
   }
   await writeFile(join(directory, "index.html"), perfDocument(html));
 }
@@ -272,11 +386,10 @@ async function syncPerformance() {
 await mkdir(join(output, "std"), { recursive: true });
 await writeFile(join(output, "std", "viewer.css"), standardLibraryViewerCss);
 
-for (const library of manifest.standardLibraries) {
-  process.stdout.write(`Standard library ${library.version}… `);
-  await syncStandardLibrary(library);
-  console.log("done");
-}
-process.stdout.write("Performance data… ");
-await syncPerformance();
-console.log("done");
+await Promise.all([
+  ...manifest.standardLibraries.map(async (library) => {
+    await syncStandardLibrary(library);
+    console.log(`Standard library ${library.version}… done`);
+  }),
+  syncPerformance().then(() => console.log("Performance data… done")),
+]);
