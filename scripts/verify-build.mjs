@@ -67,7 +67,11 @@ async function checkSitemaps(origin, names) {
   return failures;
 }
 
-function checkLlms(names) {
+async function checkLlms(names) {
+  const manifest = await readFile(resolve(import.meta.dirname, "..", "package.json"), "utf8").catch(
+    () => "",
+  );
+  if (!manifest.includes("astro-llms-md")) return [];
   return ["llms.txt", "llms-full.txt"]
     .filter((name) => !names.includes(name))
     .map((name) => `${label(name)}: missing`);
@@ -90,7 +94,7 @@ async function verifyBuild(origin) {
     await checkAlternates(origin),
     await checkFeeds(origin, names),
     await checkSitemaps(origin, names),
-    checkLlms(names),
+    await checkLlms(names),
     await checkLocalhost(names),
   ];
   const failures = groups.flat();
