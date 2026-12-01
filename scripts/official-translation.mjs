@@ -1,4 +1,4 @@
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, rename, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { isTechnicalArchive } from "../src/lib/official-page-scope.ts";
 import { articleTranslationKeys } from "../src/lib/official-translation-markup.ts";
@@ -9,6 +9,7 @@ const sourceDirectory = "src/content/official-locales";
 const output = "src/content/official-translations";
 const workspace = "output/official-translations";
 const command = process.argv[2];
+const allSources = process.argv.includes("--all");
 if (!["export", "build", "check", "check-all"].includes(command)) {
   throw new Error("Choose export, build, check, or check-all.");
 }
@@ -40,8 +41,10 @@ for (const source of sources) {
   const markup = await readFile(join(input, "pages", source.file), "utf8");
   const keys = [...articleTranslationKeys(markup, [source.title])];
   pages.push({ path: source.path, revision: source.revision, keys });
-  for (const queue of queues.values()) {
-    for (const key of keys) queue.add(key);
+  if (command !== "export" || allSources || !isTechnicalArchive(source.path)) {
+    for (const queue of queues.values()) {
+      for (const key of keys) queue.add(key);
+    }
   }
 }
 
@@ -63,7 +66,9 @@ for (const [locale, keys] of queues) {
   if (command === "export") {
     const queue = [...keys].filter((key) => !units.has(key));
     await writeFile(join(workspace, `${locale}.queue.json`), JSON.stringify(queue) + "\n");
-    console.log(`${locale} ${queue.length} untranslated segments`);
+    console.log(
+      `${locale} ${queue.length} untranslated segments (${allSources ? "all sources" : "editorial content"})`,
+    );
   } else if (command === "check" || command === "check-all") {
     const existing = await readJsonOrEmpty(target);
     const scope =
@@ -103,5 +108,15 @@ for (const [locale, keys] of queues) {
     console.log(
       `${locale} ${Object.keys(completed).length} complete pages, ${units.size} authored translations`,
     );
+  }
+}
+
+if (command === "build") {
+  const activeLocales = new Set(translatedLocales);
+  for (const entry of await readdir(output, { withFileTypes: true })) {
+    const match = /^([a-z]{2,3}(?:-[a-z0-9]{2,8})*)\.json$/i.exec(entry.name);
+    if (entry.isFile() && match && !activeLocales.has(match[1])) {
+      await unlink(join(output, entry.name));
+    }
   }
 }
