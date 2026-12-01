@@ -1,0 +1,9 @@
+/.astro/
+/dist/
+/node_modules/
+/output/
+/public/upstream/
+/src/content/official-translations/
+/playwright-report/
+/test-results/
+.DS_Store

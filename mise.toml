@@ -1,0 +1,42 @@
+[tools]
+node = "24.22.1"
+pnpm = "12.3.4"
+zig = "0.17.1"
+"npm:oxlint" = "1.96.0"
+
+[tasks.dev]
+description = "Start the local site"
+run = "pnpm dev"
+
+[tasks.check]
+description = "Check lint, formatting, Astro types and the Zig examples"
+depends = ["lint", "format:check"]
+run = ["pnpm run check", "zig test examples/packet.zig", "zig test examples/parse-ids.zig"]
+
+[tasks.lint]
+description = "Lint TypeScript, JavaScript and Astro scripts with Oxlint"
+run = "oxlint --deny-warnings ."
+
+[tasks.format]
+description = "Format site sources and Zig examples"
+run = ["pnpm exec oxfmt --write .", "zig fmt examples"]
+
+[tasks."format:check"]
+description = "Check site and Zig formatting"
+run = ["pnpm exec oxfmt --check .", "zig fmt --check examples"]
+
+[tasks.build]
+description = "Build the static site with the current Zig release data"
+run = "pnpm build"
+
+[tasks.test]
+description = "Run browser regression tests"
+run = "pnpm test:e2e"
+
+[tasks."sync:official"]
+description = "Refresh the official Zig website articles and public data"
+run = ["node scripts/sync-official.mjs", "node scripts/official-translation.mjs build"]
+
+[tasks."i18n:official"]
+description = "Build, check editorial coverage, or export authored translations"
+run = "node scripts/official-translation.mjs"

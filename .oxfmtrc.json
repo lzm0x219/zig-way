@@ -1,0 +1,11 @@
+{
+  "astro": true,
+  "sortPackageJson": false,
+  "ignorePatterns": [
+    ".agents/",
+    "pnpm-lock.yaml",
+    "public/",
+    "src/content/official/",
+    "src/content/official-translations/"
+  ]
+}
