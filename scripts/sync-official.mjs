@@ -21,6 +21,7 @@ const resourcePaths = [
   "/funding.json",
   "/.well-known/funding-manifest-urls",
 ];
+const feedPaths = resourcePaths.filter((path) => path.endsWith(".xml"));
 
 const tags = new Set(
   "a abbr address article aside audio b blockquote br caption cite code col colgroup dd del details div dl dt em figcaption figure footer h1 h2 h3 h4 h5 h6 header hr i img ins kbd li mark nav ol p picture pre q s samp section small source span strong sub summary sup table tbody td th thead tfoot time tr u ul var video".split(
@@ -491,7 +492,9 @@ try {
     await replaceFile(join(bodyDirectory, file), data);
   }
   for (const { path, data } of resources) {
-    const output = resolve("public", path.slice(1));
+    const output = feedPaths.includes(path)
+      ? join(destination, "feeds", path.slice(1))
+      : resolve("public", path.slice(1));
     await mkdir(dirname(output), { recursive: true });
     await replaceFile(output, data);
   }

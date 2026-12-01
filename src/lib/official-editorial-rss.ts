@@ -1,9 +1,8 @@
 import rss from "@astrojs/rss";
 import type { APIContext } from "astro";
 import { XMLParser } from "fast-xml-parser";
-import { readFile } from "node:fs/promises";
 import { homeCopy } from "./home-copy";
-import type { Locale } from "./locales";
+import { defaultLocale, type Locale } from "./locales";
 import { localOfficialUrl } from "./official-content";
 import { editorialFeedPath, type EditorialSection } from "./official-feed-paths";
 import { translatedOfficialText } from "./official-translations";
@@ -13,6 +12,7 @@ interface SourceItem {
   title: string;
   link: string;
   pubDate: string;
+  description?: string;
 }
 
 const minutesNames: Record<Locale, string> = {
@@ -27,11 +27,28 @@ const parser = new XMLParser({
   processEntities: { maxEntitySize: 100, maxTotalExpansions: 1000 },
 });
 const sourceFeeds = new Map<EditorialSection, Promise<SourceItem[]>>();
+const feedSources = import.meta.glob<string>("../content/official/feeds/**/index.xml", {
+  eager: true,
+  import: "default",
+  query: "?raw",
+});
+
+const xmlEntities: Record<string, string> = { amp: "&", apos: "'", gt: ">", lt: "<", quot: '"' };
+
+function decodeXmlText(value: string) {
+  return value.replace(/&(amp|apos|gt|lt|quot);/g, (_, name: string) => xmlEntities[name]);
+}
+
+function escapeXml(value: string) {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
 
 function readFeed(section: EditorialSection) {
   const existing = sourceFeeds.get(section);
   if (existing) return existing;
-  const promise = readFile(`public${editorialFeedPath(section)}`, "utf8").then((xml) => {
+  const source = feedSources[`../content/official/feeds${editorialFeedPath(section)}`];
+  const promise = Promise.resolve(source).then((xml) => {
+    if (xml === undefined) throw new Error(`Missing official feed: ${section}`);
     const items: unknown = parser.parse(xml).rss?.channel?.item;
     if (
       !Array.isArray(items) ||
@@ -63,10 +80,16 @@ export async function createOfficialEditorialFeed(
     description: title,
     site: new URL(pagePath(locale, section), origin),
     customData: `<language>${locale}</language>`,
-    items: items.map(({ title, link, pubDate }) => ({
+    items: items.map(({ title, link, pubDate, description }) => ({
       title: translatedOfficialText(title, locale),
       link: new URL(localOfficialUrl(link, locale), origin).href,
       pubDate: new Date(pubDate),
+      ...(locale === defaultLocale
+        ? {
+            customData: `<guid>${escapeXml(link)}</guid>`,
+            ...(description !== undefined ? { description: decodeXmlText(description) } : {}),
+          }
+        : {}),
     })),
   });
 }
