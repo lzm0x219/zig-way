@@ -1,7 +1,7 @@
 {
   "version": 1,
   "created_at": "2026-12-01T15:22:54Z",
-  "updated_at": "2026-12-02T13:28:09Z",
+  "updated_at": "2026-12-02T16:45:20Z",
   "files": {
     ".agents/skills/beautify-github-readme/SKILL.md": {
       "role": "index",
@@ -125,9 +125,9 @@
     },
     "AGENTS.md": {
       "role": "index",
-      "sha256": "492ca90f1a07232e8b31475452803b6f6936c75a3d2c30a00e685aa0eb830b2c",
-      "size": 14342,
-      "normalized_sha256": "492ca90f1a07232e8b31475452803b6f6936c75a3d2c30a00e685aa0eb830b2c"
+      "sha256": "930559c4b2e7728941f5aee62fc0cc7c1d5fabcc2f12d1ac8b85783f9d7bfd27",
+      "size": 14640,
+      "normalized_sha256": "930559c4b2e7728941f5aee62fc0cc7c1d5fabcc2f12d1ac8b85783f9d7bfd27"
     },
     "LICENSE": {
       "role": "index",
@@ -155,9 +155,9 @@
     },
     "aoci.code.txt": {
       "role": "index",
-      "sha256": "8da6434dda68b17e154daaa35508d1b170ab20403bbb4459c15a6e16f66279aa",
-      "size": 38648,
-      "normalized_sha256": "8da6434dda68b17e154daaa35508d1b170ab20403bbb4459c15a6e16f66279aa"
+      "sha256": "cb7cf135ecac51fcacf4ed5216f933774f62a6966b580d77d0b1b60d246b3b5f",
+      "size": 39791,
+      "normalized_sha256": "cb7cf135ecac51fcacf4ed5216f933774f62a6966b580d77d0b1b60d246b3b5f"
     },
     "aoci.meta.txt": {
       "role": "index",
@@ -208,6 +208,24 @@
       "sha256": "1b8362cf791effece514ef60cdebb41b0d4ffb1958fa194324fe6dd60f352ea9",
       "size": 1322,
       "normalized_sha256": "1b8362cf791effece514ef60cdebb41b0d4ffb1958fa194324fe6dd60f352ea9"
+    },
+    "docs/agents/domain.md": {
+      "role": "index",
+      "sha256": "ca0c53f2ff7553dbf0ec72e0a76d49c792f7b4fbe283464e0d8193432f492009",
+      "size": 428,
+      "normalized_sha256": "ca0c53f2ff7553dbf0ec72e0a76d49c792f7b4fbe283464e0d8193432f492009"
+    },
+    "docs/agents/issue-tracker.md": {
+      "role": "index",
+      "sha256": "64c5b01a28bbc28f677a29e3edda0a1bd6e232a958f7d24d6092beeab45e2dbd",
+      "size": 1326,
+      "normalized_sha256": "64c5b01a28bbc28f677a29e3edda0a1bd6e232a958f7d24d6092beeab45e2dbd"
+    },
+    "docs/agents/triage-labels.md": {
+      "role": "index",
+      "sha256": "60956a536a90c933e7a94b1b9363ec06ec512ba42c0da2e2631a68367ebe74f7",
+      "size": 338,
+      "normalized_sha256": "60956a536a90c933e7a94b1b9363ec06ec512ba42c0da2e2631a68367ebe74f7"
     },
     "examples/c-interop/main.c": {
       "role": "index",
@@ -541,9 +559,9 @@
     },
     "scripts/official-content-store.mjs": {
       "role": "index",
-      "sha256": "56bac1f6bbda519ab78ab07f8dba9b2f454eb2d0bd16e5b8f78e349faf378fb7",
+      "sha256": "7f765228f0122e47080b5d77755d3ce8f6b1c6b851d392b5ca2dbeb6fc4d6f1c",
       "size": 8553,
-      "normalized_sha256": "56bac1f6bbda519ab78ab07f8dba9b2f454eb2d0bd16e5b8f78e349faf378fb7"
+      "normalized_sha256": "7f765228f0122e47080b5d77755d3ce8f6b1c6b851d392b5ca2dbeb6fc4d6f1c"
     },
     "scripts/official-download.mjs": {
       "role": "index",
@@ -747,9 +765,9 @@
     },
     "src/content/official/content.lock.json": {
       "role": "index",
-      "sha256": "b517d1831970e0d0e80c7d043e77a793ad81de7dd25b13551c5fab992a26cba2",
+      "sha256": "49ddaa55ea53385982dea5b8f818fb4f134533433ae876ee80ba76af445d53a8",
       "size": 584,
-      "normalized_sha256": "b517d1831970e0d0e80c7d043e77a793ad81de7dd25b13551c5fab992a26cba2"
+      "normalized_sha256": "49ddaa55ea53385982dea5b8f818fb4f134533433ae876ee80ba76af445d53a8"
     },
     "src/content/official/feeds/devlog/index.xml": {
       "role": "index",

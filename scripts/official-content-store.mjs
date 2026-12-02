@@ -21,7 +21,7 @@ export const partNames = ["articles", "assets"];
 
 const indexFile = ".contents.json";
 const digestPattern = /^[0-9a-f]{64}$/;
-const releaseRepository = process.env.ZIG_WEB_CONTENT_REPOSITORY ?? "lzm0x219/zig-web";
+const releaseRepository = process.env.ZIG_WEB_CONTENT_REPOSITORY ?? "lzm0x219/zig-way";
 const releaseTag = process.env.ZIG_WEB_CONTENT_RELEASE ?? "official-content-2c3df3e8af";
 
 export function cacheDirectory() {

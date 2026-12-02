@@ -4,7 +4,7 @@
 .gitattributes[FM5T]: F:强制文本文件在跨平台检出时统一使用 LF 行尾 | R:- | A:text,eol | S:AOCI 基线绑定原始字节，行尾自动转换会使受到影响的对象被识别为漂移
 .gitignore[FV4T]: F:排除依赖、生成目录、测试产物和本机运行文件 | R:code:scripts/publish-official-content.mjs | A:.astro,.cache,dist,node_modules,output,content.lock.json.activating | S:官方归档及解包内容保存在 .cache/official。快照切换时的临时锁目录和机器绑定的 Codex 配置不得进入 Git
 .oxfmtrc.json[FQ3T]: F:配置项目使用的格式化忽略与代码风格规则 | R:code:mise.toml,code:package.json | A:astro,sortPackageJson,ignorePatterns | S:-
-AGENTS.md[SG8S]: F:定义仓库代理的 AOCI 完整认知重载、维护、批次写入与收尾纪律 | R:code:aoci.txt,code:aoci.code.txt,code:aoci.meta.txt,code:.aoci/config.json | A:AOCI运行合同,完整认知重载,Challenge验证,批次写入,对齐收尾,禁止写入边界 | S:新 Agent Run 必须先读取 aoci_rules 并完成 aoci_overview；上下文压缩后必须声明 context_compaction 重载，完整链结束后只提交一次 Challenge。索引写入只能经 Maintain 与 Update 管线；对齐后不得重复维护，受管对象再次变化会使旧结果失效。用户明确禁止写入 AOCI 资产时必须遵守并报告剩余不一致。
+AGENTS.md[SG8S]: F:规定代理加载和维护 AOCI 认知的流程，并指向本仓库的工程技能配置 | R:code:aoci.txt,code:aoci.code.txt,code:aoci.meta.txt,code:.aoci/config.json,code:docs/agents/issue-tracker.md,code:docs/agents/triage-labels.md,code:docs/agents/domain.md | A:AOCI运行合同,完整认知重载,Challenge验证,批次写入,对齐收尾,Agent skills | S:新 Agent Run 先读取 aoci_rules 并完成 aoci_overview。上下文压缩后声明 context_compaction 重载，完整交付后只提交一次认知验证。索引写入经 Maintain 和 Update；最终对齐后不重复维护，托管对象再改动会使旧结果失效。用户明确禁止更新 AOCI 资产时遵守范围并报告未对齐项
 LICENSE[SG4T]: F:声明仓库贡献者以 MIT 许可证授权软件使用与分发 | R:- | A:MIT License,Permission notice,Warranty disclaimer | S:-
 PRODUCT.md[SG7T]: F:定义独立 Zig 社区站点的用户、定位、能力与产品原则 | R:code:README.md,code:src/content/official/content.lock.json,code:scripts/sync-official.mjs | A:Platform,Users,Product Purpose,Operating Context,Capabilities and Constraints,Product Principles | S:站点支持英语与简体中文并保持静态无后端；保留官方内容来源信息，发布使用锁定快照，译文由仓库维护
 README.md[SG7T]: F:介绍独立 Zig 社区站点、固定工具链、离线阅读与候选快照发布 | R:code:PRODUCT.md,code:package.json,code:mise.toml,code:src/content/official/content.lock.json,code:scripts/publish-official-content.mjs | A:What's inside,Development,Updating Official Content,content:fetch,content:publish,SITE_URL | S:准备同一锁中的两份归档后可离线开发和构建。保留旧 Release 资产以支持历史检出。强制终止发布留下 .activating 空目录时，确认没有发布进程再移除
@@ -68,7 +68,7 @@ zh-cn.ts[FL7S]: F:定义简体中文首页、学习、发行、社区与基金�
 zh-CN.json[DL9L]: F:保存官方英文页面到简体中文的文本片段映射 | R:code:scripts/official-translation.mjs,code:src/content/official/manifest.json | A:source text key,translated string,translation map | S:页面只有所有文本键都有非空译文时才标记完成；键按官方英文原文匹配而不能仅凭页面位置复用
 
 ===/<repository>/src/content/official/===
-content.lock.json[FV9T]: F:声明站点唯一的官方内容版本及其正文包和资源包哈希 | R:code:scripts/official-content-store.mjs,code:scripts/fetch-official-content.mjs,code:scripts/publish-official-content.mjs,code:scripts/official-site.mjs | A:version,sourceRevision,repository,release,articles,assets | S:版本 2 同时绑定两个已发布归档的整包哈希、字节数和目录清单哈希。已发布归档按哈希命名，先校验远端资产才切换此锁文件
+content.lock.json[FV9T]: F:用来源提交、GitHub Release 和归档校验数据固定站点的官方内容快照 | R:code:scripts/official-content-store.mjs,code:scripts/fetch-official-content.mjs,code:scripts/publish-official-content.mjs,code:scripts/official-site.mjs | A:version,sourceRevision,repository,release,articles,assets | S:版本 2 在同一锁里绑定正文与资源两份归档的整包 SHA-256、字节数和目录清单哈希；仓库和标签定位 Release，资产名由整包哈希派生。发布时先校验远端两份资产再切换活跃锁
 
 ===/<repository>/examples/c-interop/===
 main.c[XG4T]: F:演示 C 程序调用导出的 Zig 加法函数并输出结果 | R:code:examples/c-interop/math.zig,code:mise.toml | A:main,zig_add | S:-
@@ -86,7 +86,7 @@ ziglang-org.txt[SG3T]: F:保存导入 Zig 官方站点内容所附带的 MIT 许
 
 ===/<repository>/scripts/===
 fetch-official-content.mjs[EL7T]: F:按当前或指定的锁文件准备两份归档并报告可读缓存路径 | R:code:src/content/official/content.lock.json,code:scripts/official-content-store.mjs,code:package.json | A:activeLockPath,prepareSnapshot,--local | S:默认允许从 Release 下载；--local 只允许复用已验证缓存或从锁文件同目录的归档恢复
-official-content-store.mjs[PL9M]: F:负责双归档快照的确定性打包、锁文件解析、完整性校验及离线恢复 | R:code:src/content/official/content.lock.json,code:scripts/official-download.mjs,code:scripts/official-site.mjs,code:scripts/sync-official.mjs,code:scripts/publish-official-content.mjs | A:readSnapshotLock,prepareSnapshot,prepareArticles,packCandidate,archiveName,replaceFile | S:按路径排序并固定 tar 元数据，归档名包含整包 SHA-256。解包后检查锁绑定的文件清单哈希和每个文件的哈希，拒绝目录中的额外文件。安装先在私有目录验证再原子换链接，调用者拿到稳定的真实路径；普通构建只读缓存或已下载归档
+official-content-store.mjs[PL9M]: F:管理官方正文与资源归档的确定性打包、锁文件解析、完整性校验和离线恢复 | R:code:src/content/official/content.lock.json,code:scripts/official-download.mjs,code:scripts/official-site.mjs,code:scripts/sync-official.mjs,code:scripts/publish-official-content.mjs | A:readSnapshotLock,prepareSnapshot,prepareArticles,packCandidate,archiveName,archiveUrl | S:按路径排序并固定归档元数据。候选锁记录可由环境变量覆盖的发布仓库，下载按所用锁的仓库和标签寻址。归档按 SHA-256 命名；解包后逐文件校验并拒绝多余文件，在独立目录验证后原子换链接并返回稳定的真实路径。普通构建仅复用已安装内容或本地归档
 official-download.mjs[IN6T]: F:完成内容归档与查看器媒体的下载及有限并发调度 | R:code:scripts/official-content-store.mjs,code:scripts/official-media.mjs,code:scripts/sync-upstream-assets.mjs | A:downloadOfficialFile,mapDownloads | S:遵循 Node 代理环境，最多尝试三次；超时按读流停滞时间计算。批次失败后等待已有下载结束再报错
 official-extra-routes.json[FC6T]: F:列出官方同步树之外仍需导入的文档、下载和平台支持路由 | R:code:scripts/sync-official.mjs | A:documentation,learn,download,perf,supplemental routes | S:同步脚本把这些已发布旧路由映射为官方来源；修改列表会直接扩大官方内容抓取范围
 official-financial-charts.mjs[ID6S]: F:把上游 Chartist 财务脚本转成无脚本的 SVG 图表与数据表 | R:code:scripts/sync-official.mjs | A:archiveFinancialCharts,parseChart,lineChart,dataTable | S:解析失败的图表会终止官方内容同步；视觉图默认隐藏并向屏幕阅读器提供数据表
@@ -171,3 +171,8 @@ index.astro[EU6T]: F:渲染英文 Zig 性能跟踪查看器 | R:code:src/compone
 
 ===/<repository>/src/styles/===
 global.css[CU7L]: F:定义全站主题变量、排版工具类、响应式断点以及官方文章和版本菜单样式 | R:code:src/layouts/SiteLayout.astro,code:src/pages/[...official].astro,code:src/components/UpstreamViewer.astro | A:@theme,official-article,article-outline,reference-version-picker,tablet,mobile | S:主题选择器只在 html 带 data-js 时显示；文章目录在 63.999rem 以下折叠并恢复 details 展开控制
+
+===/<repository>/docs/agents/===
+domain.md[SG5T]: F:规定工程技能使用单一领域术语表和架构决策目录的方式 | R:code:AGENTS.md | A:GLOSSARY.md,docs/adr/ | S:术语和决策在讨论形成后记录。工单、方案和测试沿用已有术语；与现有决策冲突时指出冲突及重开理由
+issue-tracker.md[SW6T]: F:规定如何在仓库的 GitHub Issues 中跟踪规格、工单、阻塞依赖和 Wayfinding | R:code:AGENTS.md,code:docs/agents/triage-labels.md | A:gh issue,子工单,原生依赖,wayfinder:map | S:首次创建工单前核对目标仓库。优先用原生子工单与依赖，功能不可用时用正文回链和阻塞行。PR 不进入分流，所有阻塞项关闭后才开始
+triage-labels.md[SW5T]: F:将五种工单分流角色映射到同名 GitHub 标签并解释各自处理条件 | R:code:AGENTS.md,code:docs/agents/issue-tracker.md | A:needs-triage,needs-info,ready-for-agent,ready-for-human,wontfix | S:-
