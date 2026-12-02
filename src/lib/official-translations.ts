@@ -1,4 +1,6 @@
-import type { Locale } from "./locales";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { translatedLocales, type Locale } from "./locales";
 import { translateOfficialMarkup, translateOfficialString } from "./official-translation-markup";
 
 export interface TranslationFile {
@@ -6,12 +8,12 @@ export interface TranslationFile {
   pages: Record<string, string>;
 }
 
-const dictionaries = Object.values(
-  import.meta.glob<TranslationFile>("../content/official-translations/*.json", {
-    eager: true,
-    import: "default",
-  }),
-);
+const directory = process.env.ZIG_WEB_SNAPSHOT_TRANSLATIONS;
+const dictionaries: TranslationFile[] = directory
+  ? translatedLocales.map((locale) =>
+      JSON.parse(readFileSync(join(directory, `${locale}.json`), "utf8")),
+    )
+  : [];
 
 const authored = import.meta.glob<Record<string, string>>("../content/official-locales/*.json", {
   eager: true,

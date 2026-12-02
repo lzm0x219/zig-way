@@ -22,6 +22,8 @@ const llmsPages = [
 
 export default defineConfig({
   site,
+  publicDir: process.env.ZIG_WEB_SNAPSHOT_PUBLIC,
+  outDir: process.env.ZIG_WEB_SNAPSHOT_DIST,
   trailingSlash: "always",
   devToolbar: { enabled: false },
 

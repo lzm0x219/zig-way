@@ -5,13 +5,15 @@
   "description": "Independent multilingual community site for the Zig programming language",
   "type": "module",
   "scripts": {
-    "dev": "node scripts/sync-upstream-assets.mjs && node scripts/official-translation.mjs build && astro dev",
+    "dev": "node scripts/official-site.mjs dev",
     "check": "astro check",
-    "build": "node scripts/require-site-url.mjs && node scripts/sync-upstream-assets.mjs && node scripts/official-translation.mjs build && astro build",
+    "build": "node scripts/require-site-url.mjs && node scripts/official-site.mjs build",
     "verify:build": "node scripts/verify-build.mjs",
     "preview": "astro preview",
     "test:e2e": "playwright test",
-    "sync:upstream": "node scripts/sync-upstream-assets.mjs"
+    "test:content": "node --test scripts/tests/official-snapshot.test.mjs",
+    "content:fetch": "node scripts/fetch-official-content.mjs",
+    "content:publish": "node scripts/publish-official-content.mjs"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",

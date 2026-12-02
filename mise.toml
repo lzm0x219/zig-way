@@ -49,8 +49,12 @@ description = "Run browser regression tests"
 run = "pnpm test:e2e"
 
 [tasks."sync:official"]
-description = "Refresh the official Zig website articles and public data"
-run = ["node scripts/sync-official.mjs", "node scripts/official-translation.mjs build"]
+description = "Build a candidate Zig content snapshot"
+run = "node scripts/sync-official.mjs"
+
+[tasks."content:fetch"]
+description = "Fetch and verify the pinned official article archive"
+run = "node scripts/fetch-official-content.mjs"
 
 [tasks."i18n:official"]
 description = "Build, check editorial coverage, or export authored translations"

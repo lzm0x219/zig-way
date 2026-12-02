@@ -3,6 +3,7 @@ import SiteLayout from "../layouts/SiteLayout.astro";
 import { defaultLocale, type Locale } from "../lib/locales";
 import {
   officialPages,
+  readOfficialArticle,
   officialRepository,
   officialRevision,
   officialSourceLabels,
@@ -34,13 +35,9 @@ const english = variants.find((variant) => variant.locale === defaultLocale);
 const alternates = Object.fromEntries(
   variants.map((variant) => [variant.locale, variant.path]),
 ) as Partial<Record<Locale, string>>;
-const files = import.meta.glob<string>("../content/official/pages/*.html", {
-  query: "?raw",
-  import: "default",
+const sourceHtml = await readOfficialArticle(page.file).catch(() => {
+  throw new Error(`Missing article body for ${page.path}`);
 });
-const load = files[`../content/official/pages/${page.file}`];
-if (!load) throw new Error(`Missing article body for ${page.path}`);
-const sourceHtml = await load();
 const html = localizeOfficialArticle(
   page.englishReference ? sourceHtml : translatedOfficialMarkup(sourceHtml, locale),
   locale,
@@ -66,10 +63,13 @@ const referenceTitle = referenceVersion
   ? "Zig Language Reference"
   : page.title.replace(/\s*§\s*$/u, "");
 const article = referenceVersion ? buildReferenceArticle(html) : buildArticleOutline(html);
-const updated = lastModified(
-  `src/content/official/pages/${page.file}`,
-  ...(locale === defaultLocale ? [] : [`src/content/official-locales/${locale}.json`]),
-);
+const translationUpdated =
+  locale === defaultLocale
+    ? undefined
+    : lastModified(`src/content/official-locales/${locale}.json`);
+const sourceUpdated = new Date(page.updated);
+const updated =
+  translationUpdated && translationUpdated > sourceUpdated ? translationUpdated : sourceUpdated;
 ---
 
 <SiteLayout

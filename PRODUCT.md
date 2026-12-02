@@ -22,7 +22,7 @@ An independent editorial layer over official Zig content. It curates and localiz
 
 ## Operating Context
 
-The site is a statically generated multilingual publication. Official articles and version data are synchronized from upstream sources at build time; imports preserve source URLs and revisions. Translations are authored in this repository and reviewed through a feedback template or a configured feedback URL. Readers can switch languages while staying on the same page where a translation exists.
+The site is a statically generated multilingual publication. An explicit sync prepares a versioned snapshot of official articles, version data, and viewer assets with source URLs and revisions. Builds consume the pinned snapshot. Translations are authored in this repository and reviewed through a feedback template or a configured feedback URL. Readers can switch languages while staying on the same page where a translation exists.
 
 ## Capabilities and Constraints
 
@@ -31,7 +31,7 @@ The site is a statically generated multilingual publication. Official articles a
 - English is the default locale; localized homepages and learning pages are authored per locale.
 - Official content is synced from Zig sources; official localized page variants are not reused.
 - The site includes a learning guide, runnable Zig examples, version and documentation links, RSS feeds, sitemap output, light/dark/system themes, and responsive layouts.
-- Release information is fetched from the official Zig release index during development and build.
+- Release information comes from the pinned snapshot of the official Zig release index.
 
 ## Brand Commitments
 
@@ -41,8 +41,10 @@ The site is a statically generated multilingual publication. Official articles a
 
 ## Evidence on Hand
 
-- Official source snapshots and provenance metadata: `src/content/official/`.
-- Authored translations: `src/content/official-locales/`. `src/content/official-translations/` is generated from them at build time and is gitignored.
+- `content.lock.json` pins the article and asset archives published as release assets. The
+  article manifest and both archives are available locally under `.cache/official/`.
+- Authored translations are stored in `src/content/official-locales/`. The build derives its
+  translation index from the authored translations and the locked articles.
 - Zig examples: `examples/`.
 - Brand and artwork licensing details: `README.md`, `public/licenses/`.
 - Browser regression tests: `tests/`.

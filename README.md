@@ -28,6 +28,7 @@ Install the pinned toolchain with [mise](https://mise.jdx.dev), then start the l
 ```sh
 mise install
 pnpm install
+pnpm content:fetch
 mise run dev
 ```
 
@@ -42,12 +43,24 @@ pnpm verify:build
 - `mise run check` runs lint, formatting, Astro types, and Zig tests.
 - `mise run examples` compiles and runs the Zig examples.
 - `mise run test` runs browser tests and needs Google Chrome.
-- `mise run sync:official` refreshes official Zig content. `ZIG_WEB_OFFICIAL_CACHE` and
-  `ZIG_WEB_OFFICIAL_REVISION` can point it at an offline snapshot.
 - `TRANSLATION_FEEDBACK_URL` sets where readers send translation feedback.
 
-If the Zig release index cannot be fetched during a build, the site falls back to the committed
-`public/download/index.json` snapshot and prints a warning.
+## Updating Official Content
+
+`src/content/official/content.lock.json` pins the articles, release index, viewers, and embedded
+media as one snapshot. After `pnpm content:fetch`, development and full-site builds work offline.
+The command prints the readable articles directory under the gitignored `.cache/official/`.
+
+- `mise run sync:official` creates a candidate in `output/` while the active snapshot stays available.
+- `pnpm content:publish --check <candidate>` builds it and checks translations, links, and local media.
+- `pnpm content:publish <candidate>` validates and uploads the archives, verifies their remote
+  SHA-256 digests, and then updates the local lock. The command stops if another publisher changes
+  the active snapshot. Keep existing release assets for older checkouts.
+- To install a candidate from local archives, run
+  `ZIG_WEB_CONTENT_LOCK=<candidate>/content.lock.json pnpm content:fetch --local`.
+
+If a forcibly stopped publish leaves `src/content/official/content.lock.json.activating/`, confirm
+no publisher is running before removing the empty directory with `rmdir`.
 
 ---
 

@@ -42,6 +42,20 @@ jobs:
       - name: Check lint, formatting and types
         run: mise run check
 
+      - name: Test snapshot recovery and publication
+        run: pnpm test:content
+
+      - name: Cache official snapshot archives
+        uses: actions/cache@v6
+        with:
+          path: .cache/official/archives
+          key: ${{ runner.os }}-snapshot-${{ hashFiles('src/content/official/content.lock.json') }}
+
+      - name: Check editorial translations
+        run: |
+          pnpm content:fetch
+          node scripts/official-translation.mjs check
+
   examples:
     name: Zig and C examples
     runs-on: ubuntu-latest
@@ -84,11 +98,14 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Cache upstream assets
+      - name: Cache official snapshot archives
         uses: actions/cache@v6
         with:
-          path: public/upstream
-          key: ${{ runner.os }}-upstream-${{ hashFiles('src/content/official/manifest.json', 'scripts/sync-upstream-assets.mjs', 'scripts/upstream/*.css') }}
+          path: .cache/official/archives
+          key: ${{ runner.os }}-snapshot-${{ hashFiles('src/content/official/content.lock.json') }}
+
+      - name: Fetch official snapshot
+        run: pnpm content:fetch
 
       - name: Run browser tests
         run: mise run test
@@ -120,11 +137,14 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Cache upstream assets
+      - name: Cache official snapshot archives
         uses: actions/cache@v6
         with:
-          path: public/upstream
-          key: ${{ runner.os }}-upstream-${{ hashFiles('src/content/official/manifest.json', 'scripts/sync-upstream-assets.mjs', 'scripts/upstream/*.css') }}
+          path: .cache/official/archives
+          key: ${{ runner.os }}-snapshot-${{ hashFiles('src/content/official/content.lock.json') }}
+
+      - name: Fetch official snapshot
+        run: pnpm content:fetch
 
       - name: Build site
         run: mise run build

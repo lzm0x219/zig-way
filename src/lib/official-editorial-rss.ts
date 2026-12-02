@@ -1,10 +1,12 @@
 import rss from "@astrojs/rss";
 import type { APIContext } from "astro";
 import { XMLParser } from "fast-xml-parser";
+import { readFile } from "node:fs/promises";
 import { homeCopy } from "./home-copy";
 import { defaultLocale, type Locale } from "./locales";
 import { localOfficialUrl } from "./official-content";
 import { editorialFeedPath, type EditorialSection } from "./official-feed-paths";
+import { officialArticleFile } from "./official-snapshot";
 import { translatedOfficialText } from "./official-translations";
 import { pagePath } from "./site-paths";
 
@@ -27,11 +29,6 @@ const parser = new XMLParser({
   processEntities: { maxEntitySize: 100, maxTotalExpansions: 1000 },
 });
 const sourceFeeds = new Map<EditorialSection, Promise<SourceItem[]>>();
-const feedSources = import.meta.glob<string>("../content/official/feeds/**/index.xml", {
-  eager: true,
-  import: "default",
-  query: "?raw",
-});
 
 const xmlEntities: Record<string, string> = { amp: "&", apos: "'", gt: ">", lt: "<", quot: '"' };
 
@@ -46,9 +43,8 @@ function escapeXml(value: string) {
 function readFeed(section: EditorialSection) {
   const existing = sourceFeeds.get(section);
   if (existing) return existing;
-  const source = feedSources[`../content/official/feeds${editorialFeedPath(section)}`];
-  const promise = Promise.resolve(source).then((xml) => {
-    if (xml === undefined) throw new Error(`Missing official feed: ${section}`);
+  const source = officialArticleFile("feeds", editorialFeedPath(section));
+  const promise = readFile(source, "utf8").then((xml) => {
     const items: unknown = parser.parse(xml).rss?.channel?.item;
     if (
       !Array.isArray(items) ||

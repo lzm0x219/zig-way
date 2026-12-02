@@ -1,13 +1,23 @@
 import { createHash } from "node:crypto";
-import { mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { setGlobalProxyFromEnv } from "node:http";
 import { dirname, join, resolve } from "node:path";
 import { defaultTreeAdapter, parse, parseFragment, serialize } from "parse5";
+import { markupIds } from "../src/lib/official-markup.mjs";
 import { archiveFinancialCharts } from "./official-financial-charts.mjs";
+import {
+  packCandidate,
+  pageFileName,
+  prepareArticles,
+  readJson,
+  root,
+} from "./official-content-store.mjs";
+import { snapshotMedia } from "./official-media.mjs";
+import { syncUpstreamAssets } from "./sync-upstream-assets.mjs";
 
 const origin = "https://ziglang.org";
 const repository = "https://codeberg.org/ziglang/ziglang.org";
 const api = "https://codeberg.org/api/v1/repos/ziglang/ziglang.org";
-const destination = resolve("src/content/official");
 const cacheDirectory = process.env.ZIG_WEB_OFFICIAL_CACHE;
 const cachedRevision = process.env.ZIG_WEB_OFFICIAL_REVISION;
 const supplementalPaths = JSON.parse(
@@ -41,6 +51,22 @@ const discarded = new Set([
   "button",
   "select",
 ]);
+const cosmeticAttributes = new Set([
+  "align",
+  "bgcolor",
+  "border",
+  "cellpadding",
+  "cellspacing",
+  "color",
+  "face",
+  "frameborder",
+  "marginheight",
+  "marginwidth",
+  "style",
+  "valign",
+]);
+const issues = [];
+const reportIssue = (path, kind, value) => issues.push({ path, kind, value });
 const attributes = new Set(
   "id title lang dir alt width height colspan rowspan scope headers abbr start reversed value datetime open controls muted loop playsinline loading decoding type sizes media aria-label aria-labelledby aria-describedby aria-hidden role".split(
     " ",
@@ -219,6 +245,7 @@ async function getJson(url) {
   return response.json();
 }
 
+if (!cacheDirectory) setGlobalProxyFromEnv();
 const revision = cacheDirectory
   ? cachedRevision
   : (await getJson(`${api}/branches/main`)).commit.id;
@@ -288,6 +315,11 @@ function parsePage(path, html, url) {
 
 const pages = new Map();
 const unavailable = [];
+const previousDirectory = await prepareArticles().catch(() => undefined);
+const previousManifest = previousDirectory
+  ? await readJson(join(previousDirectory, "manifest.json"))
+  : { pages: [] };
+const previousPages = new Map(previousManifest.pages.map((page) => [page.path, page]));
 const sources = [...inventory];
 for (let offset = 0; offset < sources.length; offset += 14) {
   const batch = await Promise.all(
@@ -354,6 +386,7 @@ function cleanChildren(parent, base, heading) {
       clean.push(node);
       continue;
     }
+    if (node.nodeName === "#comment") continue;
     if (node.tagName === "script") {
       const recording = /^https:\/\/asciinema\.org\/a\/([A-Za-z0-9]+)\.js$/.exec(
         attr(node, "src") ?? "",
@@ -380,6 +413,7 @@ function cleanChildren(parent, base, heading) {
     if (node.tagName === "main") node.tagName = node.nodeName = "section";
     if (node.tagName === "h1" && node !== heading) node.tagName = node.nodeName = "h2";
     if (!tags.has(node.tagName)) {
+      reportIssue(base, "unknown-tag", node.tagName);
       clean.push(...(node.childNodes ?? []));
       continue;
     }
@@ -403,6 +437,11 @@ function cleanChildren(parent, base, heading) {
         });
         return entries.length ? [{ name, value: entries.join(", ") }] : [];
       }
+      const changesDefaultBehavior =
+        (node.tagName === "a" && (name === "rel" || name === "target")) ||
+        (node.tagName === "video" && name === "autoplay");
+      if (!changesDefaultBehavior && !cosmeticAttributes.has(name) && !name.startsWith("data-"))
+        reportIssue(base, "dropped-attribute", `${node.tagName}[${name}]`);
       return [];
     });
     if (node.tagName === "table") {
@@ -420,6 +459,7 @@ function cleanChildren(parent, base, heading) {
 
 const metadata = [];
 const bodies = new Map();
+const anchors = {};
 for (const { path, locale, source, article } of pages.values()) {
   const charts = path.match(/^\/news\/\d{4}-financials\/$/)
     ? archiveFinancialCharts(collectChartScripts(article.body))
@@ -444,12 +484,17 @@ for (const { path, locale, source, article } of pages.values()) {
   }
   const html = serialize(article.body).trim();
   const pageRevision = hash(html);
-  const file = hash(path + pageRevision).slice(0, 20) + ".html";
+  const localPath = routes[path];
+  const file = pageFileName(localPath);
   const group = path.replace(/^\/[a-z]{2}-[A-Z]{2}\//, "/");
   if (!html) throw new Error(`Empty article: ${path}`);
-  bodies.set(file, html + "\n");
+  if (bodies.has(file)) throw new Error(`Duplicate official article filename: ${file}`);
+  bodies.set(file, html);
+  const ids = [...markupIds(parseFragment(html))];
+  if (ids.length) anchors[localPath] = ids;
+  const previous = previousPages.get(localPath);
   metadata.push({
-    path: routes[path],
+    path: localPath,
     upstreamPath: path,
     url: article.url,
     group,
@@ -459,54 +504,68 @@ for (const { path, locale, source, article } of pages.values()) {
     description: article.description,
     hasHeading: Boolean(article.heading),
     revision: pageRevision,
+    updated:
+      previous?.revision === pageRevision && previous.updated
+        ? previous.updated
+        : new Date().toISOString(),
     file,
   });
 }
 if (new Set(metadata.map((row) => row.path)).size !== metadata.length)
   throw new Error("Duplicate local page paths.");
 metadata.sort((a, b) => a.path.localeCompare(b.path, "en"));
-const manifest =
-  JSON.stringify(
-    { revision, repository, pages: metadata, resourcePaths, standardLibraries },
-    null,
-    2,
-  ) + "\n";
 
-async function replaceFile(path, data) {
-  const previous = await readFile(path).catch((error) => {
-    if (error.code !== "ENOENT") throw error;
-  });
-  const buffer = Buffer.from(data);
-  if (previous?.equals(buffer)) return;
-  await writeFile(path + ".next", buffer);
-  await rename(path + ".next", path);
+const nextPaths = new Set(metadata.map(({ path }) => path));
+const removedPages = previousManifest.pages.filter(({ path }) => !nextPaths.has(path));
+if (removedPages.length) {
+  throw new Error(
+    `Previously published routes are missing: ${removedPages.map(({ path }) => path).join(", ")}`,
+  );
+}
+const previousAnchors = previousDirectory
+  ? await readJson(join(previousDirectory, "anchors.json"))
+  : {};
+for (const page of metadata) {
+  const current = new Set(anchors[page.path] ?? []);
+  for (const id of previousAnchors[page.path] ?? []) {
+    if (!current.has(id)) reportIssue(page.path, "removed-anchor", id);
+  }
+}
+const output = resolve(root, "output");
+await mkdir(output, { recursive: true });
+const candidate = await mkdtemp(join(output, "official-snapshot-"));
+if (issues.length) {
+  const report = join(candidate, "official-sync-issues.json");
+  await writeFile(report, JSON.stringify(issues, null, 2) + "\n");
+  console.warn(`${issues.length} extractor warnings: ${report}`);
+  if (process.argv.includes("--strict"))
+    throw new Error(`Strict sync failed with ${issues.length} extractor warnings.`);
 }
 
-const lock = resolve("output", "official-sync.lock");
-await mkdir(dirname(lock), { recursive: true });
-await mkdir(lock);
+const articles = join(candidate, "articles");
+const assets = join(candidate, "assets");
 try {
-  const bodyDirectory = join(destination, "pages");
-  await mkdir(bodyDirectory, { recursive: true });
-  for (const [file, data] of bodies) {
-    await replaceFile(join(bodyDirectory, file), data);
+  for (const [file, html] of bodies) {
+    const path = join(articles, "pages", file);
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(path, html);
   }
   for (const { path, data } of resources) {
-    const output = feedPaths.includes(path)
-      ? join(destination, "feeds", path.slice(1))
-      : resolve("public", path.slice(1));
-    await mkdir(dirname(output), { recursive: true });
-    await replaceFile(output, data);
+    const file = join(articles, feedPaths.includes(path) ? "feeds" : "public", path.slice(1));
+    await mkdir(dirname(file), { recursive: true });
+    await writeFile(file, data);
   }
-  await replaceFile(join(destination, "manifest.json"), manifest);
-  for (const file of await readdir(bodyDirectory)) {
-    if (/^[0-9a-f]{20}\.html(?:\.next)?$/.test(file) && !bodies.has(file)) {
-      await rm(join(bodyDirectory, file));
-    }
-  }
+  const manifest = { revision, repository, pages: metadata, resourcePaths, standardLibraries };
+  const media = await snapshotMedia(candidate, manifest);
+  await syncUpstreamAssets(standardLibraries, join(assets, "public", "upstream"));
+  await writeFile(
+    join(articles, "manifest.json"),
+    JSON.stringify({ ...manifest, media }, null, 2) + "\n",
+  );
+  await writeFile(join(articles, "anchors.json"), JSON.stringify(anchors) + "\n");
+  await packCandidate(candidate, revision);
 } finally {
-  await rm(lock, { force: true, recursive: true });
+  await Promise.all([articles, assets].map((path) => rm(path, { recursive: true, force: true })));
 }
-console.log(
-  `Imported ${metadata.length} official pages and ${resources.length} data files. Source revision ${revision}.`,
-);
+console.log(`Prepared ${metadata.length} pages in ${candidate}`);
+console.log(`Validate with pnpm content:publish --check "${candidate}"`);

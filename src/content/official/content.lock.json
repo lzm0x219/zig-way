@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "sourceRevision": "2c3df3e8afd378a5d51011dfcc05b655e31fd1fd",
+  "repository": "lzm0x219/zig-web",
+  "release": "official-content-2c3df3e8af",
+  "articles": {
+    "sha256": "7b677502061f98fbb2912cb3c0cd4d9f1ee6409a4981df1b075ec3b4ce983135",
+    "bytes": 4374792,
+    "indexSha256": "360b94423298e56aef454d38189065dcf58ecf624e345e982072677fdea3c7b3"
+  },
+  "assets": {
+    "sha256": "0e0cf1a5b7dbec47181d77a9e1513337784cadd9f0a0c10f2d58cbd02f8d258b",
+    "bytes": 85729795,
+    "indexSha256": "9a413c753e10474bf18a0cd6f9d15ebc7481b7e38779e5875acdb4394d015beb"
+  }
+}

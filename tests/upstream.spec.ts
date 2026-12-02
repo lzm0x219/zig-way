@@ -83,6 +83,26 @@ test("the upstream viewer follows the site theme", async ({ page }) => {
   await expect(viewer.locator("html")).toHaveAttribute("data-site-theme", "dark");
 });
 
+test("localized articles preserve chapter links and load media from the snapshot", async ({
+  page,
+}) => {
+  await page.route("**/*", (route) =>
+    new URL(route.request().url()).hostname === "127.0.0.1" ? route.continue() : route.abort(),
+  );
+  await page.goto("/zh-CN/devlog/2024/");
+  const image = page.locator('[data-article-body] img[src^="/upstream/media/"]').first();
+  await image.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() => image.evaluate((node: HTMLImageElement) => node.naturalWidth))
+    .toBeGreaterThan(0);
+  const link = page.locator(
+    '[data-article-body] a[href="/zh-CN/documentation/master/#Result-Types"]',
+  );
+  await expect(link.first()).toBeVisible();
+  await link.first().click();
+  await expect(page.locator('[id="Result-Types"]')).toBeVisible();
+});
+
 test("upstream assets contain no official URLs", async () => {
   const entries = await readdir("dist/upstream", { recursive: true, withFileTypes: true });
   const references: string[] = [];

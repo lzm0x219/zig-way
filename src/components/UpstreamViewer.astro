@@ -95,7 +95,7 @@ const alternates = Object.fromEntries(
       <iframe
         data-upstream-viewer
         class="block h-[max(32rem,calc(100dvh-13rem))] w-full border-0"
-        src={url}
+        src={import.meta.env.DEV ? `${url}index.html` : url}
         {title}
         lang="en"
         sandbox="allow-scripts allow-same-origin allow-forms allow-popups"

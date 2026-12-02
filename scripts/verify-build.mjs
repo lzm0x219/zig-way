@@ -1,8 +1,11 @@
 import { readFile, readdir } from "node:fs/promises";
-import { basename, extname, join, resolve } from "node:path";
+import { basename, extname, join, relative, resolve } from "node:path";
+import { checkOfficialSite } from "./verify-official-site.mjs";
 import { readSiteOrigin } from "./site-url.mjs";
 
-const dist = resolve(import.meta.dirname, "..", "dist");
+const dist = resolve(
+  process.env.ZIG_WEB_SNAPSHOT_DIST ?? resolve(import.meta.dirname, "..", "dist"),
+);
 const feedNames = new Set(["index.xml", "rss.xml"]);
 const textExtensions = new Set([".html", ".md", ".txt", ".xml"]);
 const maxPrinted = 10;
@@ -88,7 +91,10 @@ async function checkLocalhost(names) {
 }
 
 async function verifyBuild(origin) {
-  const names = await readdir(dist, { recursive: true }).catch(() => []);
+  const entries = await readdir(dist, { recursive: true, withFileTypes: true }).catch(() => []);
+  const names = entries
+    .filter((entry) => entry.isFile())
+    .map((entry) => relative(dist, join(entry.parentPath, entry.name)));
   const groups = [
     await checkCanonical(origin),
     await checkAlternates(origin),
@@ -96,6 +102,7 @@ async function verifyBuild(origin) {
     await checkSitemaps(origin, names),
     await checkLlms(names),
     await checkLocalhost(names),
+    await checkOfficialSite(dist, names, origin),
   ];
   const failures = groups.flat();
 

@@ -1,23 +1,14 @@
-import { createReadStream, createWriteStream } from "node:fs";
-import { mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
-import { dirname, join, resolve } from "node:path";
-import { Readable } from "node:stream";
-import { pipeline } from "node:stream/promises";
-import { createGzip } from "node:zlib";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { gzipSync } from "node:zlib";
+import { downloadOfficialFile, mapDownloads } from "./official-download.mjs";
 
-const root = resolve(import.meta.dirname, "..");
-const output = join(root, "public", "upstream");
-const manifest = JSON.parse(
-  await readFile(join(root, "src", "content", "official", "manifest.json"), "utf8"),
-);
-const force = process.argv.includes("--force");
-const headers = { "user-agent": "Zig Web upstream asset sync" };
 const standardLibraryViewerCss = await readFile(
-  join(root, "scripts", "upstream", "std-viewer.css"),
+  new URL("./upstream/std-viewer.css", import.meta.url),
   "utf8",
 );
 const performanceViewerCss = await readFile(
-  join(root, "scripts", "upstream", "perf-viewer.css"),
+  new URL("./upstream/perf-viewer.css", import.meta.url),
   "utf8",
 );
 const standardLibraryCssHref = "/upstream/std/viewer.css";
@@ -47,122 +38,25 @@ const themeScript = `<script data-zig-web-theme>
 })();
 </script>`;
 
-const exists = async (path) => {
-  try {
-    return (await stat(path)).isFile();
-  } catch {
-    return false;
-  }
-};
-
-function createLimiter(concurrency) {
-  let active = 0;
-  let failure;
-  const waiting = [];
-  const release = () => {
-    const next = waiting.shift();
-    if (next) next();
-    else active--;
-  };
-  return async (task) => {
-    if (active < concurrency) active++;
-    else await new Promise((resolve) => waiting.push(resolve));
-    try {
-      if (failure) throw failure;
-      return await task();
-    } catch (error) {
-      failure ??= error;
-      throw error;
-    } finally {
-      release();
-    }
-  };
-}
-
-const limitHttp = createLimiter(8);
-
-const requestTimeout = 45_000;
-const refreshInterval = 24 * 60 * 60 * 1000;
-
-const retryDelay = (attempt) => new Promise((resolve) => setTimeout(resolve, 400 * 2 ** attempt));
-
-async function request(url, extraHeaders = {}) {
-  let lastError;
-  for (let attempt = 0; attempt < 3; attempt++) {
-    try {
-      const response = await fetch(url, {
-        headers: { ...headers, ...extraHeaders },
-        signal: AbortSignal.timeout(requestTimeout),
-      });
-      if (response.status === 404) return undefined;
-      if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
-      return response;
-    } catch (error) {
-      lastError = error;
-      if (attempt < 2) await retryDelay(attempt);
-    }
-  }
-  throw new Error(`${url}: ${lastError?.message ?? lastError}`, { cause: lastError });
-}
-
-async function requestText(url) {
-  return limitHttp(async () => {
-    const response = await request(url);
-    return response?.text();
-  });
-}
-
 async function download(url, destination) {
-  return limitHttp(async () => {
-    await mkdir(dirname(destination), { recursive: true });
-    const temporary = `${destination}.part`;
-    const fresh = await stat(destination)
-      .then(({ mtimeMs }) => Date.now() - mtimeMs < refreshInterval)
-      .catch(() => false);
-    if (fresh && !force) {
-      await rm(temporary, { force: true });
-      return true;
-    }
-    const existing = await stat(temporary)
-      .then(({ size }) => size)
-      .catch(() => 0);
-    try {
-      const response = await request(url, existing > 0 ? { range: `bytes=${existing}-` } : {});
-      if (!response) return false;
-      if (response.status === 416) {
-        await rm(temporary, { force: true });
-        throw new Error(`${url}: resumable download is stale`);
-      }
-      const resume = existing > 0 && response.status === 206;
-      await pipeline(
-        Readable.fromWeb(response.body),
-        createWriteStream(temporary, { flags: resume ? "a" : "w" }),
-      );
-      await rm(destination, { force: true });
-      await rename(temporary, destination);
-      return true;
-    } catch (error) {
-      const kept = await stat(destination)
-        .then(() => true)
-        .catch(() => false);
-      if (!kept) throw error;
-      console.warn(`Keeping existing ${destination} after download failure: ${error.message}`);
-      return true;
-    }
-  });
+  const data = await downloadOfficialFile(url);
+  if (!data.length) throw new Error(`Empty official viewer asset: ${url}`);
+  await mkdir(dirname(destination), { recursive: true });
+  await writeFile(destination, data);
+  return data;
 }
 
 async function gzipLocal(source, destination) {
-  await mkdir(dirname(destination), { recursive: true });
-  const temporary = `${destination}.part`;
-  await pipeline(createReadStream(source), createGzip({ level: 9 }), createWriteStream(temporary));
-  await rm(destination, { force: true });
-  await rename(temporary, destination);
+  const compressed = gzipSync(await readFile(source), { level: 9 });
+  compressed[9] = 255;
+  await writeFile(destination, compressed);
 }
 
 function localAssets(html) {
   const assets = new Set();
-  for (const match of html.matchAll(/(?:src|href)=["']?([^"'\s>]+)/g)) {
+  for (const match of html.matchAll(
+    /<(?:script|link|img)\b[^>]*?\s(?:src|href)=["']?([^"'\s>]+)/gi,
+  )) {
     const value = match[1];
     if (
       value.startsWith("data:") ||
@@ -203,22 +97,6 @@ function injectStandardLibraryViewer(html) {
   return next;
 }
 
-async function refreshStandardLibraryViewer(directory) {
-  const page = join(directory, "index.html");
-  if (!(await exists(page))) return;
-
-  const html = await readFile(page, "utf8");
-  const updated = injectStandardLibraryViewer(html);
-  if (updated !== html) await writeFile(page, updated);
-
-  const main = join(directory, "main.js");
-  if (!(await exists(main))) return;
-
-  const script = await readFile(main, "utf8");
-  const patched = patchSourceArchiveOrder(script);
-  if (patched !== script) await writeFile(main, patched);
-}
-
 function dataBoot(scripts) {
   return `const scripts = ${JSON.stringify(scripts)};
 const load = (source) =>
@@ -251,48 +129,29 @@ const load = (source) =>
 `;
 }
 
-async function syncStandardLibrary(library) {
+async function syncStandardLibrary(library, output) {
+  if (!/^(?:master|\d+\.\d+\.\d+)$/.test(library.version))
+    throw new Error(`Invalid Zig standard-library version: ${library.version}`);
   const directory = join(output, "std", library.version);
-  const marker = join(directory, ".complete");
-  if (!force && library.version !== "master" && (await exists(marker))) {
-    await refreshStandardLibraryViewer(directory);
-    return;
-  }
-
   await mkdir(directory, { recursive: true });
-  let html;
-  try {
-    html = await requestText(library.url);
-  } catch (error) {
-    if (await exists(join(directory, "index.html"))) {
-      console.warn(
-        `Keeping existing standard library ${library.version} after sync failure: ${error.message}`,
-      );
-      await refreshStandardLibraryViewer(directory);
-      return;
-    }
-    throw error;
-  }
-  if (html === undefined) throw new Error(`${library.url}: page not found`);
+  let html = (await downloadOfficialFile(library.url)).toString("utf8");
+  if (!/<\/head>/i.test(html)) throw new Error(`Invalid standard library page: ${library.url}`);
   const assets = localAssets(html);
-  for (const asset of ["main.wasm", "sources.tar", "data.js"]) assets.add(asset);
-
-  const downloads = new Map();
   for (const asset of assets) {
-    if (asset.includes("..") || asset.startsWith("//")) continue;
-    downloads.set(join(directory, asset), new URL(asset, library.url).href);
+    if (asset.includes("..") || asset.includes("\\") || asset.startsWith("//"))
+      throw new Error(`Unexpected viewer asset: ${asset}`);
+    await download(new URL(asset, library.url), join(directory, asset));
   }
-  try {
-    await Promise.all([...downloads].map(([destination, url]) => download(url, destination)));
-  } catch (error) {
-    if (await exists(join(directory, "index.html"))) {
-      console.warn(
-        `Keeping existing standard library ${library.version} after asset failure: ${error.message}`,
-      );
-      await refreshStandardLibraryViewer(directory);
-      return;
+  if (assets.has("main.js")) {
+    const main = join(directory, "main.js");
+    const script = await readFile(main, "utf8");
+    for (const asset of ["main.wasm", "sources.tar", "data.js"]) {
+      if (script.includes(asset) && !assets.has(asset)) {
+        await download(new URL(asset, library.url), join(directory, asset));
+        assets.add(asset);
+      }
     }
-    throw error;
+    await writeFile(main, patchSourceArchiveOrder(script));
   }
 
   const dataScripts = [...html.matchAll(/<script[^>]*\bsrc=["']?data\.js["']?[^>]*><\/script>/g)];
@@ -300,7 +159,7 @@ async function syncStandardLibrary(library) {
     .map((match) => match[1])
     .filter((source) => source !== "data.js");
 
-  if (dataScripts.length && (await exists(join(directory, "data.js")))) {
+  if (dataScripts.length && assets.has("data.js")) {
     await gzipLocal(join(directory, "data.js"), join(directory, "data.js.gz"));
     await rm(join(directory, "data.js"), { force: true });
     await writeFile(join(directory, "boot.js"), dataBoot(scripts));
@@ -308,7 +167,7 @@ async function syncStandardLibrary(library) {
     html = html.replace("</body>", `${loadScript("boot.js")}\n  </body>`);
   }
 
-  if (await exists(join(directory, "sources.tar"))) {
+  if (assets.has("sources.tar")) {
     await gzipLocal(join(directory, "sources.tar"), join(directory, "sources.tar.gz"));
     await rm(join(directory, "sources.tar"), { force: true });
     html = html.replace(
@@ -317,16 +176,8 @@ async function syncStandardLibrary(library) {
     );
   }
 
-  const main = join(directory, "main.js");
-  if (await exists(main)) {
-    const script = await readFile(main, "utf8");
-    const patched = patchSourceArchiveOrder(script);
-    if (patched !== script) await writeFile(main, patched);
-  }
-
   html = html.replaceAll('href="https://ziglang.org/learn/"', 'href="/learn/"');
   await writeFile(join(directory, "index.html"), injectStandardLibraryViewer(html));
-  await writeFile(marker, `${library.url}\n${new Date().toISOString()}\n`);
 }
 
 function perfDocument(html) {
@@ -352,44 +203,21 @@ ${performanceViewerCss}
 `;
 }
 
-async function syncPerformance() {
+async function syncPerformance(output) {
   const directory = join(output, "perf");
   await mkdir(directory, { recursive: true });
   const pageUrl = "https://ziglang.org/perf/";
-  let html;
-  try {
-    html = await requestText(pageUrl);
-  } catch (error) {
-    if (await exists(join(directory, "index.html"))) {
-      console.warn(`Keeping existing performance snapshot after sync failure: ${error.message}`);
-      return;
-    }
-    throw error;
-  }
-  if (html === undefined) throw new Error(`${pageUrl}: page not found`);
-  try {
-    await Promise.all(
-      ["perf.js", "d3-7.1.1.min.js", "benchmarks.json", "records.csv"].map((asset) =>
-        download(new URL(asset, pageUrl).href, join(directory, asset)),
-      ),
-    );
-  } catch (error) {
-    if (await exists(join(directory, "index.html"))) {
-      console.warn(`Keeping existing performance snapshot after asset failure: ${error.message}`);
-      return;
-    }
-    throw error;
+  const html = (await downloadOfficialFile(pageUrl)).toString("utf8");
+  if (!html.includes("perf.js")) throw new Error("Invalid Zig performance viewer.");
+  for (const asset of ["perf.js", "d3-7.1.1.min.js", "benchmarks.json", "records.csv"]) {
+    await download(new URL(asset, pageUrl), join(directory, asset));
   }
   await writeFile(join(directory, "index.html"), perfDocument(html));
 }
 
-await mkdir(join(output, "std"), { recursive: true });
-await writeFile(join(output, "std", "viewer.css"), standardLibraryViewerCss);
-
-await Promise.all([
-  ...manifest.standardLibraries.map(async (library) => {
-    await syncStandardLibrary(library);
-    console.log(`Standard library ${library.version}… done`);
-  }),
-  syncPerformance().then(() => console.log("Performance data… done")),
-]);
+export async function syncUpstreamAssets(standardLibraries, output) {
+  await mkdir(join(output, "std"), { recursive: true });
+  await writeFile(join(output, "std", "viewer.css"), standardLibraryViewerCss);
+  await mapDownloads(standardLibraries, (library) => syncStandardLibrary(library, output));
+  await syncPerformance(output);
+}

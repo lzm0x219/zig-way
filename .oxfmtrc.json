@@ -2,6 +2,7 @@
   "astro": true,
   "sortPackageJson": false,
   "ignorePatterns": [
+    ".aoci/",
     ".agents/",
     "pnpm-lock.yaml",
     "public/",

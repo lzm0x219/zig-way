@@ -1,9 +1,11 @@
 /.astro/
+/.cache/
 /dist/
 /node_modules/
 /output/
 /public/upstream/
 /src/content/official-translations/
+/src/content/official/content.lock.json.activating/
 /playwright-report/
 /test-results/
 .DS_Store

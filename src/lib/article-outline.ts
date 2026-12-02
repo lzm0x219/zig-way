@@ -1,4 +1,4 @@
-import { parseFragment, serialize } from "parse5";
+import { defaultTreeAdapter, parseFragment, serialize } from "parse5";
 import type { DefaultTreeAdapterTypes } from "parse5";
 
 export interface ArticleHeading {
@@ -162,9 +162,11 @@ export function buildReferenceArticle(html: string) {
 
   if (!contents) return buildArticleOutline(html);
 
-  contents.childNodes = contents.childNodes.filter(
-    (node) => !("tagName" in node && node.tagName === "h1"),
-  );
+  contents.childNodes = contents.childNodes.flatMap((node) => {
+    if (!("tagName" in node) || node.tagName !== "h1") return [node];
+    const anchor = node.attrs.find(({ name }) => name === "id");
+    return anchor ? [defaultTreeAdapter.createElement("span", node.namespaceURI, [anchor])] : [];
+  });
   unwrapTocLinks(contents);
 
   const content = {

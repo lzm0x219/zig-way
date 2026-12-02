@@ -24,6 +24,7 @@ Zig 的官方资料专业性强，而且以英文为主。zig-web 是一个独�
 ```sh
 mise install
 pnpm install
+pnpm content:fetch
 mise run dev
 ```
 
@@ -38,12 +39,24 @@ pnpm verify:build
 - `mise run check`：检查 lint、格式、Astro 类型和 Zig 测试。
 - `mise run examples`：编译并运行 Zig 示例。
 - `mise run test`：运行浏览器测试，需要安装 Google Chrome。
-- `mise run sync:official`：更新 Zig 官方内容，可用 `ZIG_WEB_OFFICIAL_CACHE` 和
-  `ZIG_WEB_OFFICIAL_REVISION` 指向离线快照。
 - `TRANSLATION_FEEDBACK_URL`：设置读者提交翻译反馈的地址。
 
-构建时若无法获取 Zig 发行版索引，站点会改用仓库中已提交的 `public/download/index.json`，
-并输出警告。
+## 更新官方内容
+
+正文、发行索引、标准库查看器、性能页和文章内媒体都由同一份
+`src/content/official/content.lock.json` 锁定。运行 `pnpm content:fetch` 后，可离线开发或构建，
+也可以直接打开命令打印的正文目录。归档和解包内容保存在被 Git 忽略的 `.cache/official/`。
+
+- `mise run sync:official` 在 `output/` 生成候选目录。当前版本继续可用。
+- `pnpm content:publish --check <候选目录>` 构建候选站点，检查译文、章节链接和本地媒体。
+- `pnpm content:publish <候选目录>` 校验并上传归档，确认远端 SHA-256 后更新本地锁文件。
+  发布期间若其他进程已经切换版本，本次发布会退出。保留 GitHub Release 上已有的归档，
+  历史检出仍会请求自己的版本。
+- 已有候选目录及其归档时，可用
+  `ZIG_WEB_CONTENT_LOCK=<候选目录>/content.lock.json pnpm content:fetch --local` 离线装入缓存。
+
+如果强制终止进程后留下 `src/content/official/content.lock.json.activating/`，确认没有其他进程正在发布，
+再用 `rmdir` 移除这个空目录。
 
 ---
 

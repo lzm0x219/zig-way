@@ -1,29 +1,46 @@
-import manifest from "../content/official/manifest.json";
+import { readFileSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { parseFragment, serialize } from "parse5";
+import type { DefaultTreeAdapterTypes } from "parse5";
 import { defaultLocale, locales, type Locale } from "./locales";
 import { editorialFeedPaths } from "./official-feed-paths";
+import { mapEmbeddedMedia } from "./official-markup.mjs";
 import { isTechnicalArchive } from "./official-page-scope";
+import { officialArticleFile } from "./official-snapshot";
 import { officialTranslationLocales, translatedOfficialText } from "./official-translations";
 
-type OfficialPage = (typeof manifest.pages)[number] & {
+interface OfficialPage {
+  path: string;
+  upstreamPath: string;
+  url: string;
+  group: string;
   locale: Locale;
+  title: string;
+  description: string;
+  hasHeading: boolean;
+  revision: string;
+  updated: string;
+  file: string;
   englishReference?: true;
-};
+}
 
-const sourcePages = manifest.pages.filter(
-  ({ locale }) => locale === defaultLocale,
-) as OfficialPage[];
-const pageMarkup = import.meta.glob<string>("../content/official/pages/*.html", {
-  eager: true,
-  import: "default",
-  query: "?raw",
-});
-const pageAnchors = new Map(
-  sourcePages.map((page) => {
-    const markup = pageMarkup[`../content/official/pages/${page.file}`] ?? "";
-    const anchors = new Set([...markup.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]));
-    return [page.path, anchors];
-  }),
+interface OfficialManifest {
+  repository: string;
+  revision: string;
+  pages: OfficialPage[];
+  standardLibraries: { version: string; path: string; url: string }[];
+  resourcePaths: string[];
+  media: Record<string, string>;
+}
+
+const manifest: OfficialManifest = JSON.parse(
+  readFileSync(officialArticleFile("manifest.json"), "utf8"),
 );
+const sourcePages = manifest.pages.filter(({ locale }) => locale === defaultLocale);
+
+export function readOfficialArticle(file: string) {
+  return readFile(officialArticleFile("pages", file), "utf8");
+}
 export const officialPages: OfficialPage[] = [
   ...sourcePages,
   ...sourcePages.flatMap((page): OfficialPage[] => {
@@ -112,13 +129,6 @@ export function localizeOfficialPath(href: string, locale: Locale) {
   if (!group) return href;
   const variant = officialVersions(group).find((page) => page.locale === locale);
   if (!variant) return href;
-  const requestedAnchor = decodeURIComponent(url.hash.slice(1));
-  if (requestedAnchor && !pageAnchors.get(variant.path)?.has(requestedAnchor)) {
-    const source = officialVersions(group).find((page) => page.locale === defaultLocale);
-    if (source && pageAnchors.get(source.path)?.has(requestedAnchor)) {
-      return source.path + url.search + url.hash;
-    }
-  }
   return variant.path + url.search + url.hash;
 }
 
@@ -151,7 +161,13 @@ export function localOfficialUrl(href: string, locale: Locale = defaultLocale) {
 }
 
 export function localizeOfficialArticle(html: string, locale: Locale) {
-  return html.replace(/ href="([^"]+)"/g, (match, href: string) => {
+  const fragment = parseFragment(html);
+  mapEmbeddedMedia(fragment, (url: string) => {
+    const local = manifest.media[url];
+    if (!local) throw new Error(`Embedded media missing from official snapshot: ${url}`);
+    return local;
+  });
+  const localize = (href: string) => {
     const url = URL.parse(href);
     let pathname: string;
     let suffix = "";
@@ -163,13 +179,22 @@ export function localizeOfficialArticle(html: string, locale: Locale) {
       pathname = parsed.pathname;
       suffix = parsed.search + parsed.hash;
     } else {
-      return match;
+      return href;
     }
     const local = officialPagePath(pathname);
-    if (!local) return match;
+    if (!local) return href;
     const destination = local + suffix;
-    return ` href="${locale === defaultLocale ? destination : localizeOfficialPath(destination, locale)}"`;
-  });
+    return locale === defaultLocale ? destination : localizeOfficialPath(destination, locale);
+  };
+  const visit = (node: DefaultTreeAdapterTypes.Node) => {
+    if ("attrs" in node) {
+      const href = node.attrs.find(({ name }) => name === "href");
+      if (href) href.value = localize(href.value);
+    }
+    if ("childNodes" in node) for (const child of node.childNodes) visit(child);
+  };
+  visit(fragment);
+  return serialize(fragment);
 }
 
 export const officialSourceLabels: Record<Locale, string> = {
