@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { constants } from "node:fs";
-import { cp, mkdir, mkdtemp, readdir, rm } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
   cacheDirectory,
@@ -8,11 +8,13 @@ import {
   readSnapshotLock,
   root,
 } from "./official-content-store.mjs";
+import { prefixRootUrls, readSiteBase } from "./site-base.mjs";
 
 const [command, ...args] = process.argv.slice(2);
 if (command !== "build" && command !== "dev") throw new Error("Choose build or dev.");
 const background =
   command === "dev" && args.some((arg) => arg === "--background" || arg === "--background=true");
+const siteBase = readSiteBase(process.env.SITE_BASE);
 
 function run(file, arguments_, env) {
   return new Promise((resolve, reject) => {
@@ -20,6 +22,21 @@ function run(file, arguments_, env) {
     child.on("error", reject);
     child.on("exit", (status) => resolve(status ?? 1));
   });
+}
+
+async function prefixPublicHtml(directory) {
+  if (siteBase === "/") return;
+  const entries = await readdir(directory, { recursive: true, withFileTypes: true });
+  await Promise.all(
+    entries
+      .filter((entry) => entry.isFile() && entry.name.endsWith(".html"))
+      .map(async (entry) => {
+        const file = join(entry.parentPath, entry.name);
+        const html = await readFile(file, "utf8");
+        const prefixed = prefixRootUrls(html, siteBase);
+        if (prefixed !== html) await writeFile(file, prefixed);
+      }),
+  );
 }
 
 const snapshot = await prepareSnapshot(await readSnapshotLock());
@@ -39,6 +56,7 @@ try {
     const files = join(directory, "public");
     await cp(files, publicDir, { recursive: true, mode: constants.COPYFILE_FICLONE });
   }
+  await prefixPublicHtml(publicDir);
   const env = {
     ...process.env,
     ASTRO_DEV_BACKGROUND: "0",

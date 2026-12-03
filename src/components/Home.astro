@@ -12,7 +12,7 @@ import {
   translationNeedsReview,
 } from "../lib/home-copy";
 import { defaultLocale, type Locale } from "../lib/locales";
-import { officialCommunityUrl, officialZigHome, pagePath } from "../lib/site-paths";
+import { officialCommunityUrl, officialZigHome, pagePath, withBase } from "../lib/site-paths";
 import { localOfficialUrl, officialLinkLocale } from "../lib/official-content";
 import { getCurrentReleases } from "../lib/zig-release";
 import packetCode from "../../examples/packet.zig?raw";
@@ -73,7 +73,7 @@ const sponsors = [
   {
     name: "Blacksmith",
     href: "https://blacksmith.sh/",
-    logo: "/zig-media/blacksmith.svg",
+    logo: withBase("/zig-media/blacksmith.svg"),
     width: 1154,
     height: 96,
     invertOn: "dark",
@@ -81,7 +81,7 @@ const sponsors = [
   {
     name: "ZML",
     href: "https://zml.ai/",
-    logo: "/zig-media/zml.svg",
+    logo: withBase("/zig-media/zml.svg"),
     width: 720,
     height: 720,
     invertOn: "light",
@@ -95,7 +95,7 @@ const sponsors = [
   {
     name: "Synadia",
     href: "https://synadia.com/",
-    logo: "/zig-media/synadia.svg",
+    logo: withBase("/zig-media/synadia.svg"),
     width: 418,
     height: 87,
     invertOn: "dark",
@@ -174,7 +174,7 @@ const exampleBytes = Array.from("ZIG!", (glyph) => ({
     </div>
     <img
       class="hero-art ms-[clamp(0.5rem,2vw,1.8rem)] mt-[clamp(0.5rem,1.6vw,1.5rem)] h-auto w-[min(85%,19rem)] self-start justify-self-start mobile:hidden"
-      src="/zig-symbol.svg"
+      src={withBase("/zig-symbol.svg")}
       alt=""
       width="153"
       height="140"
@@ -372,7 +372,7 @@ const exampleBytes = Array.from("ZIG!", (glyph) => ({
           </div>
           <img
             class="block h-auto w-full"
-            src="/zig-media/ziggy.svg"
+            src={withBase("/zig-media/ziggy.svg")}
             alt="Ziggy"
             width="379"
             height="316"
@@ -405,7 +405,7 @@ const exampleBytes = Array.from("ZIG!", (glyph) => ({
           </div>
           <img
             class="block h-auto w-full"
-            src="/zig-media/zero.svg"
+            src={withBase("/zig-media/zero.svg")}
             alt="Zero"
             width="288"
             height="288"

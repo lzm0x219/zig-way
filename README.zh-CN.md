@@ -28,13 +28,19 @@ pnpm content:fetch
 mise run dev
 ```
 
-生产构建需要设置 `SITE_URL`，即站点的公开域名，用于规范链接、站点地图和订阅源：
+生产构建需要设置 `SITE_URL`，即站点的公开域名，用于规范链接、站点地图和订阅源。
+如果站点挂在域名子路径下，例如 GitHub 项目页，还需要设置 `SITE_BASE`：
 
 ```sh
 export SITE_URL=https://example.org
+export SITE_BASE=/zig-way/ # 可选，默认为 /
 pnpm build
 pnpm verify:build
 ```
+
+仓库通过 `.github/workflows/pages.yml` 将 `main` 部署到
+`https://lzm0x219.github.io/zig-way/`。在 Pages 设置中选择一次 **GitHub Actions** 作为来源，
+之后推送即可自动发布。
 
 - `mise run check`：检查 lint、格式、Astro 类型和 Zig 测试。
 - `mise run examples`：编译并运行 Zig 示例。

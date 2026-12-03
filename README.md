@@ -32,13 +32,19 @@ pnpm content:fetch
 mise run dev
 ```
 
-Production builds require `SITE_URL`, the public origin used for canonical links, the sitemap, and feeds:
+Production builds require `SITE_URL`, the public origin used for canonical links, the sitemap, and feeds.
+Use `SITE_BASE` when the site is mounted below the origin, as on GitHub project pages:
 
 ```sh
 export SITE_URL=https://example.org
+export SITE_BASE=/zig-way/ # optional; defaults to /
 pnpm build
 pnpm verify:build
 ```
+
+The repository deploys `main` to `https://lzm0x219.github.io/zig-way/` through
+`.github/workflows/pages.yml`. Select **GitHub Actions** as the Pages source once; later pushes deploy
+automatically.
 
 - `mise run check` runs lint, formatting, Astro types, and Zig tests.
 - `mise run examples` compiles and runs the Zig examples.

@@ -2,10 +2,13 @@ import { createServer } from "node:http";
 import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import { extname, join, normalize, resolve, sep } from "node:path";
+import { readSiteBase } from "./site-base.mjs";
 
 const root = resolve("dist");
 const port = Number(process.env.PORT ?? 4399);
 const host = "127.0.0.1";
+const siteBase = readSiteBase(process.env.SITE_BASE);
+const basePrefix = siteBase === "/" ? "" : siteBase.slice(0, -1);
 
 const contentTypes = {
   ".avif": "image/avif",
@@ -74,6 +77,25 @@ const server = createServer(async (request, response) => {
     return;
   }
 
+  if (basePrefix) {
+    if (pathname === "/") {
+      response.writeHead(302, { Location: siteBase });
+      response.end();
+      return;
+    }
+    if (pathname === basePrefix) {
+      response.writeHead(301, { Location: siteBase });
+      response.end();
+      return;
+    }
+    if (!pathname.startsWith(`${basePrefix}/`)) {
+      response.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+      response.end("Not found");
+      return;
+    }
+    pathname = pathname.slice(basePrefix.length);
+  }
+
   const filePath = normalize(join(root, pathname));
   if (filePath !== root && !filePath.startsWith(root + sep)) {
     response.writeHead(403);
@@ -88,7 +110,7 @@ const server = createServer(async (request, response) => {
 
   if (await isDirectory(filePath)) {
     if (!pathname.endsWith("/")) {
-      response.writeHead(301, { Location: `${pathname}/` });
+      response.writeHead(301, { Location: `${basePrefix}${pathname}/` });
       response.end();
       return;
     }

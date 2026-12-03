@@ -16,6 +16,7 @@ import { translatedOfficialMarkup } from "../lib/official-translations";
 import { officialReferenceCopy } from "../lib/official-reference-copy";
 import { articleOutlineCopy, referenceUiCopy } from "../lib/article-outline-copy";
 import { buildArticleOutline, buildReferenceArticle } from "../lib/article-outline";
+import { withBase } from "../lib/site-paths";
 
 export function getStaticPaths() {
   return officialPages.map((page) => ({
@@ -33,7 +34,7 @@ const { locale } = page;
 const variants = officialVersions(page.group);
 const english = variants.find((variant) => variant.locale === defaultLocale);
 const alternates = Object.fromEntries(
-  variants.map((variant) => [variant.locale, variant.path]),
+  variants.map((variant) => [variant.locale, withBase(variant.path)]),
 ) as Partial<Record<Locale, string>>;
 const sourceHtml = await readOfficialArticle(page.file).catch(() => {
   throw new Error(`Missing article body for ${page.path}`);
@@ -59,9 +60,10 @@ const referenceVersions = referenceVersion
         return b.version.localeCompare(a.version, "en", { numeric: true });
       })
   : [];
-const referenceTitle = referenceVersion
-  ? "Zig Language Reference"
-  : page.title.replace(/\s*§\s*$/u, "");
+const referenceTitle =
+  referenceVersion && (locale === defaultLocale || page.englishReference)
+    ? "Zig Language Reference"
+    : page.title.replace(/\s*§\s*$/u, "");
 const article = referenceVersion ? buildReferenceArticle(html) : buildArticleOutline(html);
 const translationUpdated =
   locale === defaultLocale
@@ -110,7 +112,7 @@ const updated =
               <nav class="reference-version-menu" aria-label={referenceUiCopy[locale].versions}>
                 {referenceVersions.map((variant) => (
                   <a
-                    href={variant.path}
+                    href={withBase(variant.path)}
                     aria-current={variant.path === page.path ? "page" : undefined}
                   >
                     {variant.version}
@@ -170,7 +172,7 @@ const updated =
         <div class="section-links mt-10">
           <a href={page.url}>{officialSourceLabels[locale]}</a>
           <a href={`${officialRepository}/src/commit/${officialRevision}`}>Codeberg</a>
-          <a href="/licenses/ziglang-org.txt" hreflang="en">
+          <a href={withBase("/licenses/ziglang-org.txt")} hreflang="en">
             MIT
           </a>
         </div>
