@@ -116,6 +116,7 @@ jobs:
     timeout-minutes: 20
     env:
       SITE_URL: https://zig-web.example.org
+      SITE_BASE: /zig-way/
 
     steps:
       - name: Check out

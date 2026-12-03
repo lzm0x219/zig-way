@@ -8,6 +8,7 @@ import { mapEmbeddedMedia } from "./official-markup.mjs";
 import { isTechnicalArchive } from "./official-page-scope";
 import { officialArticleFile } from "./official-snapshot";
 import { officialTranslationLocales, translatedOfficialText } from "./official-translations";
+import { withBase, withoutBase } from "./site-paths";
 
 interface OfficialPage {
   path: string;
@@ -147,8 +148,9 @@ function officialPagePath(pathname: string) {
 }
 
 export function officialLinkLocale(href: string) {
-  if (!href.startsWith("/") || href.startsWith("//")) return undefined;
-  return locales.find((locale) => href.startsWith(`/${locale}/`)) ?? defaultLocale;
+  const path = withoutBase(href);
+  if (!path.startsWith("/") || path.startsWith("//")) return undefined;
+  return locales.find((locale) => path.startsWith(`/${locale}/`)) ?? defaultLocale;
 }
 
 export function localOfficialUrl(href: string, locale: Locale = defaultLocale) {
@@ -157,7 +159,9 @@ export function localOfficialUrl(href: string, locale: Locale = defaultLocale) {
   const local = officialPagePath(url.pathname);
   if (!local) return href;
   const destination = local + url.search + url.hash;
-  return locale === defaultLocale ? destination : localizeOfficialPath(destination, locale);
+  return withBase(
+    locale === defaultLocale ? destination : localizeOfficialPath(destination, locale),
+  );
 }
 
 export function localizeOfficialArticle(html: string, locale: Locale) {
@@ -165,7 +169,7 @@ export function localizeOfficialArticle(html: string, locale: Locale) {
   mapEmbeddedMedia(fragment, (url: string) => {
     const local = manifest.media[url];
     if (!local) throw new Error(`Embedded media missing from official snapshot: ${url}`);
-    return local;
+    return withBase(local);
   });
   const localize = (href: string) => {
     const url = URL.parse(href);
@@ -184,7 +188,9 @@ export function localizeOfficialArticle(html: string, locale: Locale) {
     const local = officialPagePath(pathname);
     if (!local) return href;
     const destination = local + suffix;
-    return locale === defaultLocale ? destination : localizeOfficialPath(destination, locale);
+    return withBase(
+      locale === defaultLocale ? destination : localizeOfficialPath(destination, locale),
+    );
   };
   const visit = (node: DefaultTreeAdapterTypes.Node) => {
     if ("attrs" in node) {

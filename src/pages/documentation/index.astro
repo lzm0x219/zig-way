@@ -1,3 +1,5 @@
 ---
-return Astro.redirect("/documentation/master/");
+import { withBase } from "../../lib/site-paths";
+
+return Astro.redirect(withBase("/documentation/master/"));
 ---
