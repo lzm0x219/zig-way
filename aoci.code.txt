@@ -65,7 +65,7 @@ en.ts[FL8S]: F:定义英文界面全部文案及 HomeCopy 组件契约 | R:code:
 zh-cn.ts[FL7S]: F:定义简体中文首页、学习、发行、社区与基金会界面文案 | R:code:src/content/en.ts,code:src/lib/home-copy.ts | A:zhCN,HomeCopy,capabilities,releases,projectFlow,communitySection | S:对象必须满足 HomeCopy；英文文案变化后，现有中文审校版本会被标记为待复核
 
 ===/<repository>/src/content/official-locales/===
-zh-CN.json[DL9L]: F:保存官方英文页面到简体中文的文本片段映射 | R:code:scripts/official-translation.mjs,code:src/content/official/manifest.json | A:source text key,translated string,translation map | S:页面只有所有文本键都有非空译文时才标记完成；键按官方英文原文匹配而不能仅凭页面位置复用
+zh-CN.json[DL9L]: F:保存官方快照的简体中文词条，覆盖编辑内容与 0.17.1 和 master 语言参考 | R:code:scripts/official-translation.mjs,code:src/lib/official-translation-markup.ts,code:src/lib/official-translations.ts | A:原文文本键,非空译文 | S:键以归一后的上游原文匹配，多个文档版本可复用词条。页面所需的全部文本键都存在才会为当前快照修订启用译文。
 
 ===/<repository>/src/content/official/===
 content.lock.json[FV9T]: F:用来源提交、GitHub Release 和归档校验数据固定站点的官方内容快照 | R:code:scripts/official-content-store.mjs,code:scripts/fetch-official-content.mjs,code:scripts/publish-official-content.mjs,code:scripts/official-site.mjs | A:version,sourceRevision,repository,release,articles,assets | S:版本 2 在同一锁里绑定正文与资源两份归档的整包 SHA-256、字节数和目录清单哈希；仓库和标签定位 Release，资产名由整包哈希派生。发布时先校验远端两份资产再切换活跃锁
@@ -132,7 +132,7 @@ zig-release.ts[DL8T]: F:从锁定的 Zig 发行索引读取稳定版、开发版
 zig-rss.ts[IN6T]: F:根据稳定版历史生成带语言标记的 Zig 发行 RSS 并使用本地化官方文档链接 | R:code:src/lib/home-copy.ts,code:src/lib/official-content.ts,code:src/lib/zig-release.ts | A:createZigReleaseFeed,getStableReleaseHistory,localOfficialUrl,customData | S:站点基址优先取 APIContext.site，缺失时才回退到当前请求地址
 
 ===/<repository>/src/pages/===
-[...official].astro[EU8M]: F:为全部官方快照生成静态页面并处理译文回退、文章目录、版本选择和源码链接 | R:code:src/layouts/SiteLayout.astro,code:src/lib/official-content.ts,code:src/lib/official-translations.ts,code:src/lib/last-modified.ts,code:src/lib/article-outline.ts,code:src/lib/zig-release.ts | A:getStaticPaths,readOfficialArticle,officialVersions,localizeOfficialArticle,buildArticleOutline,buildReferenceArticle | S:页面正文文件缺失会直接中断构建；参考页版本菜单只收集当前语言并始终把 master 排在最前；更新时间取正文 updated 与译文文件时间中较新者
+[...official].astro[EU8M]: F:为官方快照生成本地化静态页面并呈现正文、目录、版本菜单和来源 | R:code:src/layouts/SiteLayout.astro,code:src/lib/official-content.ts,code:src/lib/official-translations.ts,code:src/lib/article-outline.ts,code:src/lib/last-modified.ts | A:getStaticPaths,referenceTitle,buildArticleOutline,buildReferenceArticle | S:正文缺失会中断构建。语言参考使用译版标题时，页面主标题和浏览器标题同步；英文页和英文回退页保留统一的英文标题。版本菜单只列出当前语言路径，master 始终排在最前。更新时间取上游时间和译文文件时间中较新者。
 index.astro[EU8T]: F:使用默认语言渲染站点英文首页 | R:code:src/components/Home.astro | A:Home,locale | S:-
 rss.xml.ts[EN6T]: F:生成默认语言的 Zig 官方发行版本 RSS | R:code:src/lib/zig-rss.ts | A:GET,createZigReleaseFeed | S:固定使用 en，地址不带语言前缀
 
