@@ -176,3 +176,6 @@ global.css[CU7L]: F:定义全站主题变量、排版工具类、响应式断点
 domain.md[SG5T]: F:规定工程技能使用单一领域术语表和架构决策目录的方式 | R:code:AGENTS.md | A:GLOSSARY.md,docs/adr/ | S:术语和决策在讨论形成后记录。工单、方案和测试沿用已有术语；与现有决策冲突时指出冲突及重开理由
 issue-tracker.md[SW6T]: F:规定如何在仓库的 GitHub Issues 中跟踪规格、工单、阻塞依赖和 Wayfinding | R:code:AGENTS.md,code:docs/agents/triage-labels.md | A:gh issue,子工单,原生依赖,wayfinder:map | S:首次创建工单前核对目标仓库。优先用原生子工单与依赖，功能不可用时用正文回链和阻塞行。PR 不进入分流，所有阻塞项关闭后才开始
 triage-labels.md[SW5T]: F:将五种工单分流角色映射到同名 GitHub 标签并解释各自处理条件 | R:code:AGENTS.md,code:docs/agents/issue-tracker.md | A:needs-triage,needs-info,ready-for-agent,ready-for-human,wontfix | S:-
+
+===/<repository>/.github/===
+renovate.json[OV6T]: F:配置 Renovate 依赖更新 PR、依赖面板和 OX 工具分组 | R:code:package.json,code:mise.toml,code:.github/workflows/ci.yml | A:extends,dependencyDashboard,packageRules,prCreation,automerge | S:npm 更新使用严格内部检查和 not-pending 模式，等版本发布满一天才创建 PR。更新由维护者手动合并。
