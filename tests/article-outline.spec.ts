@@ -45,12 +45,20 @@ test("article outlines collapse and stay within the mobile viewport", async ({ p
 });
 
 test("language reference exposes local versions and a top-level outline", async ({ page }) => {
-  await page.goto("/zh-CN/documentation/0.17.1/");
+  await page.goto("/zh-CN/");
+  await page.getByRole("banner").getByRole("link", { name: "语言参考", exact: true }).click();
+  await expect(page).toHaveURL(/\/zh-CN\/documentation\/0\.17\.1\/$/);
 
   const outline = page.locator("[data-article-outline]");
   const picker = page.locator("[data-reference-version-picker]");
 
-  await expect(page.locator(".reference-header h1")).toHaveText("Zig Language Reference");
+  await expect(page.locator(".reference-header h1")).toHaveText("Zig 语言参考");
+  await expect(page.locator(".reference-source-note")).toHaveCount(0);
+  await expect(page.locator("#Variables")).toContainText("变量");
+  await expect(outline.getByRole("link", { name: "变量", exact: true })).toHaveAttribute(
+    "href",
+    "#Variables",
+  );
   await expect(outline).toBeVisible();
   await expect(outline.locator("nav a")).toHaveCount(53);
   await expect(outline.locator("nav a").first()).toHaveAttribute("aria-current", "location");
@@ -71,6 +79,12 @@ test("language reference exposes local versions and a top-level outline", async 
     ),
   ).toBe(true);
   await expectNoHorizontalOverflow(page);
+
+  await picker.getByRole("link", { name: "master", exact: true }).click();
+  await expect(page).toHaveURL(/\/zh-CN\/documentation\/master\/$/);
+  await expect(page.locator(".reference-header h1")).toHaveText("Zig 语言参考");
+  await expect(page.locator(".reference-source-note")).toHaveCount(0);
+  await expect(page.locator("#Operator-Precedence-Flowchart")).toContainText("运算符优先级流程图");
 });
 
 test("legacy language reference versions keep the same readable shell", async ({ page }) => {

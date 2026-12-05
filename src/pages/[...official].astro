@@ -59,9 +59,10 @@ const referenceVersions = referenceVersion
         return b.version.localeCompare(a.version, "en", { numeric: true });
       })
   : [];
-const referenceTitle = referenceVersion
-  ? "Zig Language Reference"
-  : page.title.replace(/\s*§\s*$/u, "");
+const referenceTitle =
+  referenceVersion && (locale === defaultLocale || page.englishReference)
+    ? "Zig Language Reference"
+    : page.title.replace(/\s*§\s*$/u, "");
 const article = referenceVersion ? buildReferenceArticle(html) : buildArticleOutline(html);
 const translationUpdated =
   locale === defaultLocale
