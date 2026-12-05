@@ -115,7 +115,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      SITE_URL: https://zig-web.example.org
+      SITE_URL: https://zig-way.0x219.com
 
     steps:
       - name: Check out

@@ -1,0 +1,181 @@
+name: Website
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - .github/workflows/website.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  verify:
+    name: Build and verify website
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SITE_URL: https://zig-way.0x219.com
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up mise
+        uses: jdx/mise-action@v5
+        with:
+          cache: true
+
+      - name: Cache pnpm store
+        uses: actions/cache@v6
+        with:
+          path: ~/.local/share/pnpm/store
+          key: ${{ runner.os }}-pnpm-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Cache official snapshot archives
+        uses: actions/cache@v6
+        with:
+          path: .cache/official/archives
+          key: ${{ runner.os }}-snapshot-${{ hashFiles('src/content/official/content.lock.json') }}
+
+      - name: Fetch official snapshot
+        run: pnpm content:fetch
+
+      - name: Check lint, formatting, types and Zig tests
+        run: mise run check
+
+      - name: Test snapshot recovery and publication
+        run: pnpm test:content
+
+      - name: Build and verify site
+        run: |
+          pnpm build
+          pnpm verify:build
+
+      - name: Save verified website
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v7
+        with:
+          name: website-dist
+          path: dist/
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 7
+
+  deploy:
+    name: Publish to Tencent Cloud COS
+    if: github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment:
+      name: website-production
+      url: ${{ env.WEBSITE_URL }}
+    env:
+      COS_BUCKET: zig-way-1257461956
+      COS_REGION: ap-guangzhou
+      WEBSITE_URL: https://zig-way.0x219.com
+
+    steps:
+      - name: Check deployment revision
+        id: revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          current_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
+          if [[ "$current_sha" == "$GITHUB_SHA" ]]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::main 已有更新的提交，本次构建跳过发布。"
+          fi
+
+      - name: Download verified website
+        if: steps.revision.outputs.current == 'true'
+        uses: actions/download-artifact@v8
+        with:
+          name: website-dist
+          path: dist
+
+      - name: Install COSCLI
+        if: steps.revision.outputs.current == 'true'
+        shell: bash
+        run: |
+          coscli="$RUNNER_TEMP/coscli"
+          curl --fail --silent --show-error --location --retry 3 \
+            --output "$coscli" \
+            https://github.com/tencentyun/coscli/releases/download/v1.0.9/coscli-v1.0.9-linux-amd64
+          printf '%s  %s\n' a07de5ba2800147a700ed29036b0c76a4229088cee68e1682d0eae19b638a915 "$coscli" | sha256sum --check
+          chmod +x "$coscli"
+
+      - name: Upload website to Tencent Cloud COS
+        if: steps.revision.outputs.current == 'true'
+        env:
+          TENCENT_SECRET_ID: ${{ secrets.TENCENT_SECRET_ID }}
+          TENCENT_SECRET_KEY: ${{ secrets.TENCENT_SECRET_KEY }}
+        shell: bash
+        run: |
+          : "${TENCENT_SECRET_ID:?请在 website-production 环境配置 TENCENT_SECRET_ID}"
+          : "${TENCENT_SECRET_KEY:?请在 website-production 环境配置 TENCENT_SECRET_KEY}"
+          test -s dist/index.html
+          test -s dist/learn/index.html
+          test -s dist/zh-CN/index.html
+          test -s dist/documentation/master/std/index.html
+
+          umask 077
+          config_dir="$(mktemp -d "$RUNNER_TEMP/cos.XXXXXXXX")"
+          config="$config_dir/cos.yaml"
+          trap 'rm -f -- "$config"; rmdir -- "$config_dir"' EXIT
+          jq -n --arg bucket "$COS_BUCKET" --arg endpoint "cos.$COS_REGION.myqcloud.com" '{
+            cos: {
+              base: {
+                secretid: env.TENCENT_SECRET_ID,
+                secretkey: env.TENCENT_SECRET_KEY,
+                disableencryption: "true",
+                protocol: "https"
+              },
+              buckets: [{name: $bucket, alias: $bucket, endpoint: $endpoint}]
+            }
+          }' > "$config"
+          unset TENCENT_SECRET_ID TENCENT_SECRET_KEY
+
+          coscli=("$RUNNER_TEMP/coscli" --config-path "$config" --bucket-type COS)
+          destination="cos://$COS_BUCKET/"
+          "${coscli[@]}" cp ./dist/ "$destination" --recursive --skip-dir --acl public-read \
+            --exclude '\.(html|js|css)$'
+          "${coscli[@]}" cp ./dist/ "$destination" --recursive --skip-dir --include '\.js$' \
+            --acl public-read --meta 'Content-Type:text/javascript; charset=utf-8'
+          "${coscli[@]}" cp ./dist/ "$destination" --recursive --skip-dir --include '\.css$' \
+            --acl public-read --meta 'Content-Type:text/css; charset=utf-8'
+          "${coscli[@]}" cp ./dist/ "$destination" --recursive --skip-dir --include '\.html$' \
+            --acl public-read --meta 'Cache-Control:no-cache#Content-Type:text/html; charset=utf-8'
+
+      - name: Verify public website
+        if: steps.revision.outputs.current == 'true'
+        shell: bash
+        run: |
+          verify_page() {
+            local route="$1" local_file="$2"
+            curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+              --retry 3 --max-time 30 --header 'Cache-Control: no-cache' \
+              --output "$RUNNER_TEMP/website-page.html" "$WEBSITE_URL$route"
+            if ! cmp -s "$RUNNER_TEMP/website-page.html" "$local_file"; then
+              echo "::error::站点 $route 返回的内容与本次构建不一致。"
+              exit 1
+            fi
+          }
+          verify_page / dist/index.html
+          verify_page /learn/ dist/learn/index.html
+          verify_page /zh-CN/ dist/zh-CN/index.html
+          verify_page /documentation/master/std/ dist/documentation/master/std/index.html

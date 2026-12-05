@@ -45,6 +45,16 @@ pnpm verify:build
 - `mise run test` runs browser tests and needs Google Chrome.
 - `TRANSLATION_FEEDBACK_URL` sets where readers send translation feedback.
 
+## Deployment
+
+Pushes to `main` build and publish `dist/` to Tencent Cloud COS through
+`.github/workflows/website.yml`.
+
+- Bucket: `zig-way-1257461956` in `ap-guangzhou`
+- Public site: https://zig-way.0x219.com
+- The `website-production` environment supplies `TENCENT_SECRET_ID` and
+  `TENCENT_SECRET_KEY`.
+
 ## Updating Official Content
 
 `src/content/official/content.lock.json` pins the articles, release index, viewers, and embedded

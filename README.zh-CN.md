@@ -41,6 +41,14 @@ pnpm verify:build
 - `mise run test`：运行浏览器测试，需要安装 Google Chrome。
 - `TRANSLATION_FEEDBACK_URL`：设置读者提交翻译反馈的地址。
 
+## 部署
+
+推送到 `main` 后，`.github/workflows/website.yml` 会构建站点并发布 `dist/` 到腾讯云 COS。
+
+- 存储桶：广州地域的 `zig-way-1257461956`
+- 公开地址：https://zig-way.0x219.com
+- `website-production` 环境提供 `TENCENT_SECRET_ID` 和 `TENCENT_SECRET_KEY`
+
 ## 更新官方内容
 
 正文、发行索引、标准库查看器、性能页和文章内媒体都由同一份
