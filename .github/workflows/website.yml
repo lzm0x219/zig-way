@@ -18,7 +18,7 @@ concurrency:
 jobs:
   verify:
     name: Build and verify website
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     env:
       SITE_URL: https://zig-way.0x219.com
@@ -77,7 +77,7 @@ jobs:
     name: Publish to Tencent Cloud COS
     if: github.ref == 'refs/heads/main'
     needs: verify
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     environment:
       name: website-production
