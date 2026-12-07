@@ -1,6 +1,6 @@
 ---
-import { Code } from "astro:components";
 import type { HomeCopy } from "../content/en";
+import SiteCode from "./SiteCode.astro";
 import parseIds from "../../examples/parse-ids.zig?raw";
 import zigLibrary from "../../examples/c-interop/math.zig?raw";
 import cProgram from "../../examples/c-interop/main.c?raw";
@@ -11,7 +11,6 @@ interface Props {
 }
 
 const { copy } = Astro.props;
-const themes = { light: "github-light", dark: "github-dark" } as const;
 const memoryPreview = [
   'const ids = try parseIds(allocator, "12,47,91");',
   "defer allocator.free(ids);",
@@ -34,12 +33,12 @@ const cCommands = [
       <p class="section-copy mt-3">{copy.memoryExample.description}</p>
     </div>
     <div class="editor min-w-0">
-      <Code code={memoryPreview} lang="zig" themes={themes} wrap={false} />
+      <SiteCode code={memoryPreview} lang="zig" />
       <details class="mt-3">
         <summary class="disclosure">{copy.fullExample}</summary>
         <div class="mt-3 min-w-0">
           <span class="font-mono text-sm font-semibold">parse-ids.zig</span>
-          <Code code={parseIds.trimEnd()} lang="zig" themes={themes} wrap={false} />
+          <SiteCode code={parseIds.trimEnd()} lang="zig" />
           <pre
             class="overflow-auto"
             lang="en"
@@ -78,9 +77,9 @@ const cCommands = [
       <summary class="disclosure">{copy.fullExample}</summary>
       <div class="editor mt-4 min-w-0">
         <span class="font-mono text-sm font-semibold">math.zig</span>
-        <Code code={zigLibrary.trimEnd()} lang="zig" themes={themes} wrap={false} />
+        <SiteCode code={zigLibrary.trimEnd()} lang="zig" />
         <span class="font-mono text-sm font-semibold">main.c</span>
-        <Code code={cProgram.trimEnd()} lang="c" themes={themes} wrap={false} />
+        <SiteCode code={cProgram.trimEnd()} lang="c" />
         <pre class="overflow-auto" lang="en"><code>{cCommands}</code></pre>
       </div>
     </details>

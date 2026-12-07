@@ -12,6 +12,7 @@
   --color-accent-ink: #844300;
   --color-on-accent: #191b16;
   --color-section: #f1efe6;
+  --color-code-comment: #5f645a;
   --color-success: #34632b;
   --font-ui: system-ui, sans-serif;
   --font-display: "Archivo Variable", system-ui, sans-serif;
@@ -33,6 +34,7 @@
   :root[data-theme="dark"] {
     --color-paper: #1a1a1e;
     --color-section: #242429;
+    --color-code-comment: #9aa1a9;
     --color-ink: #f2f0ed;
     --color-secondary: #bcbac5;
     --color-accent-ink: #ffc575;
@@ -158,9 +160,16 @@
     background-color: transparent !important;
   }
 
-  :root[data-theme="dark"] .editor .astro-code,
-  :root[data-theme="dark"] .editor .astro-code span {
+  /* Shiki writes the light token colour inline and keeps the matching dark
+     colour in a `--shiki-dark` variable, so the dark palette only shows up once
+     we swap them. This has to cover every block, not just the home editor:
+     without it highlighted code keeps dark text on a dark surface. */
+  :root[data-theme="dark"] .astro-code,
+  :root[data-theme="dark"] .astro-code span {
     color: var(--shiki-dark) !important;
+    font-style: var(--shiki-dark-font-style, inherit) !important;
+    font-weight: var(--shiki-dark-font-weight, inherit) !important;
+    text-decoration: var(--shiki-dark-text-decoration, none) !important;
   }
 }
 
@@ -603,5 +612,743 @@
   .reference-version-menu {
     right: auto;
     left: 0;
+  }
+}
+
+/* Learn course */
+
+.course-kicker {
+  margin: 0;
+  color: var(--color-accent-ink);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 650;
+  letter-spacing: 0.11em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.course-hero-title {
+  text-wrap: balance;
+}
+
+.course-statline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 1.5rem;
+  margin-top: 1.7rem;
+  padding: 0.75rem 0;
+  border-block: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
+  color: var(--color-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.course-promo {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.course-promo > div {
+  max-width: 46rem;
+}
+
+.course-section-intro {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.course-section-intro .section-copy {
+  max-width: 38ch;
+}
+
+.course-route-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
+}
+
+.course-route-item {
+  min-width: 0;
+  padding: 1.1rem 1.2rem 1.2rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
+}
+
+.course-route-item:nth-child(3n + 2),
+.course-route-item:nth-child(3n + 3) {
+  padding-left: 1.2rem;
+}
+
+.course-route-item:nth-child(3n + 2) {
+  border-left: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
+}
+
+.course-route-item:nth-child(3n + 3) {
+  border-left: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
+}
+
+.course-route-day,
+.course-route-lessons {
+  display: inline-block;
+  margin-right: 0.7rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.03em;
+}
+
+.course-route-day {
+  color: var(--color-accent-ink);
+}
+
+.course-route-lessons {
+  color: var(--color-secondary);
+}
+
+.course-route-item p {
+  margin: 0.45rem 0 0;
+  color: var(--color-secondary);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.course-parts {
+  display: grid;
+  gap: clamp(2.8rem, 5vw, 4.5rem);
+  margin-top: 2.2rem;
+}
+
+.course-part-head {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 1rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 14%, transparent);
+}
+
+.course-part-number,
+.course-part-range {
+  color: var(--color-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.course-part-head h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 670;
+}
+
+.course-lesson-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.course-lesson-row {
+  display: grid;
+  grid-template-columns: 2.8rem minmax(0, 1fr) 8rem;
+  gap: 1rem;
+  align-items: baseline;
+  padding: 1rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 9%, transparent);
+  text-decoration: none;
+  transition: color 140ms ease;
+}
+
+.course-lesson-row:hover {
+  color: var(--color-accent-ink);
+}
+
+.course-lesson-number,
+.course-lesson-meta {
+  color: var(--color-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.course-lesson-copy {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.course-lesson-copy strong {
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.course-lesson-copy span {
+  color: var(--color-secondary);
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+.course-lesson-meta {
+  text-align: right;
+}
+
+.course-reference-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
+}
+
+.course-reference-grid li {
+  min-width: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
+}
+
+.course-reference-grid a {
+  display: grid;
+  gap: 0.35rem;
+  min-height: 100%;
+  padding: 1.1rem 1.2rem 1.1rem 0;
+  text-decoration: none;
+}
+
+.course-reference-grid li:not(:nth-child(3n + 1)) a {
+  padding-left: 1.2rem;
+  border-left: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
+}
+
+.course-reference-grid a:hover strong {
+  color: var(--color-accent-ink);
+}
+
+.course-reference-number {
+  color: var(--color-accent-ink);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 650;
+}
+
+.course-reference-grid strong {
+  font-size: 0.98rem;
+  font-weight: 650;
+}
+
+.course-reference-grid a > span:last-child {
+  color: var(--color-secondary);
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+
+.course-reference-grid-large {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.course-reference-grid-large li:not(:nth-child(3n + 1)) a {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.course-reference-grid-large li:nth-child(even) a {
+  padding-left: 1.5rem;
+  border-left: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
+}
+
+.course-article {
+  max-width: 76rem;
+}
+
+.course-lesson-header {
+  max-width: 62rem;
+  padding-bottom: 2rem;
+}
+
+.course-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  color: var(--color-secondary);
+  font-size: 0.85rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.course-back-link:hover {
+  color: var(--color-accent-ink);
+}
+
+.course-lesson-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem 1.4rem;
+  margin-top: 0.6rem;
+  color: var(--color-accent-ink);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.course-lesson-header h1,
+.course-lesson-header .course-lede {
+  max-width: 58rem;
+}
+
+.course-lesson-header h1 {
+  margin: 1.1rem 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.45rem, 5.3vw, 4.25rem);
+  font-weight: 720;
+  letter-spacing: -0.045em;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+
+.course-lede {
+  margin: 1rem 0 0;
+  color: var(--color-secondary);
+  font-size: clamp(1rem, 1.8vw, 1.13rem);
+  line-height: 1.7;
+}
+
+.course-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 1.4rem;
+  margin-top: 1.3rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
+  color: var(--color-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+.course-goals {
+  max-width: 62rem;
+  margin-bottom: 2.5rem;
+  padding: 1.1rem 1.25rem;
+  background: var(--color-section);
+}
+
+.course-goals h2 {
+  margin: 0.35rem 0 0;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 670;
+}
+
+.course-goals ul {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.7rem 0 0;
+  padding-left: 1.1rem;
+  color: var(--color-secondary);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.course-content {
+  max-width: 62rem;
+}
+
+.course-content :where(h2, h3) {
+  font-family: var(--font-display);
+  text-wrap: balance;
+  scroll-margin-top: 2rem;
+}
+
+.course-content h2 {
+  margin: 2.8rem 0 0.7rem;
+  font-size: clamp(1.4rem, 2.5vw, 1.9rem);
+  font-weight: 680;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+}
+
+.course-content h3 {
+  margin: 2rem 0 0.55rem;
+  font-size: 1.12rem;
+  font-weight: 680;
+}
+
+.course-content p,
+.course-content li {
+  color: var(--color-secondary);
+  line-height: 1.72;
+}
+
+.course-content p {
+  margin: 0.85rem 0;
+}
+
+.course-content ul,
+.course-content ol {
+  max-width: 54rem;
+  margin: 0.85rem 0;
+  padding-left: 1.35rem;
+}
+
+.course-content li + li {
+  margin-top: 0.35rem;
+}
+
+.course-content .checklist {
+  padding-left: 1.05rem;
+}
+
+.course-content .checklist li::marker {
+  color: var(--color-accent-ink);
+}
+
+.course-content a {
+  font-weight: 600;
+  text-decoration-color: color-mix(in srgb, var(--color-accent-ink) 40%, transparent);
+}
+
+.course-content :not(pre) > code {
+  padding: 0.1em 0.3em;
+  background: var(--color-section);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+}
+
+.course-code {
+  margin: 1.3rem 0;
+  padding: 0.9rem 1rem;
+  overflow: auto;
+  border-left: 2px solid var(--color-accent-ink);
+  background: var(--color-section);
+}
+
+.course-code pre {
+  margin: 0;
+  overflow: visible;
+  background: transparent !important;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.65;
+  tab-size: 4;
+}
+
+.course-code code {
+  font: inherit;
+}
+
+.course-content table {
+  width: 100%;
+  margin: 1.2rem 0;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.course-content th,
+.course-content td {
+  padding: 0.55rem 0.55rem 0.55rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 10%, transparent);
+  text-align: left;
+  vertical-align: top;
+}
+
+.course-content th {
+  color: var(--color-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.course-content td {
+  color: var(--color-secondary);
+  line-height: 1.6;
+}
+
+.course-content .note,
+.course-content .callout {
+  margin: 1.3rem 0;
+  padding: 0.85rem 1rem;
+  background: var(--color-section);
+}
+
+.course-content .note {
+  border-left: 2px solid color-mix(in srgb, var(--color-ink) 22%, transparent);
+}
+
+.course-content .callout {
+  border-left: 2px solid var(--color-accent-ink);
+}
+
+.course-content .note p,
+.course-content .callout p {
+  margin: 0;
+}
+
+.course-section {
+  margin-top: clamp(3rem, 6vw, 4.5rem);
+  padding-top: clamp(1.6rem, 3vw, 2.2rem);
+  border-top: 1px solid color-mix(in srgb, var(--color-ink) 13%, transparent);
+}
+
+.course-section-heading {
+  margin-bottom: 0.8rem;
+}
+
+.course-section-heading h2 {
+  margin-top: 0.35rem;
+}
+
+.course-quiz {
+  max-width: 54rem;
+  margin-top: 1.2rem;
+  border-top: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
+}
+
+.course-quiz-question {
+  padding: 1.15rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
+}
+
+.course-quiz-prompt {
+  margin: 0 0 0.75rem;
+  color: var(--color-ink);
+  font-weight: 650;
+}
+
+.course-quiz-prompt span {
+  color: var(--color-accent-ink);
+  font-family: var(--font-mono);
+  margin-right: 0.35rem;
+}
+
+.course-quiz-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.course-quiz-options button {
+  min-height: 2.6rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--color-ink) 16%, transparent);
+  background: transparent;
+  color: var(--color-ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.course-quiz-options button:hover {
+  border-color: var(--color-accent-ink);
+}
+
+.course-quiz-options button.is-correct {
+  border-color: var(--color-success);
+  background: color-mix(in srgb, var(--color-success) 14%, transparent);
+}
+
+.course-quiz-options button.is-wrong {
+  border-color: #a33a32;
+  background: color-mix(in srgb, #a33a32 12%, transparent);
+}
+
+.course-quiz-feedback {
+  min-height: 1.4em;
+  margin: 0.55rem 0 0;
+  color: var(--color-secondary);
+  font-size: 0.82rem;
+}
+
+.course-quiz-feedback.is-good {
+  color: var(--color-success);
+}
+
+.course-quiz-feedback.is-bad {
+  color: #a33a32;
+}
+
+.course-quiz-reset {
+  margin-top: 0.9rem;
+  padding: 0.35rem 0;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  background: transparent;
+  color: var(--color-secondary);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.82rem;
+}
+
+.course-source-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1.2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.course-source-list li {
+  display: grid;
+  gap: 0.18rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 9%, transparent);
+}
+
+.course-source-list a {
+  font-size: 0.9rem;
+}
+
+.course-source-list span {
+  color: var(--color-secondary);
+  font-size: 0.82rem;
+}
+
+.course-pagination {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  max-width: 62rem;
+  margin-top: 4rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid color-mix(in srgb, var(--color-ink) 13%, transparent);
+}
+
+.course-pagination a {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+  padding: 0.7rem 0;
+  text-decoration: none;
+}
+
+.course-pagination a:hover strong {
+  color: var(--color-accent-ink);
+}
+
+.course-pagination span {
+  color: var(--color-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.course-pagination strong {
+  font-size: 0.96rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.course-pagination-next {
+  text-align: right;
+}
+
+.course-outline > summary {
+  display: flex;
+}
+
+@media (max-width: 58rem) {
+  .course-promo,
+  .course-section-intro {
+    display: grid;
+    align-items: start;
+    gap: 1.2rem;
+  }
+
+  .course-route-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .course-route-item:nth-child(3n + 2),
+  .course-route-item:nth-child(3n + 3) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .course-route-item:nth-child(even) {
+    padding-left: 1.2rem;
+    border-left: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
+  }
+
+  .course-reference-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .course-reference-grid li:not(:nth-child(3n + 1)) a {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .course-reference-grid li:nth-child(even) a {
+    padding-left: 1.2rem;
+    border-left: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
+  }
+
+  .course-part-head {
+    grid-template-columns: 4.2rem minmax(0, 1fr);
+  }
+
+  .course-part-range {
+    grid-column: 2;
+  }
+}
+
+@media (max-width: 43rem) {
+  .course-hero-title {
+    font-size: clamp(2.2rem, 9.8vw, 3.35rem);
+    line-height: 1.08;
+  }
+
+  .course-route-list,
+  .course-reference-grid,
+  .course-reference-grid-large {
+    grid-template-columns: 1fr;
+  }
+
+  .course-route-item:nth-child(even),
+  .course-reference-grid li:nth-child(even) a,
+  .course-reference-grid-large li:nth-child(even) a {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .course-lesson-row {
+    grid-template-columns: 2.2rem minmax(0, 1fr);
+    gap: 0.8rem;
+  }
+
+  .course-lesson-meta {
+    grid-column: 2;
+    text-align: left;
+  }
+
+  .course-quiz-options {
+    grid-template-columns: 1fr;
+  }
+
+  .course-pagination {
+    grid-template-columns: 1fr;
+  }
+
+  .course-pagination-next {
+    text-align: left;
+  }
+
+  .course-lesson-header h1 {
+    font-size: clamp(2.2rem, 11vw, 3.4rem);
   }
 }

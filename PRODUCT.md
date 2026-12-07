@@ -30,7 +30,7 @@ The site is a statically generated multilingual publication. An explicit sync pr
 - Static site with no application backend or user accounts.
 - English is the default locale; localized homepages and learning pages are authored per locale.
 - Official content is synced from Zig sources; official localized page variants are not reused.
-- The site includes a learning guide, runnable Zig examples, version and documentation links, RSS feeds, sitemap output, light/dark/system themes, and responsive layouts.
+- The site includes a learning guide, a 33-lesson Chinese course with runnable Zig examples, reference pages, version and documentation links, RSS feeds, sitemap output, light/dark/system themes, and responsive layouts.
 - Release information comes from the pinned snapshot of the official Zig release index.
 
 ## Brand Commitments

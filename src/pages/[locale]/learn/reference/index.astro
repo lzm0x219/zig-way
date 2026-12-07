@@ -1,0 +1,9 @@
+---
+import LearnReferenceIndex from "../../../../components/LearnReferenceIndex.astro";
+
+export function getStaticPaths() {
+  return [{ params: { locale: "zh-CN" } }];
+}
+---
+
+<LearnReferenceIndex />

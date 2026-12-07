@@ -1,0 +1,26 @@
+---
+import type { CodeLanguage } from "astro";
+import type { CourseBlock } from "../lib/learn-course";
+import SiteCode from "./SiteCode.astro";
+
+interface Props {
+  blocks: CourseBlock[];
+}
+
+const { blocks } = Astro.props;
+const language = (lang: string | undefined): CodeLanguage => {
+  if (lang === "shell") return "bash";
+  if (lang === "text") return "plaintext";
+  return (lang ?? "plaintext") as CodeLanguage;
+};
+---
+
+{blocks.map((block) =>
+  block.type === "code" ? (
+    <div class="course-code">
+      <SiteCode code={block.code ?? ""} lang={language(block.lang)} />
+    </div>
+  ) : (
+    <Fragment set:html={block.html ?? ""} />
+  ),
+)}

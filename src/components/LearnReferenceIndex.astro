@@ -1,0 +1,56 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { courseReferencePath, courseReferences, courseVersion } from "../lib/learn-course";
+import { lastModified } from "../lib/last-modified";
+import { getCurrentReleases } from "../lib/zig-release";
+
+const { stable } = await getCurrentReleases();
+const updated = lastModified(
+  "src/content/learn/references.json",
+  "src/components/LearnReferenceIndex.astro",
+);
+---
+
+<SiteLayout
+  locale="zh-CN"
+  path="learn/reference"
+  title="Zig 速查与术语 | Zig Web"
+  description={`Zig ${courseVersion} 课程配套速查、术语和标准库地图。`}
+  referenceUrl={stable.docs}
+  englishRevision="learn-course-0.17.1"
+  alternates={{ "zh-CN": "/zh-CN/learn/reference/" }}
+  lastModified={updated}
+>
+  <section class="shell section-space" aria-labelledby="reference-title">
+    <a class="course-back-link" href="/zh-CN/learn/course/">
+      <span aria-hidden="true">←</span>
+      完整课程
+    </a>
+    <p class="course-kicker mt-5">Zig {courseVersion} · Reference</p>
+    <h1
+      id="reference-title"
+      class="m-0 mt-3 font-display text-[length:clamp(2.6rem,5.8vw,4.7rem)] leading-[1.08] font-[720] tracking-[-0.045em]"
+    >
+      速查与术语
+    </h1>
+    <p class="mt-4 max-w-[48ch] text-base leading-[1.7] text-secondary">
+      需要回头确认语法、分配器、构建、并发或标准库位置时，从这里进入。所有内容按 Zig 0.17.1 整理。
+    </p>
+  </section>
+
+  <section class="bg-section" aria-label="参考页列表">
+    <div class="shell section-space">
+      <ul class="course-reference-grid course-reference-grid-large" role="list">
+        {courseReferences.map((reference) => (
+          <li>
+            <a href={courseReferencePath(reference.route)}>
+              <span class="course-reference-number">{String(reference.num).padStart(2, "0")}</span>
+              <strong>{reference.title}</strong>
+              <span>{reference.lede}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</SiteLayout>

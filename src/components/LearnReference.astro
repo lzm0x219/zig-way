@@ -1,0 +1,49 @@
+---
+import CourseBlocks from "./CourseBlocks.astro";
+import CourseOutline from "./CourseOutline.astro";
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { courseReferencePath, type CourseReference } from "../lib/learn-course";
+import { lastModified } from "../lib/last-modified";
+import { getCurrentReleases } from "../lib/zig-release";
+
+interface Props {
+  reference: CourseReference;
+}
+
+const { reference } = Astro.props;
+const { stable } = await getCurrentReleases();
+const updated = lastModified(
+  "src/content/learn/references.json",
+  "src/components/LearnReference.astro",
+);
+---
+
+<SiteLayout
+  locale="zh-CN"
+  path={`learn/reference/${reference.route}`}
+  title={`${reference.title} | Zig Web`}
+  description={reference.lede}
+  referenceUrl={stable.docs}
+  englishRevision="learn-course-0.17.1"
+  alternates={{ "zh-CN": courseReferencePath(reference.route) }}
+  lastModified={updated}
+>
+  <article class="course-article shell section-space">
+    <header class="course-lesson-header">
+      <a class="course-back-link" href={courseReferencePath()}>
+        <span aria-hidden="true">←</span>
+        速查与术语
+      </a>
+      <p class="course-kicker mt-5">Reference {String(reference.num).padStart(2, "0")}</p>
+      <h1>{reference.title}</h1>
+      <p class="course-lede">{reference.lede}</p>
+    </header>
+
+    <div class="article-layout has-outline">
+      <CourseOutline headings={reference.headings} />
+      <div class="article-content course-content">
+        <CourseBlocks blocks={reference.body} />
+      </div>
+    </div>
+  </article>
+</SiteLayout>

@@ -1,0 +1,164 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import {
+  courseLessons,
+  courseParts,
+  coursePath,
+  courseReferencePath,
+  courseReferences,
+  courseRoute,
+  courseVersion,
+  lessonsForPart,
+} from "../lib/learn-course";
+import { lastModified } from "../lib/last-modified";
+import { getCurrentReleases } from "../lib/zig-release";
+
+const { stable } = await getCurrentReleases();
+const updated = lastModified(
+  "src/content/learn/course.json",
+  "src/components/LearnCourseIndex.astro",
+);
+const firstLesson = courseLessons[0];
+---
+
+<SiteLayout
+  locale="zh-CN"
+  path="learn/course"
+  title="Zig 从零到主力语言 | Zig Web"
+  description="面向有 TypeScript/JavaScript 经验的开发者，33 节 Zig 0.17.1 完整课程。"
+  referenceUrl={stable.docs}
+  englishRevision="learn-course-0.17.1"
+  alternates={{ "zh-CN": "/zh-CN/learn/course/" }}
+  lastModified={updated}
+>
+  <section class="shell section-space" aria-labelledby="course-title">
+    <a
+      class="mb-4 inline-flex min-h-11 items-center text-sm font-semibold text-secondary hover:text-accent-ink"
+      href="/zh-CN/learn/"
+    >
+      <span class="mr-2" aria-hidden="true">
+        ←
+      </span>
+      学习 Zig
+    </a>
+    <p class="course-kicker">Zig {courseVersion} · Complete course</p>
+    <h1
+      id="course-title"
+      class="course-hero-title m-0 mt-3 font-display text-[length:clamp(2.8rem,6vw,5.2rem)] leading-[1.04] font-[720] tracking-[-0.05em] [overflow-wrap:anywhere]"
+    >
+      Zig 从零到主力语言
+    </h1>
+    <p class="mt-5 max-w-[48ch] text-[length:clamp(1rem,1.8vw,1.18rem)] leading-[1.7] text-secondary">
+      不是语法清单，而是一条从第一行代码走到 allocator、comptime、标准库阅读、并发、网络、时区、C
+      互操作和 WASM 的完整路线。
+    </p>
+    <div class="course-statline" aria-label="课程信息">
+      <span>33 节课</span>
+      <span>12 天压缩路线</span>
+      <span>Zig 0.17.1</span>
+      <span>面向 TS/JS 开发者</span>
+    </div>
+    <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+      <a
+        class="hero-button bg-accent px-4 text-on-accent no-underline hover:bg-[#ffbd4f]"
+        href={coursePath(firstLesson.route)}
+      >
+        从第 1 课开始
+        <span class="ml-2" aria-hidden="true">
+          →
+        </span>
+      </a>
+      <a class="hero-button text-ink underline hover:text-accent-ink" href="#route">
+        查看 12 天路线
+      </a>
+    </div>
+  </section>
+
+  <section id="route" class="bg-section scroll-mt-8" aria-labelledby="route-title">
+    <div class="shell section-space">
+      <div class="course-section-intro">
+        <div>
+          <p class="course-kicker">Study plan</p>
+          <h2 id="route-title" class="section-heading mt-2">
+            12 天压缩路线
+          </h2>
+        </div>
+        <p class="section-copy">
+          内容不减，只压缩等待和重复。每天按 6–9 小时安排：读课、做测验、写练习、当天回看错题。
+          某天没完成就顺延一天，不要跳过应用场景和反例。
+        </p>
+      </div>
+      <ol class="course-route-list" role="list">
+        {courseRoute.map((item) => (
+          <li class="course-route-item">
+            <span class="course-route-day">{item.day}</span>
+            <span class="course-route-lessons">第 {item.lessons} 课</span>
+            <p>{item.output}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="shell section-space" aria-labelledby="lessons-title">
+    <div class="course-section-intro">
+      <div>
+        <p class="course-kicker">Curriculum</p>
+        <h2 id="lessons-title" class="section-heading mt-2">
+          33 节课，六个阶段
+        </h2>
+      </div>
+      <p class="section-copy">每课包含解释、应用场景、常见坑、测验、动手任务和原始资料。</p>
+    </div>
+    <div class="course-parts">
+      {courseParts.map((part) => (
+        <section class="course-part-block" aria-labelledby={`part-${part.num}`}>
+          <div class="course-part-head">
+            <span class="course-part-number">Part {String(part.num).padStart(2, "0")}</span>
+            <h3 id={`part-${part.num}`}>{part.title}</h3>
+            <span class="course-part-range">{part.range}</span>
+          </div>
+          <ol class="course-lesson-list" role="list">
+            {lessonsForPart(part).map((lesson) => (
+              <li>
+                <a class="course-lesson-row" href={coursePath(lesson.route)}>
+                  <span class="course-lesson-number">{String(lesson.num).padStart(2, "0")}</span>
+                  <span class="course-lesson-copy">
+                    <strong>{lesson.title}</strong>
+                    <span>{lesson.lede}</span>
+                  </span>
+                  <span class="course-lesson-meta">{lesson.minutes}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
+    </div>
+  </section>
+
+  <section class="bg-section" aria-labelledby="reference-title">
+    <div class="shell section-space">
+      <div class="course-section-intro">
+        <div>
+          <p class="course-kicker">Reference</p>
+          <h2 id="reference-title" class="section-heading mt-2">
+            速查与术语
+          </h2>
+        </div>
+        <p class="section-copy">课程之外需要快速回看时，从这里进入。</p>
+      </div>
+      <ul class="course-reference-grid" role="list">
+        {courseReferences.map((reference) => (
+          <li>
+            <a href={courseReferencePath(reference.route)}>
+              <span class="course-reference-number">{String(reference.num).padStart(2, "0")}</span>
+              <strong>{reference.title}</strong>
+              <span>{reference.lede}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</SiteLayout>

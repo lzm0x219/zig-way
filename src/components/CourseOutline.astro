@@ -1,0 +1,93 @@
+---
+import type { CourseHeading } from "../lib/learn-course";
+
+interface Props {
+  headings: CourseHeading[];
+}
+
+const { headings } = Astro.props;
+---
+
+{headings.length > 0 && (
+  <details class="article-outline course-outline" data-course-outline open>
+    <summary class="article-outline-trigger">
+      <span>本页目录</span>
+      <span class="article-outline-count" aria-hidden="true">
+        {headings.length}
+      </span>
+      <svg
+        class="article-outline-chevron"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        aria-hidden="true"
+      >
+        <path d="m4 6 4 4 4-4" />
+      </svg>
+    </summary>
+    <nav aria-label="本页目录">
+      <p class="article-outline-label">本页目录</p>
+      <ol>
+        {headings.map((heading) => (
+          <li class:list={heading.level === 3 ? "pl-3" : undefined}>
+            <a href={`#${encodeURIComponent(heading.id)}`}>{heading.text}</a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  </details>
+)}
+
+<script>
+  const outlines = [...document.querySelectorAll<HTMLDetailsElement>("[data-course-outline]")];
+
+  if (outlines.length > 0) {
+    const compact = matchMedia("(max-width: 63.999rem)");
+    const syncDisclosure = () => {
+      for (const outline of outlines) outline.open = !compact.matches;
+    };
+
+    syncDisclosure();
+    compact.addEventListener("change", syncDisclosure);
+
+    for (const outline of outlines) {
+      const links = [...outline.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')];
+      const headings = links
+        .map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))))
+        .filter((heading): heading is HTMLElement => heading !== null);
+
+      if (headings.length === 0) continue;
+
+      let active: HTMLElement | undefined;
+      let frame = 0;
+      const update = () => {
+        frame = 0;
+        const marker = scrollY + Math.min(innerHeight * 0.22, 180);
+        let current = headings[0];
+        for (const heading of headings) {
+          if (heading.getBoundingClientRect().top + scrollY <= marker) current = heading;
+        }
+        if (current === active) return;
+        active = current;
+        for (const link of links) {
+          if (link.hash.slice(1) === current.id) link.setAttribute("aria-current", "location");
+          else link.removeAttribute("aria-current");
+        }
+      };
+      const schedule = () => {
+        if (!frame) frame = requestAnimationFrame(update);
+      };
+
+      outline.addEventListener("click", (event) => {
+        if (compact.matches && event.target instanceof Element && event.target.closest("a")) {
+          outline.open = false;
+        }
+      });
+      addEventListener("scroll", schedule, { passive: true });
+      addEventListener("resize", schedule);
+      addEventListener("hashchange", schedule);
+      update();
+    }
+  }
+</script>

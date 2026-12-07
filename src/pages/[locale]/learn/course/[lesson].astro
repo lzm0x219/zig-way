@@ -1,0 +1,19 @@
+---
+import LearnCourseLesson from "../../../../components/LearnCourseLesson.astro";
+import { courseLessons } from "../../../../lib/learn-course";
+
+export function getStaticPaths() {
+  return courseLessons.map((lesson) => ({
+    params: { locale: "zh-CN", lesson: lesson.route },
+    props: { lesson },
+  }));
+}
+
+interface Props {
+  lesson: (typeof courseLessons)[number];
+}
+
+const { lesson } = Astro.props;
+---
+
+<LearnCourseLesson {lesson} />
