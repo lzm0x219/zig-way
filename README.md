@@ -18,6 +18,8 @@ working project. It is not an official Zig site; Zig's own documentation remains
   and run it.
 - **Reference and runnable examples** — browse the standard library, release channels, and small
   Zig programs.
+- **A complete Chinese course** — 33 lessons from first syntax to allocators, comptime, the
+  standard library, concurrency, networking, time zones, C interop and WASM.
 - **A reading experience built for focus** — light, dark, and system themes; responsive layouts;
   works without JavaScript.
 

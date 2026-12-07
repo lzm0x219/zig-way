@@ -1,7 +1,7 @@
 ---
-import { Code } from "astro:components";
 import hello from "../../examples/cross-compile/hello.zig?raw";
 import SiteLayout from "../layouts/SiteLayout.astro";
+import SiteCode from "./SiteCode.astro";
 import { homeCopy, homeExampleLinks } from "../lib/home-copy";
 import { englishLearnRevision, learnCopy, learnTranslationNeedsReview } from "../lib/learn-copy";
 import { defaultLocale, type Locale } from "../lib/locales";
@@ -27,7 +27,6 @@ const startUrl = localOfficialUrl(new URL("intro/getting-started/", officialHome
 const toolsUrl = localOfficialUrl(new URL("intro/tools/", officialHome).href, locale);
 const modeReferenceUrl = localOfficialUrl(new URL("#Optimization-Mode", referenceUrl).href, locale);
 const examples = homeExampleLinks(copy, pagePath(locale));
-const themes = { light: "github-light", dark: "github-dark" } as const;
 const path = "learn/getting-started";
 const updated = lastModified("src/lib/learn-copy.ts", "src/components/GettingStarted.astro");
 const guideSections = [
@@ -124,7 +123,7 @@ const guideSections = [
         <p class="section-copy mt-3">{learn.helloDescription}</p>
       </div>
       <div class="editor min-w-0">
-        <Code code={hello.trimEnd()} lang="zig" {themes} wrap={false} />
+        <SiteCode code={hello.trimEnd()} lang="zig" />
         <pre
           class="overflow-auto"
           lang="en"

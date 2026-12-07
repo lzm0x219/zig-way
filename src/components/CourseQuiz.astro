@@ -1,0 +1,87 @@
+---
+import type { CourseQuizItem } from "../lib/learn-course";
+
+interface Props {
+  quiz: CourseQuizItem[];
+}
+
+const { quiz } = Astro.props;
+const letters = ["a", "b", "c", "d"];
+---
+
+<section id="quiz" class="course-section" aria-labelledby="quiz-title">
+  <div class="course-section-heading">
+    <p class="course-kicker">Checkpoint</p>
+    <h2 id="quiz-title">先别翻页，先判断</h2>
+  </div>
+  <p>每题点一个答案，马上有反馈。答错可以重试。</p>
+  <div class="course-quiz" data-course-quiz>
+    {quiz.map((item, index) => (
+      <div class="course-quiz-question" data-answer={item.answer} data-explanation={item.why}>
+        <p class="course-quiz-prompt">
+          <span>{index + 1}.</span> <Fragment set:html={item.q} />
+        </p>
+        <div class="course-quiz-options">
+          {item.options.map((option, optionIndex) => (
+            <button type="button" data-option={letters[optionIndex]}>
+              <Fragment set:html={option} />
+            </button>
+          ))}
+        </div>
+        <p class="course-quiz-feedback" aria-live="polite" />
+      </div>
+    ))}
+    <button type="button" class="course-quiz-reset">
+      重置答案
+    </button>
+  </div>
+</section>
+
+<script>
+  for (const quiz of document.querySelectorAll<HTMLElement>("[data-course-quiz]")) {
+    const questions = quiz.querySelectorAll<HTMLElement>(".course-quiz-question");
+    const reset = quiz.querySelector<HTMLButtonElement>(".course-quiz-reset");
+
+    for (const question of questions) {
+      const answer = question.dataset.answer;
+      const explanation = question.dataset.explanation ?? "";
+      const feedback = question.querySelector<HTMLElement>(".course-quiz-feedback");
+      const buttons = question.querySelectorAll<HTMLButtonElement>("[data-option]");
+
+      for (const button of buttons) {
+        button.addEventListener("click", () => {
+          for (const other of buttons) {
+            other.classList.remove("is-correct", "is-wrong");
+          }
+
+          if (button.dataset.option === answer) {
+            button.classList.add("is-correct");
+            if (feedback) {
+              feedback.textContent = `对了。${explanation ? ` ${explanation}` : ""}`;
+              feedback.className = "course-quiz-feedback is-good";
+            }
+          } else {
+            button.classList.add("is-wrong");
+            if (feedback) {
+              feedback.textContent = "再看一眼，答案不在这个选项里。";
+              feedback.className = "course-quiz-feedback is-bad";
+            }
+          }
+        });
+      }
+    }
+
+    reset?.addEventListener("click", () => {
+      for (const question of questions) {
+        for (const button of question.querySelectorAll<HTMLButtonElement>("[data-option]")) {
+          button.classList.remove("is-correct", "is-wrong");
+        }
+        const feedback = question.querySelector<HTMLElement>(".course-quiz-feedback");
+        if (feedback) {
+          feedback.textContent = "";
+          feedback.className = "course-quiz-feedback";
+        }
+      }
+    });
+  }
+</script>

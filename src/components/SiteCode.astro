@@ -1,0 +1,18 @@
+---
+import type { CodeLanguage } from "astro";
+import { Code } from "astro:components";
+import { codeThemes, codeTransformers } from "../lib/code-themes";
+
+interface Props {
+  code: string;
+  lang?: CodeLanguage;
+}
+
+// One renderer for every highlighted block so that all of them share the same
+// palette and the dark-mode token swap in `src/styles/global.css`. Reaching for
+// `<Code>` directly means re-applying both by hand, which is how course code
+// ended up with light-theme colours on a dark surface.
+const { code, lang = "plaintext" } = Astro.props;
+---
+
+<Code code={code} lang={lang} themes={codeThemes} transformers={codeTransformers} wrap={false} />

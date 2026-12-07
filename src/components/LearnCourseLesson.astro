@@ -1,0 +1,188 @@
+---
+import CourseBlocks from "./CourseBlocks.astro";
+import CourseOutline from "./CourseOutline.astro";
+import CourseQuiz from "./CourseQuiz.astro";
+import SiteLayout from "../layouts/SiteLayout.astro";
+import {
+  courseNeighbors,
+  courseParts,
+  coursePath,
+  courseReferencePath,
+  type CourseHeading,
+  type CourseLesson,
+} from "../lib/learn-course";
+import { lastModified } from "../lib/last-modified";
+import { getCurrentReleases } from "../lib/zig-release";
+
+interface Props {
+  lesson: CourseLesson;
+}
+
+const { lesson } = Astro.props;
+const { stable } = await getCurrentReleases();
+const { previous, next } = courseNeighbors(lesson);
+const part = courseParts.find((item) => item.num === lesson.part);
+const updated = lastModified(
+  "src/content/learn/course.json",
+  "src/components/LearnCourseLesson.astro",
+);
+const outline: CourseHeading[] = [
+  ...lesson.headings,
+  ...(lesson.scenarios.length > 0
+    ? [{ id: "scenarios", level: 2, text: "应用场景：什么时候会用到" }]
+    : []),
+  ...(lesson.pitfalls.length > 0 ? [{ id: "pitfalls", level: 2, text: "常见坑与反例" }] : []),
+  ...(lesson.quiz.length > 0 ? [{ id: "quiz", level: 2, text: "先别翻页，先判断" }] : []),
+  ...(lesson.exercise ? [{ id: "practice", level: 2, text: lesson.exercise.title }] : []),
+  ...(lesson.sources.length > 0 ? [{ id: "sources", level: 2, text: "原始资料" }] : []),
+];
+---
+
+<SiteLayout
+  locale="zh-CN"
+  path={`learn/course/${lesson.route}`}
+  title={`${String(lesson.num).padStart(2, "0")} · ${lesson.title} | Zig Web`}
+  description={lesson.lede}
+  referenceUrl={stable.docs}
+  englishRevision="learn-course-0.17.1"
+  alternates={{ "zh-CN": coursePath(lesson.route) }}
+  lastModified={updated}
+>
+  <article class="course-article shell section-space">
+    <header class="course-lesson-header">
+      <a class="course-back-link" href={coursePath()}>
+        <span aria-hidden="true">←</span>
+        完整课程
+      </a>
+      <div class="course-lesson-kicker">
+        <span>Lesson {String(lesson.num).padStart(2, "0")}</span>
+        <span>{part ? `Part ${String(part.num).padStart(2, "0")} · ${part.title}` : ""}</span>
+      </div>
+      <h1>{lesson.title}</h1>
+      <p class="course-lede">{lesson.lede}</p>
+      <div class="course-meta">
+        <span>{lesson.minutes}</span>
+        <span>先修：{lesson.prereq}</span>
+        <span>练习：{lesson.exerciseLabel}</span>
+      </div>
+    </header>
+
+    <div class="course-goals">
+      <p class="course-kicker">By the end</p>
+      <h2>本课目标</h2>
+      <ul>
+        {lesson.goals.map((goal) => (
+          <li>
+            <Fragment set:html={goal} />
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class:list={["article-layout", outline.length > 0 && "has-outline"]}>
+      <CourseOutline headings={outline} />
+      <div class="article-content course-content">
+        <CourseBlocks blocks={lesson.body} />
+
+        {lesson.scenarios.length > 0 && (
+          <section id="scenarios" class="course-section">
+            <div class="course-section-heading">
+              <p class="course-kicker">In practice</p>
+              <h2>应用场景：什么时候会用到</h2>
+            </div>
+            <p>这一节回答“学它到底解决什么问题”，而不是只给语法。</p>
+            <ul class="checklist">
+              {lesson.scenarios.map((item) => (
+                <li>
+                  <Fragment set:html={item} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {lesson.pitfalls.length > 0 && (
+          <section id="pitfalls" class="course-section">
+            <div class="course-section-heading">
+              <p class="course-kicker">Watch out</p>
+              <h2>常见坑与反例</h2>
+            </div>
+            <ul class="checklist">
+              {lesson.pitfalls.map((item) => (
+                <li>
+                  <Fragment set:html={item} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {lesson.quiz.length > 0 && <CourseQuiz quiz={lesson.quiz} />}
+
+        {lesson.exercise && (
+          <section id="practice" class="course-section">
+            <div class="course-section-heading">
+              <p class="course-kicker">Practice</p>
+              <h2>{lesson.exercise.title}</h2>
+            </div>
+            <CourseBlocks blocks={lesson.exercise.body} />
+            {lesson.exercise.code && (
+              <CourseBlocks blocks={[{ type: "code", lang: "zig", code: lesson.exercise.code }]} />
+            )}
+            {lesson.exercise.expected && (
+              <>
+                <p>期望输出：</p>
+                <CourseBlocks
+                  blocks={[{ type: "code", lang: "text", code: lesson.exercise.expected }]}
+                />
+              </>
+            )}
+          </section>
+        )}
+
+        {lesson.sources.length > 0 && (
+          <section id="sources" class="course-section">
+            <div class="course-section-heading">
+              <p class="course-kicker">Sources</p>
+              <h2>原始资料</h2>
+            </div>
+            <p>课程解释之外，遇到不确定的细节以官方资料为准。</p>
+            <ul class="course-source-list">
+              {lesson.sources.map((source) => (
+                <li>
+                  <a href={source.url}>{source.title}</a>
+                  <span>{source.why}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+    </div>
+
+    <nav class="course-pagination" aria-label="课程翻页">
+      {previous ? (
+        <a href={coursePath(previous.route)}>
+          <span>上一课 · {String(previous.num).padStart(2, "0")}</span>
+          <strong>{previous.title}</strong>
+        </a>
+      ) : (
+        <a href={coursePath()}>
+          <span>课程目录</span>
+          <strong>返回全部 33 课</strong>
+        </a>
+      )}
+      {next ? (
+        <a class="course-pagination-next" href={coursePath(next.route)}>
+          <span>下一课 · {String(next.num).padStart(2, "0")}</span>
+          <strong>{next.title}</strong>
+        </a>
+      ) : (
+        <a class="course-pagination-next" href={courseReferencePath()}>
+          <span>继续查</span>
+          <strong>速查与术语</strong>
+        </a>
+      )}
+    </nav>
+  </article>
+</SiteLayout>

@@ -1,0 +1,19 @@
+---
+import LearnReference from "../../../../components/LearnReference.astro";
+import { courseReferences } from "../../../../lib/learn-course";
+
+export function getStaticPaths() {
+  return courseReferences.map((reference) => ({
+    params: { locale: "zh-CN", reference: reference.route },
+    props: { reference },
+  }));
+}
+
+interface Props {
+  reference: (typeof courseReferences)[number];
+}
+
+const { reference } = Astro.props;
+---
+
+<LearnReference {reference} />

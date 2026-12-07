@@ -1,0 +1,590 @@
+{
+  "references": [
+    {
+      "num": 1,
+      "route": "0001-zig-basics",
+      "title": "Zig 基础语法速查",
+      "lede": "第 1 课的压缩版。忘了语法时先看这里，再回到官方语言参考确认细节。",
+      "body": [
+        {
+          "type": "html",
+          "html": "\n    \n    \n\n    <section>\n        <h2 id=\"r1-1\">程序骨架</h2>\n        "
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "const std = @import(\"std\");\n\npub fn main() void {\n    std.debug.print(\"hello, zig\\n\", .{});\n}"
+        },
+        {
+          "type": "html",
+          "html": "\n        <p><code>@import(\"std\")</code> 导入标准库；<code>pub fn main() void</code> 是入口；<code>std.debug.print</code> 打印到标准错误。</p>\n    </section>\n\n    <section>\n        <h2 id=\"r1-2\">变量绑定</h2>\n        "
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "const birth_year: i32 = 1990; // 不能重新赋值\nvar current_year: i32 = 2026; // 可以重新赋值\n\ncurrent_year += 1;"
+        },
+        {
+          "type": "html",
+          "html": "\n        <p>语法是 <code>const 名字: 类型 = 值;</code> 或 <code>var 名字: 类型 = 值;</code>。类型写在名字后面，不能省略。</p>\n    </section>\n\n    <section>\n        <h2 id=\"r1-3\">常见类型</h2>\n        <table>\n            <thead>\n                <tr><th>写法</th><th>含义</th></tr>\n            </thead>\n            <tbody>\n                <tr><td><code>i32</code></td><td>32 位有符号整数</td></tr>\n                <tr><td><code>u32</code></td><td>32 位无符号整数</td></tr>\n                <tr><td><code>f64</code></td><td>64 位浮点数</td></tr>\n                <tr><td><code>bool</code></td><td><code>true</code> 或 <code>false</code></td></tr>\n                <tr><td><code>void</code></td><td>没有值；常用于“不返回”的函数</td></tr>\n                <tr><td><code>[]const u8</code></td><td>只读字节切片，常用来表示字符串</td></tr>\n                <tr><td><code>?T</code></td><td>可选值；后面课程会学</td></tr>\n                <tr><td><code>!T</code></td><td>错误联合；后面课程会学</td></tr>\n            </tbody>\n        </table>\n        <p class=\"small\">整数类型还有 <code>i8/i16/i64/isize</code> 和 <code>u8/u16/u64/usize</code>。先记住 <code>i32</code>、<code>u8</code>、<code>usize</code> 这三个最常用。</p>\n    </section>\n\n    <section>\n        <h2 id=\"r1-4\">函数</h2>\n        "
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "fn add(a: i32, b: i32) i32 {\n    return a + b;\n}\n\nconst sum: i32 = add(3, 4);"
+        },
+        {
+          "type": "html",
+          "html": "\n        <p>参数写 <code>名字: 类型</code>；返回类型写在参数列表后面；用 <code>return</code> 返回值。</p>\n    </section>\n\n    <section>\n        <h2 id=\"r1-5\">打印格式</h2>\n        "
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "const age: i32 = 36;\nstd.debug.print(\"age = {d}\\n\", .{age});\nstd.debug.print(\"name = {s}\\n\", .{\"zig\"});"
+        },
+        {
+          "type": "html",
+          "html": "\n        <table>\n            <thead>\n                <tr><th>格式符</th><th>用途</th></tr>\n            </thead>\n            <tbody>\n                <tr><td><code>{d}</code></td><td>十进制整数</td></tr>\n                <tr><td><code>{s}</code></td><td>字符串 / 字节切片</td></tr>\n                <tr><td><code>{x}</code></td><td>十六进制</td></tr>\n                <tr><td><code>{any}</code></td><td>调试输出任意值</td></tr>\n            </tbody>\n        </table>\n        <p>第二个参数是元组：<code>.{age}</code>、<code>.{\"zig\"}</code>，参数按顺序填入格式字符串。</p>\n    </section>\n\n    <section>\n        <h2 id=\"r1-6\">常用命令</h2>\n        "
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "zig run hello.zig                 # 编译并运行\nzig test hello.zig                # 运行 test 块\nzig fmt hello.zig                 # 格式化\nzig build                         # 按 build.zig 构建\nzig build run -- arg1 arg2        # 构建并传参运行"
+        },
+        {
+          "type": "html",
+          "html": "\n    </section>\n\n    <section>\n        <h2 id=\"r1-7\">三个常见报错</h2>\n        <ul class=\"checklist\">\n            <li><code>expected ';'</code>：上一行少了分号。Zig 语句末尾必须有分号。</li>\n            <li><code>cannot assign to constant</code>：你给 <code>const</code> 绑定的名字重新赋值了。</li>\n            <li><code>unused local constant</code>：局部变量声明了但没用。删掉它，或用 <code>_ = 名字;</code> 明确表示不用。</li>\n        </ul>\n    </section>\n\n    <section>\n        <h2 id=\"r1-8\">原始资料</h2>\n        <ul class=\"checklist\">\n            <li><a href=\"https://ziglang.org/documentation/0.17.1/#Hello-World\">Hello World</a></li>\n            <li><a href=\"https://ziglang.org/documentation/0.17.1/#Variables\">Variables</a></li>\n            <li><a href=\"https://ziglang.org/documentation/0.17.1/#Functions\">Functions</a></li>\n            <li><a href=\"https://ziglang.org/documentation/0.17.1/#Primitive-Types\">Primitive Types</a></li>\n        </ul>\n    </section>\n\n    \n"
+        }
+      ],
+      "headings": [
+        {
+          "id": "r1-1",
+          "level": 2,
+          "text": "程序骨架"
+        },
+        {
+          "id": "r1-2",
+          "level": 2,
+          "text": "变量绑定"
+        },
+        {
+          "id": "r1-3",
+          "level": 2,
+          "text": "常见类型"
+        },
+        {
+          "id": "r1-4",
+          "level": 2,
+          "text": "函数"
+        },
+        {
+          "id": "r1-5",
+          "level": 2,
+          "text": "打印格式"
+        },
+        {
+          "id": "r1-6",
+          "level": 2,
+          "text": "常用命令"
+        },
+        {
+          "id": "r1-7",
+          "level": 2,
+          "text": "三个常见报错"
+        },
+        {
+          "id": "r1-8",
+          "level": 2,
+          "text": "原始资料"
+        }
+      ]
+    },
+    {
+      "num": 2,
+      "route": "allocators",
+      "title": "分配器速查",
+      "lede": "Zig 不隐藏内存分配。先选 allocator，再明确谁负责释放。",
+      "body": [
+        {
+          "type": "html",
+          "html": "\n    \n    \n\n    <section>\n        <h2 id=\"r2-1\">基本操作</h2>\n        "
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "const buffer = try allocator.alloc(u8, 1024);\ndefer allocator.free(buffer);\n\nconst copy = try allocator.dupe(u8, \"hello\");\ndefer allocator.free(copy);\n\nconst point = try allocator.create(Point);\ndefer allocator.destroy(point);"
+        },
+        {
+          "type": "html",
+          "html": "\n    </section>\n\n    <section>\n        <h2 id=\"r2-2\">选哪个分配器</h2>\n        <table>\n            <thead><tr><th>分配器</th><th>用途</th></tr></thead>\n            <tbody>\n                <tr><td><code>std.testing.allocator</code></td><td>测试，自动报告泄漏</td></tr>\n                <tr><td><code>std.heap.DebugAllocator(.{})</code></td><td>调试程序，查泄漏和越界</td></tr>\n                <tr><td><code>std.heap.ArenaAllocator</code></td><td>一批对象一起释放</td></tr>\n                <tr><td><code>std.heap.page_allocator</code></td><td>少次、大块、长期分配</td></tr>\n                <tr><td><code>std.heap.smp_allocator</code></td><td>多线程通用分配</td></tr>\n            </tbody>\n        </table>\n    </section>\n\n    <section>\n        <h2 id=\"r2-3\">DebugAllocator 泄漏检查</h2>\n        "
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "var gpa: std.heap.DebugAllocator(.{}) = .init;\ndefer std.debug.assert(gpa.deinit() == .ok);\nconst allocator = gpa.allocator();"
+        },
+        {
+          "type": "html",
+          "html": "\n        <p>0.17.1 里旧教程的 <code>GeneralPurposeAllocator</code> 已经过时，优先用 <code>DebugAllocator</code>。</p>\n    </section>\n\n    <section>\n        <h2 id=\"r2-4\">Arena</h2>\n        "
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "var arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);\ndefer arena.deinit();\nconst a = arena.allocator();\n\nconst one = try a.dupe(u8, \"hello\");\nconst two = try a.dupe(u8, \"world\");\n// 不需要单独 free"
+        },
+        {
+          "type": "html",
+          "html": "\n        <p>适合解析树、请求级临时对象、一次性构建输出。不能单独释放其中一个对象。</p>\n    </section>\n\n    <section>\n        <h2 id=\"r2-5\">所有权检查</h2>\n        <ul class=\"checklist\">\n            <li>返回 <code>[]u8</code> 的函数，文档要写清调用方是否负责 free。</li>\n            <li>借用 <code>[]const u8</code> 的函数，不拥有底层内存。</li>\n            <li>拿到资源后下一行写 <code>defer</code> 或 <code>errdefer</code>。</li>\n            <li>不要 defer 一个之后会被重新赋值的变量。</li>\n        </ul>\n    </section>\n\n    \n"
+        }
+      ],
+      "headings": [
+        {
+          "id": "r2-1",
+          "level": 2,
+          "text": "基本操作"
+        },
+        {
+          "id": "r2-2",
+          "level": 2,
+          "text": "选哪个分配器"
+        },
+        {
+          "id": "r2-3",
+          "level": 2,
+          "text": "DebugAllocator 泄漏检查"
+        },
+        {
+          "id": "r2-4",
+          "level": 2,
+          "text": "Arena"
+        },
+        {
+          "id": "r2-5",
+          "level": 2,
+          "text": "所有权检查"
+        }
+      ]
+    },
+    {
+      "num": 3,
+      "route": "build-and-test",
+      "title": "构建与测试速查",
+      "lede": "build.zig 是构建图；test 块是语言的一部分。",
+      "body": [
+        {
+          "type": "html",
+          "html": "\n    \n    \n\n    <section>\n        <h2 id=\"r3-1\">常用命令</h2>\n        "
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "zig build\nzig build run -- arg1 arg2\nzig build test\nzig build -Doptimize=ReleaseSafe\nzig build -Dtarget=x86_64-linux-gnu\nzig fmt src\nzig test src/main.zig"
+        },
+        {
+          "type": "html",
+          "html": "\n    </section>\n\n    <section>\n        <h2 id=\"r3-2\">最小 build.zig</h2>\n        "
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "const std = @import(\"std\");\n\npub fn build(b: *std.Build) void {\n    const target = b.standardTargetOptions(.{});\n    const optimize = b.standardOptimizeOption(.{});\n\n    const mod = b.addModule(\"app\", .{\n        .root_source_file = b.path(\"src/root.zig\"),\n        .target = target,\n    });\n\n    const exe = b.addExecutable(.{\n        .name = \"app\",\n        .root_module = b.createModule(.{\n            .root_source_file = b.path(\"src/main.zig\"),\n            .target = target,\n            .optimize = optimize,\n            .imports = &.{.{ .name = \"app\", .module = mod }},\n        }),\n    });\n    b.installArtifact(exe);\n\n    const run_cmd = b.addRunArtifact(exe);\n    run_cmd.step.dependOn(b.getInstallStep());\n    run_cmd.addPassthruArgs();\n    const run_step = b.step(\"run\", \"Run the app\");\n    run_step.dependOn(&run_cmd.step);\n\n    const tests = b.addTest(.{ .root_module = mod });\n    const run_tests = b.addRunArtifact(tests);\n    const test_step = b.step(\"test\", \"Run tests\");\n    test_step.dependOn(&run_tests.step);\n}"
+        },
+        {
+          "type": "html",
+          "html": "\n    </section>\n\n    <section>\n        <h2 id=\"r3-3\">测试断言</h2>\n        "
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "test \"clamp\" {\n    try std.testing.expect(clamp(5, 0, 3) == 3);\n    try std.testing.expectEqual(@as(i32, 3), clamp(5, 0, 3));\n    try std.testing.expectEqualSlices(u8, \"abc\", actual);\n    try std.testing.expectError(error.Invalid, parse(\"x\"));\n}"
+        },
+        {
+          "type": "html",
+          "html": "\n    </section>\n\n    <section>\n        <h2 id=\"r3-4\">构建文件</h2>\n        <ul class=\"checklist\">\n            <li><code>build.zig</code>：模块、产物、步骤和依赖。</li>\n            <li><code>build.zig.zon</code>：包身份、版本、依赖和打包路径。</li>\n            <li><code>zig fetch --save URL</code>：添加依赖。</li>\n            <li><code>zig build --help</code>：查看当前项目暴露的选项和步骤。</li>\n        </ul>\n    </section>\n\n    \n"
+        }
+      ],
+      "headings": [
+        {
+          "id": "r3-1",
+          "level": 2,
+          "text": "常用命令"
+        },
+        {
+          "id": "r3-2",
+          "level": 2,
+          "text": "最小 build.zig"
+        },
+        {
+          "id": "r3-3",
+          "level": 2,
+          "text": "测试断言"
+        },
+        {
+          "id": "r3-4",
+          "level": 2,
+          "text": "构建文件"
+        }
+      ]
+    },
+    {
+      "num": 4,
+      "route": "c-and-wasm",
+      "title": "C 与 WASM 速查",
+      "lede": "跨语言边界最重要的是契约：类型宽度、布局、字符串和内存所有权。",
+      "body": [
+        {
+          "type": "html",
+          "html": "\n    \n    \n\n    <section>\n        <h2 id=\"r4-1\">导出 C 函数</h2>\n        "
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "export fn add(a: c_int, b: c_int) c_int {\n    return a + b;\n}"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "zig build-lib add.zig -dynamic -O ReleaseSafe"
+        },
+        {
+          "type": "html",
+          "html": "\n    </section>\n\n    <section>\n        <h2 id=\"r4-2\">调用 C 函数</h2>\n        "
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "extern fn add(a: c_int, b: c_int) c_int;\n\nconst result = add(1, 2);"
+        },
+        {
+          "type": "html",
+          "html": "\n        <p>编译时链接对应库，声明必须和头文件完全一致。</p>\n    </section>\n\n    <section>\n        <h2 id=\"r4-3\">translate-c</h2>\n        "
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "zig translate-c header.h > bindings.zig"
+        },
+        {
+          "type": "html",
+          "html": "\n        <p>0.17 的新代码优先用 <code>translate-c</code> 生成绑定；旧教程的 <code>@cImport</code> 写法不要直接照抄。</p>\n    </section>\n\n    <section>\n        <h2 id=\"r4-4\">WASM 最小构建</h2>\n        "
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "export fn add(a: i32, b: i32) i32 {\n    return a + b;\n}"
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "zig build-exe add.zig \\\n  -target wasm32-freestanding \\\n  -fno-entry \\\n  -rdynamic \\\n  --export=add \\\n  -O ReleaseSmall \\\n  -femit-bin=add.wasm"
+        },
+        {
+          "type": "html",
+          "html": "\n    </section>\n\n    <section>\n        <h2 id=\"r4-5\">JS 加载</h2>\n        "
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "const bytes = await fetch(\"add.wasm\").then((r) => r.arrayBuffer());\nconst { instance } = await WebAssembly.instantiate(bytes);\nconsole.log(instance.exports.add(2, 3));"
+        },
+        {
+          "type": "html",
+          "html": "\n        <p>字符串用指针 + 长度传递；跨边界分配要导出 alloc/free。</p>\n    </section>\n\n    <section>\n        <h2 id=\"r4-6\">边界检查</h2>\n        <ul class=\"checklist\">\n            <li>C 结构体用 <code>extern struct</code>。</li>\n            <li>C 字符串是 <code>[*:0]const u8</code>，Zig 切片没有结尾 0。</li>\n            <li>WASM freestanding 没有文件、网络和线程。</li>\n            <li>先让最小函数跑通，再处理字符串和内存。</li>\n        </ul>\n    </section>\n\n    \n"
+        }
+      ],
+      "headings": [
+        {
+          "id": "r4-1",
+          "level": 2,
+          "text": "导出 C 函数"
+        },
+        {
+          "id": "r4-2",
+          "level": 2,
+          "text": "调用 C 函数"
+        },
+        {
+          "id": "r4-3",
+          "level": 2,
+          "text": "translate-c"
+        },
+        {
+          "id": "r4-4",
+          "level": 2,
+          "text": "WASM 最小构建"
+        },
+        {
+          "id": "r4-5",
+          "level": 2,
+          "text": "JS 加载"
+        },
+        {
+          "id": "r4-6",
+          "level": 2,
+          "text": "边界检查"
+        }
+      ]
+    },
+    {
+      "num": 5,
+      "route": "comptime",
+      "title": "comptime 速查",
+      "lede": "泛型、类型函数和反射都建立在“类型是编译期值”这件事上。",
+      "body": [
+        {
+          "type": "html",
+          "html": "\n    \n    \n\n    <section>\n        <h2 id=\"r5-1\">基本写法</h2>\n        "
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "const size = comptime 4 * 4;\n\nfn add(comptime T: type, a: T, b: T) T {\n    return a + b;\n}"
+        },
+        {
+          "type": "html",
+          "html": "\n    </section>\n\n    <section>\n        <h2 id=\"r5-2\">类型函数</h2>\n        "
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "fn Pair(comptime T: type) type {\n    return struct {\n        first: T,\n        second: T,\n    };\n}\n\nconst IntPair = Pair(i32);"
+        },
+        {
+          "type": "html",
+          "html": "\n    </section>\n\n    <section>\n        <h2 id=\"r5-3\">反射</h2>\n        "
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "fn printFields(comptime T: type, value: T) void {\n    switch (@typeInfo(T)) {\n        .@\"struct\" => |s| {\n            inline for (s.field_names) |field_name| {\n                std.debug.print(\"{s} = {any}\\n\", .{\n                    field_name,\n                    @field(value, field_name),\n                });\n            }\n        },\n        else => @compileError(\"expected struct\"),\n    }\n}"
+        },
+        {
+          "type": "html",
+          "html": "\n    </section>\n\n    <section>\n        <h2 id=\"r5-4\">常用内建</h2>\n        <table>\n            <thead><tr><th>内建</th><th>用途</th></tr></thead>\n            <tbody>\n                <tr><td><code>@TypeOf(x)</code></td><td>表达式类型</td></tr>\n                <tr><td><code>@typeName(T)</code></td><td>类型名字符串</td></tr>\n                <tr><td><code>@typeInfo(T)</code></td><td>类型信息</td></tr>\n                <tr><td><code>@field(v, \"x\")</code></td><td>按名字取字段</td></tr>\n                <tr><td><code>@hasField(T, \"x\")</code></td><td>字段是否存在</td></tr>\n                <tr><td><code>@compileError(msg)</code></td><td>编译期报错</td></tr>\n            </tbody>\n        </table>\n    </section>\n\n    <section>\n        <h2 id=\"r5-5\">边界</h2>\n        <ul class=\"checklist\">\n            <li>反射只存在于编译期，运行时没有类型元数据。</li>\n            <li><code>inline for</code> 会增加代码体积，不要滥用。</li>\n            <li>能用普通运行期参数解决，就不要全搬到 comptime。</li>\n        </ul>\n    </section>\n\n    \n"
+        }
+      ],
+      "headings": [
+        {
+          "id": "r5-1",
+          "level": 2,
+          "text": "基本写法"
+        },
+        {
+          "id": "r5-2",
+          "level": 2,
+          "text": "类型函数"
+        },
+        {
+          "id": "r5-3",
+          "level": 2,
+          "text": "反射"
+        },
+        {
+          "id": "r5-4",
+          "level": 2,
+          "text": "常用内建"
+        },
+        {
+          "id": "r5-5",
+          "level": 2,
+          "text": "边界"
+        }
+      ]
+    },
+    {
+      "num": 6,
+      "route": "concurrency",
+      "title": "并发速查",
+      "lede": "0.17.1 的锁和条件变量在 std.Io 下，不在 std.Thread 下。",
+      "body": [
+        {
+          "type": "html",
+          "html": "\n    \n    \n\n    <section>\n        <h2 id=\"r6-1\">启动和等待线程</h2>\n        "
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "fn worker(id: usize) void {\n    std.debug.print(\"worker {d}\\n\", .{id});\n}\n\nvar threads: [4]std.Thread = undefined;\nfor (&threads, 0..) |*thread, i| {\n    thread.* = try std.Thread.spawn(.{}, worker, .{i});\n}\nfor (threads) |thread| thread.join();"
+        },
+        {
+          "type": "html",
+          "html": "\n        <p>每个线程必须 <code>join</code> 或 <code>detach</code>。</p>\n    </section>\n\n    <section>\n        <h2 id=\"r6-2\">原子计数</h2>\n        "
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "var counter = std.atomic.Value(u32).init(0);\n\nfn bump(counter_ptr: *std.atomic.Value(u32)) void {\n    var i: usize = 0;\n    while (i < 1000) : (i += 1) {\n        _ = counter_ptr.fetchAdd(1, .monotonic);\n    }\n}"
+        },
+        {
+          "type": "html",
+          "html": "\n        <p><code>.monotonic</code> 只保证原子性；发布共享数据时要用 acquire/release 或锁。</p>\n    </section>\n\n    <section>\n        <h2 id=\"r6-3\">互斥锁</h2>\n        "
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "var mutex: std.Io.Mutex = .init;\n\ntry mutex.lock(io);\ndefer mutex.unlock(io);"
+        },
+        {
+          "type": "html",
+          "html": "\n        <p>锁是 <code>std.Io.Mutex</code>，<code>lock</code> 和 <code>unlock</code> 都需要 <code>io</code>。不要照抄旧教程的 <code>std.Thread.Mutex</code>。</p>\n    </section>\n\n    <section>\n        <h2 id=\"r6-4\">条件变量</h2>\n        "
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "var cond: std.Io.Condition = .init;\n\ntry cond.wait(io, &mutex);\n// 另一个线程：\ncond.signal(io);"
+        },
+        {
+          "type": "html",
+          "html": "\n        <p>等待时必须持有 mutex；<code>wait</code> 内部会释放锁，醒来后重新拿锁。</p>\n    </section>\n\n    <section>\n        <h2 id=\"r6-5\">规则</h2>\n        <ul class=\"checklist\">\n            <li>先写单线程版本和测试，再拆线程。</li>\n            <li>共享可变状态要么用锁，要么用原子，要么不共享。</li>\n            <li>不要在持锁时执行阻塞 IO 或长时间计算。</li>\n            <li>线程函数返回 <code>!void</code> 时，错误会被打印，但不会自动传给主线程。</li>\n        </ul>\n    </section>\n\n    \n"
+        }
+      ],
+      "headings": [
+        {
+          "id": "r6-1",
+          "level": 2,
+          "text": "启动和等待线程"
+        },
+        {
+          "id": "r6-2",
+          "level": 2,
+          "text": "原子计数"
+        },
+        {
+          "id": "r6-3",
+          "level": 2,
+          "text": "互斥锁"
+        },
+        {
+          "id": "r6-4",
+          "level": 2,
+          "text": "条件变量"
+        },
+        {
+          "id": "r6-5",
+          "level": 2,
+          "text": "规则"
+        }
+      ]
+    },
+    {
+      "num": 7,
+      "route": "coverage-matrix",
+      "title": "知识覆盖矩阵",
+      "lede": "这套课覆盖 Zig 语言主干、工程能力和最常用的标准库模块。每一课都有解释、应用场景、反例、测验和动手任务。",
+      "body": [
+        {
+          "type": "html",
+          "html": "\n    \n    \n\n    \n\n    <section>\n        <h2 id=\"r7-1\">Part 1–2 · 语言与内存</h2>\n        <table>\n            <thead>\n                <tr><th>知识点</th><th>要能做到</th><th>课程</th></tr>\n            </thead>\n            <tbody>\n                <tr><td>程序结构、const/var、函数、打印</td><td>从零写出并运行 Zig 程序</td><td>1</td></tr>\n                <tr><td>整数、浮点、溢出、强制转换</td><td>选对类型，处理溢出和精度</td><td>2</td></tr>\n                <tr><td>数组、切片、字符串、UTF-8 边界</td><td>理解借用和长度，不越界</td><td>3</td></tr>\n                <tr><td>if/switch/while/for/标签跳出</td><td>用穷尽分支表达状态机</td><td>4</td></tr>\n                <tr><td>struct、enum、union、tagged union</td><td>建立领域类型和安全的状态表示</td><td>5</td></tr>\n                <tr><td>optional、error union、try/catch</td><td>区分“没有值”和“失败”</td><td>6</td></tr>\n                <tr><td>defer、errdefer、清理顺序</td><td>所有路径都释放资源</td><td>7</td></tr>\n                <tr><td>指针、切片、对齐、extern/packed 布局</td><td>读懂内存布局和指针责任</td><td>8</td></tr>\n                <tr><td>Allocator、Arena、DebugAllocator</td><td>选择分配策略并证明不泄漏</td><td>9</td></tr>\n                <tr><td>ArrayList、HashMap、StringHashMap</td><td>用容器实现动态数据和索引</td><td>10</td></tr>\n            </tbody>\n        </table>\n    </section>\n\n    <section>\n        <h2 id=\"r7-2\">Part 3–4 · 工程与系统</h2>\n        <table>\n            <thead>\n                <tr><th>知识点</th><th>要能做到</th><th>课程</th></tr>\n            </thead>\n            <tbody>\n                <tr><td>build.zig、build.zig.zon、交叉编译</td><td>正确组织库、CLI、测试和目标</td><td>11</td></tr>\n                <tr><td>单元测试、fuzz、调试命令</td><td>用测试固定行为和复现 bug</td><td>12</td></tr>\n                <tr><td>comptime 基础</td><td>写编译期参数、类型函数和常量</td><td>13</td></tr>\n                <tr><td>@typeInfo 与反射</td><td>遍历字段、生成序列化和校验</td><td>14</td></tr>\n                <tr><td>模块、包、root 重导出</td><td>控制依赖方向和公开面</td><td>15</td></tr>\n                <tr><td>std.process.Init、参数、文件、stdout</td><td>写可组合 CLI 和文件处理</td><td>16</td></tr>\n                <tr><td>Thread、Atomic、Io.Mutex、Condition</td><td>识别数据竞争并正确同步</td><td>17</td></tr>\n                <tr><td>C ABI、export、extern、translate-c</td><td>复用 C 库或给 C 提供 SDK</td><td>18</td></tr>\n                <tr><td>WASM 导出、线性内存、JS 调用</td><td>把纯 Zig 核心跑在浏览器</td><td>19</td></tr>\n                <tr><td>构建模式、性能习惯、审查</td><td>用 ReleaseSafe 发布并测量</td><td>20 / 31</td></tr>\n                <tr><td>标准库地图与源码阅读</td><td>定位 API、读签名/测试、验证版本</td><td>21</td></tr>\n            </tbody>\n        </table>\n    </section>\n\n    <section>\n        <h2 id=\"r7-3\">Part 5–6 · 深度与应用</h2>\n        <table>\n            <thead>\n                <tr><th>知识点</th><th>要能做到</th><th>课程</th></tr>\n            </thead>\n            <tbody>\n                <tr><td>函数泛型、anytype、inline for、@call</td><td>写类型安全、报错可读的泛型代码</td><td>22</td></tr>\n                <tr><td>类型转换与安全边界</td><td>处理窄化、枚举、指针和二进制数据</td><td>23</td></tr>\n                <tr><td>位运算、packed struct、端序</td><td>读写权限、协议头和位图</td><td>24</td></tr>\n                <tr><td>std.mem、fmt、sort、hash、Random</td><td>完成文本、排序、缓存和随机任务</td><td>25</td></tr>\n                <tr><td>JSON 解析、动态 Value、Stringify</td><td>设计所有权清晰、兼容性明确的序列化</td><td>26</td></tr>\n                <tr><td>TCP、HTTP、消息边界、超时</td><td>写客户端、简单服务和协议解析</td><td>27</td></tr>\n                <tr><td>Io Future、Group、Select、取消</td><td>组织有生命周期边界的并发任务</td><td>28</td></tr>\n                <tr><td>Clock、epoch、TZif、历史时区</td><td>正确存储 UTC 并转换当地时间</td><td>29</td></tr>\n                <tr><td>错误集、日志级别、自定义日志</td><td>让库可组合、服务可诊断</td><td>30</td></tr>\n                <tr><td>stack trace、DebugAllocator、基准、Release</td><td>定位崩溃、泄漏和性能回归</td><td>31</td></tr>\n                <tr><td>API 所有权、错误契约、C/WASM 边界</td><td>发布可维护、可被依赖的库</td><td>32</td></tr>\n                <tr><td>反模式、审查清单、综合自测</td><td>判断自己是否真的能独立维护 Zig 代码</td><td>33</td></tr>\n            </tbody>\n        </table>\n    </section>\n\n    <section>\n        <h2 id=\"r7-4\">每课固定结构</h2>\n        <ul class=\"checklist\">\n            <li><strong>解释</strong>：从最小概念开始，不和旧版 API 混用。</li>\n            <li><strong>应用场景</strong>：说明这个知识点在真实项目里解决什么问题。</li>\n            <li><strong>常见坑与反例</strong>：写出会出错的用法和为什么错。</li>\n            <li><strong>测验</strong>：检查是否真的理解，而不是记住术语。</li>\n            <li><strong>练习</strong>：至少一个可运行、可验证的小任务。</li>\n            <li><strong>原始资料</strong>：遇到细节时回到官方文档和标准库源码。</li>\n        </ul>\n    </section>\n\n    <section>\n        <h2 id=\"r7-5\">边界说明</h2>\n        <p>标准库有几十个模块，课程不会把每个函数的文档抄一遍。它覆盖的是语言主干、工程闭环和最常用的标准库能力，并教你在第 21 课之后自行定位其余模块。</p>\n        <p>没有覆盖成完整项目教程的内容包括：具体 GUI/游戏引擎、数据库驱动、操作系统内核、编译器实现、密码学协议设计、天文历法算法。这些属于领域工程，需要结合对应规范和项目约束单独学习。</p>\n    </section>\n\n    \n"
+        }
+      ],
+      "headings": [
+        {
+          "id": "r7-1",
+          "level": 2,
+          "text": "Part 1–2 · 语言与内存"
+        },
+        {
+          "id": "r7-2",
+          "level": 2,
+          "text": "Part 3–4 · 工程与系统"
+        },
+        {
+          "id": "r7-3",
+          "level": 2,
+          "text": "Part 5–6 · 深度与应用"
+        },
+        {
+          "id": "r7-4",
+          "level": 2,
+          "text": "每课固定结构"
+        },
+        {
+          "id": "r7-5",
+          "level": 2,
+          "text": "边界说明"
+        }
+      ]
+    },
+    {
+      "num": 8,
+      "route": "glossary",
+      "title": "Zig 术语表",
+      "lede": "课程里出现的词，先在这里统一含义。后面每课都会遵守这些叫法。",
+      "body": [
+        {
+          "type": "html",
+          "html": "\n    \n    \n\n    <section>\n        <h2 id=\"r8-1\">语言基础</h2>\n        <dl>\n            <dt><strong>绑定（binding）</strong></dt>\n            <dd>给一个值起名字，例如 <code>const x = 3;</code>。Zig 用 <code>const</code> 和 <code>var</code> 两种绑定。</dd>\n\n            <dt><strong><code>const</code></strong></dt>\n            <dd>不可重新赋值的绑定。它不等于“编译期常量”；编译期常量要用 <code>comptime</code>。</dd>\n\n            <dt><strong><code>var</code></strong></dt>\n            <dd>可以重新赋值的绑定。只有确实需要可变状态时才用。</dd>\n\n            <dt><strong>类型（type）</strong></dt>\n            <dd>一个值能做什么、占多少空间、允许哪些操作的编译期描述，例如 <code>i32</code>、<code>bool</code>、<code>[]const u8</code>。</dd>\n\n            <dt><strong>函数（function）</strong></dt>\n            <dd>用 <code>fn</code> 定义的一段可调用代码。参数和返回类型都必须写清楚。</dd>\n\n            <dt><strong>参数（parameter）</strong></dt>\n            <dd>函数定义里的输入，例如 <code>fn add(a: i32, b: i32)</code> 中的 <code>a</code> 和 <code>b</code>。</dd>\n\n            <dt><strong>返回类型（return type）</strong></dt>\n            <dd>函数返回值的类型，写在参数列表右括号之后，例如 <code>fn f() i32</code>。</dd>\n\n            <dt><strong>语句（statement）</strong></dt>\n            <dd>执行一个动作的代码单位，通常以分号结尾，例如 <code>current_year += 1;</code>。</dd>\n\n            <dt><strong>表达式（expression）</strong></dt>\n            <dd>会产生一个值的代码，例如 <code>a + b</code>、<code>add(3, 4)</code>。</dd>\n\n            <dt><strong><code>@import</code></strong></dt>\n            <dd>Zig 内建函数，用来导入模块。最常见的写法是 <code>@import(\"std\")</code>。</dd>\n\n            <dt><strong><code>std</code></strong></dt>\n            <dd>Zig 标准库。通过 <code>const std = @import(\"std\");</code> 使用。</dd>\n        </dl>\n    </section>\n\n    <section>\n        <h2 id=\"r8-2\">后面会遇到</h2>\n        <dl>\n            <dt><strong><code>comptime</code></strong></dt>\n            <dd>要求一段代码在编译期执行。用来做泛型、反射和编译期代码生成。</dd>\n\n            <dt><strong>分配器（allocator）</strong></dt>\n            <dd>负责申请和释放内存的对象。Zig 不隐藏内存分配，通常要显式传入。</dd>\n\n            <dt><strong>编译期（compile time）</strong></dt>\n            <dd>代码被编译的阶段。类型检查、<code>comptime</code> 计算都在这里发生。</dd>\n\n            <dt><strong>运行期（runtime）</strong></dt>\n            <dd>程序真正执行的阶段。普通函数调用和变量赋值发生在这里。</dd>\n\n            <dt><strong><code>defer</code></strong></dt>\n            <dd>注册一段离开当前作用域时执行的代码，常用来释放资源。</dd>\n\n            <dt><strong>错误联合（error union）</strong></dt>\n            <dd>类型写作 <code>!T</code>，表示“要么得到 <code>T</code>，要么得到一个错误”。</dd>\n\n            <dt><strong>可选值（optional）</strong></dt>\n            <dd>类型写作 <code>?T</code>，表示“要么有 <code>T</code>，要么是 <code>null</code>”。</dd>\n        </dl>\n    </section>\n\n    \n"
+        }
+      ],
+      "headings": [
+        {
+          "id": "r8-1",
+          "level": 2,
+          "text": "语言基础"
+        },
+        {
+          "id": "r8-2",
+          "level": 2,
+          "text": "后面会遇到"
+        }
+      ]
+    },
+    {
+      "num": 9,
+      "route": "stdlib-map",
+      "title": "标准库地图",
+      "lede": "不知道 API 名字时，先按问题找模块；知道名字时，直接读本机源码的签名和测试。",
+      "body": [
+        {
+          "type": "html",
+          "html": "\n    \n    \n\n    \n\n    <section>\n        <h2 id=\"r9-1\">先定位，再搜索</h2>\n        "
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "zig env\n# 找到 std_dir，例如：\n# /Users/you/.local/share/mise/installs/zig/0.17.1/lib/std\n\nzig std\n# 打开本地标准库文档\n\nrg -n \"pub fn splitScalar\" \"$(zig env | sed -n 's/.*std_dir = \"\\([^\"]*\\)\".*/\\1/p')\""
+        },
+        {
+          "type": "html",
+          "html": "\n        <p>文档网站、教程和搜索结果都可能对应别的版本。当前项目实际使用的是本机编译器附带的标准库，以它的源码和测试为准。</p>\n    </section>\n\n    <section>\n        <h2 id=\"r9-2\">按问题找模块</h2>\n        <table>\n            <thead>\n                <tr><th>问题</th><th>模块</th><th>先看什么</th></tr>\n            </thead>\n            <tbody>\n                <tr><td>切片查找、比较、裁剪、分割</td><td><code>std.mem</code></td><td><code>indexOf</code>、<code>eql</code>、<code>trim</code>、<code>splitScalar</code>、<code>tokenizeScalar</code></td></tr>\n                <tr><td>字符串解析和格式化</td><td><code>std.fmt</code></td><td><code>parseInt</code>、<code>parseFloat</code>、<code>bufPrint</code>、<code>allocPrint</code></td></tr>\n                <tr><td>排序、二分查找</td><td><code>std.sort</code> / <code>std.mem</code></td><td><code>mem.sort</code>、<code>mem.sortUnstable</code>、<code>sort.binarySearch</code></td></tr>\n                <tr><td>数组列表、哈希表</td><td><code>std.ArrayList</code> / <code>std.HashMap</code></td><td>0.17.1 的默认非托管容器 API</td></tr>\n                <tr><td>分配器</td><td><code>std.heap</code></td><td><code>DebugAllocator</code>、<code>ArenaAllocator</code>、<code>page_allocator</code></td></tr>\n                <tr><td>文件、目录、stdin/stdout</td><td><code>std.Io</code></td><td><code>File</code>、<code>Dir</code>、<code>Reader</code>、<code>Writer</code></td></tr>\n                <tr><td>进程参数和环境变量</td><td><code>std.process</code></td><td><code>Init.minimal.args</code>、<code>Environ.Map</code></td></tr>\n                <tr><td>线程、锁、原子操作</td><td><code>std.Thread</code> / <code>std.Io</code> / <code>std.atomic</code></td><td><code>Thread</code>、<code>Io.Mutex</code>、<code>atomic.Value</code></td></tr>\n                <tr><td>异步、取消、超时</td><td><code>std.Io</code></td><td><code>Future</code>、<code>Group</code>、<code>Select</code>、<code>Timeout</code></td></tr>\n                <tr><td>时间戳和时长</td><td><code>std.Io.Clock</code> / <code>std.time</code></td><td><code>Timestamp</code>、<code>Duration</code>、<code>ns_per_s</code>、<code>epoch</code></td></tr>\n                <tr><td>历史时区</td><td><code>std.tz</code></td><td><code>Tz.parse</code>、<code>transitions</code>、<code>timetypes</code></td></tr>\n                <tr><td>JSON</td><td><code>std.json</code></td><td><code>parseFromSlice</code>、<code>Value</code>、<code>Stringify</code></td></tr>\n                <tr><td>网络地址和 TCP</td><td><code>std.Io.net</code></td><td><code>IpAddress</code>、<code>listen</code>、<code>connect</code>、<code>Stream</code></td></tr>\n                <tr><td>HTTP 客户端/服务端</td><td><code>std.http</code></td><td><code>Client</code>、<code>Server</code>、<code>Method</code></td></tr>\n                <tr><td>哈希</td><td><code>std.hash</code> / <code>std.crypto</code></td><td><code>Wyhash</code>、<code>XxHash3</code>、加密哈希构造</td></tr>\n                <tr><td>随机数</td><td><code>std.Random</code> / <code>std.Io</code></td><td><code>DefaultPrng</code>、<code>random.intRangeAtMost</code>、<code>io.randomSecure</code></td></tr>\n                <tr><td>Unicode / UTF-8</td><td><code>std.unicode</code></td><td><code>utf8ValidateSlice</code>、编码/解码</td></tr>\n                <tr><td>Base64、压缩、URI</td><td><code>std.base64</code> / <code>std.compress</code> / <code>std.Uri</code></td><td>先看编码格式，再选 API</td></tr>\n                <tr><td>测试和 fuzz</td><td><code>std.testing</code></td><td><code>expectEqual</code>、<code>expectError</code>、<code>allocator</code></td></tr>\n                <tr><td>编译期类型信息</td><td><code>@typeInfo</code></td><td><code>field_names</code>、<code>field_types</code>、<code>std.meta</code></td></tr>\n            </tbody>\n        </table>\n    </section>\n\n    <section>\n        <h2 id=\"r9-3\">读一个 API 的五步</h2>\n        <ol>\n            <li><strong>看文档注释</strong>：语义、所有权、失败条件、复杂度。</li>\n            <li><strong>看公开签名</strong>：类型、错误集、<code>Allocator</code>、<code>io</code>、writer/reader。</li>\n            <li><strong>看测试</strong>：最短用法、边界、错误路径。</li>\n            <li><strong>看实现</strong>：只为确认分配、拷贝、复杂度和隐藏约束。</li>\n            <li><strong>写最小验证</strong>：在自己的项目里编译一个 test，不靠猜。</li>\n        </ol>\n        "
+        },
+        {
+          "type": "code",
+          "lang": "text",
+          "code": "const std = @import(\"std\");\n\ntest \"验证 trim 的返回值和输入关系\" {\n    const raw = \"  hello  \";\n    const clean = std.mem.trim(u8, raw, \" \");\n    try std.testing.expectEqualStrings(\"hello\", clean);\n    try std.testing.expectEqual(@as(usize, 9), raw.len);\n}"
+        },
+        {
+          "type": "html",
+          "html": "\n    </section>\n\n    <section>\n        <h2 id=\"r9-4\">签名里最重要的信号</h2>\n        <table>\n            <thead>\n                <tr><th>看到什么</th><th>意味着什么</th><th>下一步</th></tr>\n            </thead>\n            <tbody>\n                <tr><td><code>init(...)</code> / <code>deinit()</code></td><td>可能持有资源</td><td>成对调用，用 <code>defer</code></td></tr>\n                <tr><td><code>Allocator</code></td><td>可能分配内存</td><td>确认谁拥有、谁释放、用哪个 allocator</td></tr>\n                <tr><td><code>io: std.Io</code></td><td>可能阻塞或可取消</td><td>从入口沿调用链传入</td></tr>\n                <tr><td><code>!T</code></td><td>失败是契约</td><td>处理或传播，不要吞掉</td></tr>\n                <tr><td><code>*Writer</code> / <code>*Reader</code></td><td>面向流，可能短读短写</td><td>循环、flush、处理错误</td></tr>\n                <tr><td><code>[]const T</code></td><td>通常是借用</td><td>确认生命周期，不要提前释放底层缓冲区</td></tr>\n                <tr><td><code>comptime T: type</code></td><td>泛型，编译期实例化</td><td>为不同类型准备测试</td></tr>\n            </tbody>\n        </table>\n    </section>\n\n    <section>\n        <h2 id=\"r9-5\">不要做的事</h2>\n        <ul class=\"checklist\">\n            <li>不要把 master 分支文档当成 0.17.1。</li>\n            <li>不要依赖私有字段或内部函数。</li>\n            <li>不要只读签名不看测试。</li>\n            <li>不要复制一大段标准库实现来“省事”。</li>\n            <li>不要假设标准库替你处理了线程安全、超时或输入校验。</li>\n        </ul>\n    </section>\n\n    \n"
+        }
+      ],
+      "headings": [
+        {
+          "id": "r9-1",
+          "level": 2,
+          "text": "先定位，再搜索"
+        },
+        {
+          "id": "r9-2",
+          "level": 2,
+          "text": "按问题找模块"
+        },
+        {
+          "id": "r9-3",
+          "level": 2,
+          "text": "读一个 API 的五步"
+        },
+        {
+          "id": "r9-4",
+          "level": 2,
+          "text": "签名里最重要的信号"
+        },
+        {
+          "id": "r9-5",
+          "level": 2,
+          "text": "不要做的事"
+        }
+      ]
+    }
+  ]
+}

@@ -9,6 +9,7 @@ import {
 } from "../lib/learn-index-copy";
 import { defaultLocale, localeNames, type Locale } from "../lib/locales";
 import { lastModified } from "../lib/last-modified";
+import { coursePath } from "../lib/learn-course";
 import { localOfficialUrl, officialLinkLocale } from "../lib/official-content";
 import { officialZigHome, pagePath } from "../lib/site-paths";
 import { getCurrentReleases } from "../lib/zig-release";
@@ -54,6 +55,22 @@ const resources = [
   { href: "https://exercism.org/tracks/zig", title: "Exercism", description: index.exercism },
 ];
 const updated = lastModified("src/lib/learn-index-copy.ts", "src/components/Learn.astro");
+const coursePromo =
+  locale === "zh-CN"
+    ? {
+        kicker: "完整课程 · Zig 0.17.1",
+        title: "从第一行语法走到可交付系统",
+        description:
+          "33 节课，包含 allocator、comptime、标准库阅读、并发、网络、时区、C 互操作和 WASM。每课都有场景、反例、测验和练习。",
+        action: "进入完整课程",
+      }
+    : {
+        kicker: "Complete course · Zig 0.17.1",
+        title: "A structured path from syntax to shipping",
+        description:
+          "A 33-lesson Chinese course covering allocators, comptime, the standard library, concurrency, networking, time zones, C interop and WASM.",
+        action: "Open the course",
+      };
 ---
 
 <SiteLayout
@@ -83,6 +100,29 @@ const updated = lastModified("src/lib/learn-index-copy.ts", "src/components/Lear
         </a>
       </p>
     )}
+  </section>
+
+  <section class="bg-section" aria-labelledby="course-promo-title">
+    <div class="shell section-space">
+      <div class="course-promo">
+        <div>
+          <p class="course-kicker">{coursePromo.kicker}</p>
+          <h2 id="course-promo-title" class="section-heading mt-2">
+            {coursePromo.title}
+          </h2>
+          <p class="section-copy mt-3">{coursePromo.description}</p>
+        </div>
+        <a
+          class="hero-button bg-accent px-4 text-on-accent no-underline hover:bg-[#ffbd4f]"
+          href={coursePath()}
+        >
+          {coursePromo.action}
+          <span class="ml-2" aria-hidden="true">
+            →
+          </span>
+        </a>
+      </div>
+    </div>
   </section>
 
   <section class="bg-section" aria-labelledby="chapters-title" id="chapters">

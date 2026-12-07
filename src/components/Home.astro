@@ -1,6 +1,5 @@
 ---
 import { Image } from "astro:assets";
-import { Code } from "astro:components";
 import silaresLogo from "../assets/zig-sponsors/silares.png";
 import silaresDarkLogo from "../assets/zig-sponsors/silares-dark.png";
 import tigerBeetleLogo from "../assets/zig-sponsors/tigerbeetle.png";
@@ -12,6 +11,7 @@ import {
   translationNeedsReview,
 } from "../lib/home-copy";
 import { defaultLocale, type Locale } from "../lib/locales";
+import SiteCode from "./SiteCode.astro";
 import { officialCommunityUrl, officialZigHome, pagePath } from "../lib/site-paths";
 import { localOfficialUrl, officialLinkLocale } from "../lib/official-content";
 import { getCurrentReleases } from "../lib/zig-release";
@@ -62,7 +62,6 @@ const projects = [
   },
   { name: "ZLS", href: "https://github.com/zigtools/zls", description: copy.ecosystem.zls },
 ];
-const codeThemes = { light: "github-light", dark: "github-dark" } as const;
 const sponsors = [
   {
     name: "TigerBeetle",
@@ -290,7 +289,7 @@ const exampleBytes = Array.from("ZIG!", (glyph) => ({
             <span>packet.zig</span>
             <CopyControl {copy} label={copy.copy} text={packetCode} />
           </div>
-          <Code code={packetCode.trimEnd()} lang="zig" themes={codeThemes} wrap={false} />
+          <SiteCode code={packetCode.trimEnd()} lang="zig" />
           <div class="mt-[0.55rem] overflow-auto" lang="en">
             <pre><code><span aria-hidden="true" class="text-accent-ink">$ </span>zig test packet.zig{"\n"}<span class="text-success">All 1 tests passed.</span></code></pre>
           </div>

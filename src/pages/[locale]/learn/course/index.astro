@@ -1,0 +1,9 @@
+---
+import LearnCourseIndex from "../../../../components/LearnCourseIndex.astro";
+
+export function getStaticPaths() {
+  return [{ params: { locale: "zh-CN" } }];
+}
+---
+
+<LearnCourseIndex />
