@@ -59,6 +59,36 @@ test("language reference exposes local versions and a top-level outline", async 
     "href",
     "#Variables",
   );
+  for (const keyword of [
+    "struct",
+    "enum",
+    "union",
+    "opaque",
+    "switch",
+    "while",
+    "for",
+    "if",
+    "defer",
+    "unreachable",
+    "comptime",
+  ]) {
+    await expect(outline.getByRole("link", { name: keyword, exact: true })).toHaveAttribute(
+      "href",
+      `#${keyword}`,
+    );
+  }
+  await expect(page.locator("#extern-struct")).toContainText("extern struct");
+  await expect(page.locator("#packed-struct")).toContainText("packed struct");
+  await expect(page.locator("#Switching-with-Enum-Literals")).toContainText(
+    "使用 enum 字面量进行 switch",
+  );
+  await expect(page.locator("#Inline-Switch-Prongs")).toContainText("inline switch 分支");
+  await expect(page.locator("#while-with-Error-Unions")).toContainText("error union");
+  await expect(page.locator("#inline-fn")).toContainText("inline fn");
+  await expect(page.locator("#Error-Set-Type")).toContainText("error set 类型");
+  await expect(page.locator("#Error-Union-Type")).toContainText("error union 类型");
+  await expect(page.locator("#Test-Declarations")).toContainText("test 声明");
+  await expect(page.locator("#Async-Functions")).toContainText("async 函数");
   await expect(outline).toBeVisible();
   await expect(outline.locator("nav a")).toHaveCount(53);
   await expect(outline.locator("nav a").first()).toHaveAttribute("aria-current", "location");
