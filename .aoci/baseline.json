@@ -1,7 +1,7 @@
 {
   "version": 1,
   "created_at": "2026-12-01T15:22:54Z",
-  "updated_at": "2026-12-05T23:34:18Z",
+  "updated_at": "2026-12-07T20:35:23Z",
   "files": {
     ".agents/skills/beautify-github-readme/SKILL.md": {
       "role": "index",
@@ -95,9 +95,15 @@
     },
     ".github/workflows/ci.yml": {
       "role": "index",
-      "sha256": "3efb98b8f8ae54244451d8467187155e455462de862c268b298efa06dfe59535",
-      "size": 3702,
-      "normalized_sha256": "3efb98b8f8ae54244451d8467187155e455462de862c268b298efa06dfe59535"
+      "sha256": "eb863c4291f7adb016bc899f9260a3a069462804817c2e790d79b80f762e0fe4",
+      "size": 3700,
+      "normalized_sha256": "eb863c4291f7adb016bc899f9260a3a069462804817c2e790d79b80f762e0fe4"
+    },
+    ".github/workflows/website.yml": {
+      "role": "index",
+      "sha256": "1e487460191d9437732be1bd023582cad97277fd41e94ed08f14e00c26915c7d",
+      "size": 6369,
+      "normalized_sha256": "1e487460191d9437732be1bd023582cad97277fd41e94ed08f14e00c26915c7d"
     },
     ".gitignore": {
       "role": "index",
@@ -149,21 +155,21 @@
     },
     "README.md": {
       "role": "index",
-      "sha256": "22c27003ac1b72b51f7370264ef3c46aabedf61ba30ab7cc1c5c4941f6e1d96d",
-      "size": 2994,
-      "normalized_sha256": "22c27003ac1b72b51f7370264ef3c46aabedf61ba30ab7cc1c5c4941f6e1d96d"
+      "sha256": "dbbadeb7fb8fe10006564ec950381aad17a5ec493f5d3df4d1db90d361735f6f",
+      "size": 3302,
+      "normalized_sha256": "dbbadeb7fb8fe10006564ec950381aad17a5ec493f5d3df4d1db90d361735f6f"
     },
     "README.zh-CN.md": {
       "role": "index",
-      "sha256": "bd04c485eb0c61243a651821520ed00309256391bcebe558b9fae1849b911e8d",
-      "size": 2965,
-      "normalized_sha256": "bd04c485eb0c61243a651821520ed00309256391bcebe558b9fae1849b911e8d"
+      "sha256": "1cacfbb2308cae571b42f23f4f19c479e6327b9392de724eaf175da72513a7ee",
+      "size": 3261,
+      "normalized_sha256": "1cacfbb2308cae571b42f23f4f19c479e6327b9392de724eaf175da72513a7ee"
     },
     "aoci.code.txt": {
       "role": "index",
-      "sha256": "3869abcecab45b7415973426900148f50b825c7ccb02c8ceb80127c4fe6b9e6e",
-      "size": 40282,
-      "normalized_sha256": "3869abcecab45b7415973426900148f50b825c7ccb02c8ceb80127c4fe6b9e6e"
+      "sha256": "f4aa299c6497788108866e5979df3e43e4ee81ec0f00565c60400bba0fcc208d",
+      "size": 41032,
+      "normalized_sha256": "f4aa299c6497788108866e5979df3e43e4ee81ec0f00565c60400bba0fcc208d"
     },
     "aoci.meta.txt": {
       "role": "index",
@@ -765,9 +771,9 @@
     },
     "src/content/official-locales/zh-CN.json": {
       "role": "index",
-      "sha256": "06d6d63cf06ef39c298f8eb5fe9cd701dc77bfdbd04d3c6a6981e118ee2b1cfb",
-      "size": 754095,
-      "normalized_sha256": "06d6d63cf06ef39c298f8eb5fe9cd701dc77bfdbd04d3c6a6981e118ee2b1cfb"
+      "sha256": "1d30d20642c239f6f006fbe18dabdf1a16ce52b1416ee982ff303adf04dfc575",
+      "size": 754177,
+      "normalized_sha256": "1d30d20642c239f6f006fbe18dabdf1a16ce52b1416ee982ff303adf04dfc575"
     },
     "src/content/official/content.lock.json": {
       "role": "index",
@@ -2661,9 +2667,9 @@
     },
     "src/lib/official-translation-markup.ts": {
       "role": "index",
-      "sha256": "82191c19b426da1165485857e2671a994fdf17ab9e8309a44405921735ebf3c2",
-      "size": 3457,
-      "normalized_sha256": "82191c19b426da1165485857e2671a994fdf17ab9e8309a44405921735ebf3c2"
+      "sha256": "801c08a3a38351a5d545a2fa5f5162d9de8fd3e0f111e0f2b03454bf4bea4cbf",
+      "size": 4831,
+      "normalized_sha256": "801c08a3a38351a5d545a2fa5f5162d9de8fd3e0f111e0f2b03454bf4bea4cbf"
     },
     "src/lib/official-translations.ts": {
       "role": "index",
@@ -2799,9 +2805,9 @@
     },
     "tests/article-outline.spec.ts": {
       "role": "observe",
-      "sha256": "2746916aae7b658e0f1c7dbeebad3c925be13ba45a1bdd02f4edc917a5e6569c",
-      "size": 4100,
-      "normalized_sha256": "2746916aae7b658e0f1c7dbeebad3c925be13ba45a1bdd02f4edc917a5e6569c"
+      "sha256": "a57056edc758e4e012d66835d9b6c8066ae78a810c0e43966125a2d7a5c88494",
+      "size": 5285,
+      "normalized_sha256": "a57056edc758e4e012d66835d9b6c8066ae78a810c0e43966125a2d7a5c88494"
     },
     "tests/helpers.ts": {
       "role": "observe",

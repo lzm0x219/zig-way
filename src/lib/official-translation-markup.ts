@@ -2,6 +2,59 @@ import { parseFragment, serialize } from "parse5";
 import type { DefaultTreeAdapterTypes } from "parse5";
 
 const protectedElements = new Set(["code", "kbd", "pre", "samp", "script", "style", "svg", "var"]);
+const headingElements = new Set(["h1", "h2", "h3", "h4", "h5", "h6"]);
+const languageKeywords = new Set([
+  "addrspace",
+  "align",
+  "allowzero",
+  "and",
+  "anyframe",
+  "anytype",
+  "asm",
+  "async",
+  "await",
+  "bitpack",
+  "break",
+  "callconv",
+  "catch",
+  "comptime",
+  "const",
+  "continue",
+  "defer",
+  "else",
+  "enum",
+  "errdefer",
+  "error",
+  "export",
+  "extern",
+  "fn",
+  "for",
+  "if",
+  "inline",
+  "linksection",
+  "noalias",
+  "noinline",
+  "nosuspend",
+  "opaque",
+  "or",
+  "orelse",
+  "packed",
+  "pub",
+  "resume",
+  "return",
+  "struct",
+  "suspend",
+  "switch",
+  "test",
+  "threadlocal",
+  "try",
+  "union",
+  "unreachable",
+  "usingnamespace",
+  "var",
+  "volatile",
+  "while",
+]);
 const textAttributes = new Set(["alt", "aria-label", "title"]);
 const statusMarker = /^(?:✅|❌|⚠️|❔)\s+/u;
 const properNames = new Set([
@@ -51,14 +104,29 @@ function hasProse(key: string) {
   );
 }
 
+function isKeywordLink(
+  node: DefaultTreeAdapterTypes.ChildNode | DefaultTreeAdapterTypes.DocumentFragment,
+) {
+  if (!("tagName" in node) || node.tagName !== "a") return false;
+  const href = node.attrs.find(({ name }) => name === "href")?.value;
+  return (
+    href !== undefined && href.startsWith("#") && languageKeywords.has(href.slice(1).toLowerCase())
+  );
+}
+
 function visitText(
   node: DefaultTreeAdapterTypes.ChildNode | DefaultTreeAdapterTypes.DocumentFragment,
   transform: (value: string) => string,
+  preserveKeywords = false,
 ) {
+  const isElement = "tagName" in node;
+  const preserve =
+    preserveKeywords || (isElement && (headingElements.has(node.tagName) || isKeywordLink(node)));
   if ("value" in node) {
-    node.value = transform(node.value);
+    const key = translationKey(node.value);
+    if (!(preserve && languageKeywords.has(key.toLowerCase()))) node.value = transform(node.value);
   }
-  if ("tagName" in node) {
+  if (isElement) {
     if (
       protectedElements.has(node.tagName) ||
       node.attrs.some(({ name, value }) => name === "translate" && value === "no")
@@ -69,7 +137,7 @@ function visitText(
     }
   }
   if ("childNodes" in node) {
-    for (const child of node.childNodes) visitText(child, transform);
+    for (const child of node.childNodes) visitText(child, transform, preserve);
   }
 }
 
