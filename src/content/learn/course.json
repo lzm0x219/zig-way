@@ -4452,7 +4452,7 @@
       "lede": "时间戳是 UTC 轴上的一个点；时区是把点映射到当地日历的规则。两者不能混在一起。",
       "minutes": "70–95 分钟",
       "prereq": "第 28 课",
-      "exerciseLabel": "按历史时区输出当地时间",
+      "exerciseLabel": "查历史偏移，预测夏令时回拨",
       "part": 6,
       "goals": [
         "区分 wall clock、monotonic clock 和 UTC 时间戳。",
@@ -4504,20 +4504,20 @@
         {
           "type": "code",
           "lang": "zig",
-          "code": "fn offsetAt(zone: *const std.Tz, utc_seconds: i64) i32 {\n    var offset = zone.timetypes[0].offset;\n    for (zone.transitions) |transition| {\n        if (transition.ts > utc_seconds) break;\n        offset = transition.timetype.offset;\n    }\n    return offset;\n}\n\nconst local_seconds = utc_seconds + offsetAt(&zone, utc_seconds);"
+          "code": "// 只演示 TZif 的显式转换表，不求值文件尾的规则。\nfn offsetFromTable(zone: *const std.Tz, utc_seconds: i64) error{OutsideExampleRange}!i32 {\n    if (zone.transitions.len == 0) return error.OutsideExampleRange;\n    const last = zone.transitions[zone.transitions.len - 1];\n    if (utc_seconds >= last.ts) return error.OutsideExampleRange;\n\n    var timetype = &zone.timetypes[0];\n    for (zone.transitions) |transition| {\n        if (transition.ts > utc_seconds) break;\n        timetype = transition.timetype;\n    }\n    if (std.mem.eql(u8, timetype.name(), \"-00\")) return error.OutsideExampleRange;\n    return timetype.offset;\n}"
         },
         {
           "type": "html",
-          "html": "<p>TZif 的 transitions 按时间递增。第一条 transition 之前使用第一个 timetype；之后用最后一条不晚于目标时刻的规则。先得到 offset，再加到 UTC 秒上，才得到当地“墙上时间”。</p><div class=\"note\"><p>当地墙上时间不是绝对时刻。夏令时回拨时同一个当地时间可能出现两次；春季跳拨时某些当地时间根本不存在。存数据库优先存 UTC 时间戳和时区名，显示时再转换。</p></div><p>例如 1986-06-01 00:00 UTC，中国实行夏令时，<code>Asia/Shanghai</code> 的偏移是 +09:00，当地是 09:00；同年 12 月又回到 +08:00。只按“现在 UTC+8”反推，会把这段历史算错。</p><h2 id=\"l29-6\">6. 历史时区与真太阳时</h2><ul class=\"checklist\"><li>历史时区会变化：同一个城市在 1900、1950、2026 的偏移可能不同，必须按时间戳查规则。</li><li>TZif 的历史覆盖取决于数据文件版本；不要把“现在 UTC+8”反推到所有历史年份。</li><li>把 TZif 随应用发布，可以避免不同系统 zoneinfo 版本不一致；WASM 里没有系统文件。</li><li>真太阳时不是时区偏移。它还需要经度、均时差和具体定义；Zig 只负责表达时间、角度和浮点运算，天文算法要单独验证。</li><li>历史日期如果涉及时区数据库之前的本地平时，必须明确采用哪套史料和规则。</li></ul><h2 id=\"l29-7\">7. 转换函数的契约要写清楚</h2>"
+          "html": "<p>TZif 的 transitions 按时间递增。第一条转换之前使用类型 0；相邻转换之间，使用最后一条不晚于目标时刻的转换类型。先查偏移，再加到 UTC 秒上，才得到当地墙钟时间。</p><p>根据 RFC 9636 §3.2，有转换表时，从最后一条转换起应使用非空文件尾的 TZ 规则；没有该规则时，规范未指定这段的本地时间类型。没有转换表时则另有规则：有非空文件尾就用它，否则用类型 0。示例不处理这两条路径，统一返回 <code>OutsideExampleRange</code>。表示本地时间未指定的 <code>-00</code> 类型也会返回此错误。</p><div class=\"note\"><p>当地墙上时间不是绝对时刻。夏令时回拨时同一个当地时间可能出现两次；春季跳拨时某些当地时间根本不存在。存数据库优先存 UTC 时间戳和时区名，显示时再转换。</p></div><p>例如 1986-06-01 00:00 UTC，中国实行夏令时，<code>Asia/Shanghai</code> 的偏移是 +09:00，当地是 09:00；同年 12 月又回到 +08:00。只按“现在 UTC+8”反推，会把这段历史算错。</p><h2 id=\"l29-6\">6. 历史时区与真太阳时</h2><ul class=\"checklist\"><li>历史时区会变化：同一个城市在 1900、1950、2026 的偏移可能不同，必须按时间戳查规则。</li><li>TZif 的历史覆盖取决于数据文件版本；不要把“现在 UTC+8”反推到所有历史年份。</li><li>把 TZif 随应用发布，可以避免不同系统 zoneinfo 版本不一致；WASM 里没有系统文件。</li><li>真太阳时不是时区偏移。它还需要经度、均时差和具体定义；Zig 只负责表达时间、角度和浮点运算，天文算法要单独验证。</li><li>历史日期如果涉及时区数据库之前的本地平时，必须明确采用哪套史料和规则。</li></ul><h2 id=\"l29-7\">7. 转换函数的契约要写清楚</h2>"
         },
         {
           "type": "code",
           "lang": "zig",
-          "code": "const LocalTime = struct {\n    year: u16,\n    month: u8,\n    day: u8,\n    hour: u8,\n    minute: u8,\n    second: u8,\n    offset_seconds: i32,\n};\n\n// 输入：UTC 秒；输出：该时刻在指定时区的当地时间。\n// 不能把输出再无条件转回 UTC，因为 DST 重叠会产生歧义。\nfn toLocal(zone: *const std.Tz, utc_seconds: i64) LocalTime {\n    const offset = offsetAt(zone, utc_seconds);\n    const local_seconds = utc_seconds + offset;\n    if (local_seconds < 0) @panic(\"this example only decodes post-1970 dates\");\n\n    const epoch_seconds = std.time.epoch.EpochSeconds{\n        .secs = @intCast(local_seconds),\n    };\n    const year_day = epoch_seconds.getEpochDay().calculateYearDay();\n    const month_day = year_day.calculateMonthDay();\n    const day_seconds = epoch_seconds.getDaySeconds();\n\n    return .{\n        .year = year_day.year,\n        .month = @backingInt(month_day.month),\n        .day = @as(u8, month_day.day_index) + 1,\n        .hour = day_seconds.getHoursIntoDay(),\n        .minute = day_seconds.getMinutesIntoHour(),\n        .second = day_seconds.getSecondsIntoMinute(),\n        .offset_seconds = offset,\n    };\n}"
+          "code": "const LocalTime = struct {\n    year: u16,\n    month: u8,\n    day: u8,\n    hour: u8,\n    minute: u8,\n    second: u8,\n    offset_seconds: i32,\n};\n\n// 输入：UTC 秒；输出：该时刻在指定时区的当地时间。\n// 不能把输出再无条件转回 UTC，因为 DST 重叠会产生歧义。\nfn toLocal(zone: *const std.Tz, utc_seconds: i64) error{\n    OutsideExampleRange,\n    TimestampOverflow,\n    BeforeEpoch,\n}!LocalTime {\n    const offset = try offsetFromTable(zone, utc_seconds);\n    const local = @addWithOverflow(utc_seconds, @as(i64, offset));\n    if (local[1] != 0) return error.TimestampOverflow;\n    const local_seconds = local[0];\n    if (local_seconds < 0) return error.BeforeEpoch;\n\n    const epoch_seconds = std.time.epoch.EpochSeconds{\n        .secs = @intCast(local_seconds),\n    };\n    const year_day = epoch_seconds.getEpochDay().calculateYearDay();\n    const month_day = year_day.calculateMonthDay();\n    const day_seconds = epoch_seconds.getDaySeconds();\n\n    return .{\n        .year = year_day.year,\n        .month = @backingInt(month_day.month),\n        .day = @as(u8, month_day.day_index) + 1,\n        .hour = day_seconds.getHoursIntoDay(),\n        .minute = day_seconds.getMinutesIntoHour(),\n        .second = day_seconds.getSecondsIntoMinute(),\n        .offset_seconds = offset,\n    };\n}"
         },
         {
           "type": "html",
-          "html": "<p>时间 API 最容易犯的错不是算错，而是名字没写清楚：输入是 UTC 还是本地？秒还是毫秒？时区是名字、固定偏移还是规则对象？把单位、基准和歧义写进类型与注释。</p>"
+          "html": "<p>查历史偏移和解码年月日是两件事。查表接收有符号 UTC 秒；把偏移加上去后，若当地秒数仍小于零，示例返回 <code>BeforeEpoch</code>，不传给只支持非负秒数的 <code>EpochSeconds</code>。这不表示历史偏移查不到。</p><p>时间 API 最容易犯的错不是算错，而是名字没写清楚：输入是 UTC 还是本地？秒还是毫秒？时区是名字、固定偏移还是规则对象？把单位、基准和歧义写进类型与注释。</p>"
         }
       ],
       "headings": [
@@ -4596,10 +4596,10 @@
           "why": "它是非负 Unix 秒，历史日期要另行表示。"
         },
         {
-          "q": "TZif 的 transitions 应该怎么查？",
+          "q": "目标 UTC 时刻位于 TZif 的两条相邻转换之间，应该用哪条规则？",
           "options": ["随机取一条", "找最后一条不晚于目标时刻的规则", "只看第一条", "按文件名猜"],
           "answer": "b",
-          "why": "时区规则按时间生效，要使用目标时刻之前最近的 transition。"
+          "why": "这段使用不晚于目标时刻的最近转换类型；最后一条转换起，改按文件尾规则（若有）。"
         },
         {
           "q": "为什么不能把当前 UTC+8 反推到所有历史年份？",
@@ -4614,11 +4614,11 @@
         }
       ],
       "exercise": {
-        "title": "练习：历史时区转换",
+        "title": "练习：查历史偏移，预测夏令时回拨",
         "body": [
           {
             "type": "html",
-            "html": "<p>读取 <code>Asia/Shanghai</code> 的 TZif，分别转换 1900-01-01、1950-01-01、2026-01-01 三个 UTC 时刻，输出 offset 和当地时间。</p><ul class=\"checklist\"><li>不要硬编码 +08:00。</li><li>打印每条命中的 transition 时间和规则名。</li><li>写测试验证 1970 前后 epoch 解码的边界。</li><li>再选一个有 DST 的时区，找出一个重叠的本地时刻，说明为什么不能唯一还原 UTC。</li></ul>"
+            "html": "<p>读取 <code>Asia/Shanghai</code> 的 TZif，记下 tzdb 版本（未知就记下时区文件的来源）。先对 1900-01-01 和 1950-01-01 的 00:00 UTC 只调用 <code>offsetFromTable</code>，记录有符号偏移，再预测 <code>toLocal</code> 的结果。若早于第一条转换，记录「类型 0」，而不是打印不存在的转换时间。</p><p><strong>先预测：</strong>1986-09-13 16:30 UTC（527013000）和 17:30 UTC（527016600）分别对应上海几点？只给出当地时间，能唯一还原 UTC 吗？用同一个 TZif 跑示例后再对照。</p><details><summary>核对结果与原因</summary><p>IANA 数据中，这两个时刻都对应上海 1986-09-14 01:30。第一次是夏令时 UTC+09:00，第二次是标准时 UTC+08:00。中间时钟回拨一小时；只给 01:30 不够，还要给偏移或说明是第一次还是第二次。</p><p>对于涵盖上述历史的 Shanghai TZif，1900 和 1950 可查到偏移，但 <code>toLocal</code> 会返回 <code>BeforeEpoch</code>。如果文件裁掉了早期历史，不要把查出的类型当作该年史实。</p></details><ul class=\"checklist\"><li>再试 2026-01-01 00:00 UTC：若数据在那之前已到最后一条显式转换，预期是 <code>OutsideExampleRange</code>，不要延用最后的偏移。</li><li>想扩展到完整 TZif 转换，分别测试首条之前、转换时刻、最后一条边界、空转换表，以及当地秒数刚好为 −1 和 0；文件尾规则与有符号日期解码是两个独立扩展。</li></ul>"
           }
         ],
         "code": null,
@@ -4642,9 +4642,14 @@
           "why": "TZif 解析。"
         },
         {
-          "title": "RFC 8536 · TZif",
-          "url": "https://datatracker.ietf.org/doc/html/rfc8536",
-          "why": "时区文件格式和 transition 语义。"
+          "title": "RFC 9636 §3.2 · TZif",
+          "url": "https://www.rfc-editor.org/rfc/rfc9636.html#section-3.2",
+          "why": "转换类型、文件尾和空转换表的语义。"
+        },
+        {
+          "title": "IANA tzdb · Asia/Shanghai",
+          "url": "https://data.iana.org/time-zones/tzdb/asia",
+          "why": "上海时区与 1986 年中国夏令时规则。"
         }
       ]
     },
